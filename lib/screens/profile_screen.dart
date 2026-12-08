@@ -25,9 +25,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       body: Consumer2<AuthProvider, RideProvider>(
         builder: (context, authProvider, rideProvider, _) {
           final user = authProvider.user;
-          final name = user?['name'] ?? 'Guest User';
-          final email = user?['email'] ?? 'email@example.com';
-          final phone = user?['phone'] ?? '+92 300 0000000';
+          final name = user?.name ?? 'Guest User';
+          final email = user?.email ?? 'email@example.com';
+          final phone = user?.phone ?? '+92 300 0000000';
           final totalRides = rideProvider.rideHistory.length;
 
           return SingleChildScrollView(
@@ -340,9 +340,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     final authProvider = context.read<AuthProvider>();
     final user = authProvider.user;
-    nameController.text = user?['name'] ?? '';
-    emailController.text = user?['email'] ?? '';
-    phoneController.text = user?['phone'] ?? '';
+    nameController.text = user?.name ?? '';
+    emailController.text = user?.email ?? '';
+    phoneController.text = user?.phone ?? '';
 
     showModalBottomSheet(
       context: context,
