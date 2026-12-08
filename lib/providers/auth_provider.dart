@@ -13,6 +13,7 @@ class AuthProvider extends ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get error => _error;
   User? get currentUser => _currentUser;
+  User? get user => _currentUser;
   String? get token => _token;
 
   AuthProvider() {

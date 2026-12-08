@@ -3,12 +3,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class WalletProvider extends ChangeNotifier {
   double _balance = 0.0;
+  double _driverBonus = 0.0;
+  double _driverEarnings = 0.0;
   List<Map<String, dynamic>> _transactions = [];
   bool _isLoading = false;
   String? _error;
   List<Map<String, dynamic>> _paymentMethods = [];
 
   double get balance => _balance;
+  double get driverBonus => _driverBonus;
+  double get driverEarnings => _driverEarnings;
   List<Map<String, dynamic>> get transactions => _transactions;
   bool get isLoading => _isLoading;
   String? get error => _error;
