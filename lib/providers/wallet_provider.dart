@@ -5,6 +5,7 @@ class WalletProvider extends ChangeNotifier {
   double _balance = 0.0;
   double _driverBonus = 0.0;
   double _driverEarnings = 0.0;
+  double _driverBaseFare = 0.0;
   List<Map<String, dynamic>> _transactions = [];
   bool _isLoading = false;
   String? _error;
@@ -13,6 +14,7 @@ class WalletProvider extends ChangeNotifier {
   double get balance => _balance;
   double get driverBonus => _driverBonus;
   double get driverEarnings => _driverEarnings;
+  double get driverBaseFare => _driverBaseFare;
   List<Map<String, dynamic>> get transactions => _transactions;
   bool get isLoading => _isLoading;
   String? get error => _error;

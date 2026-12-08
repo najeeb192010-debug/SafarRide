@@ -779,6 +779,85 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
 }
 
 class _RideDetailSheet extends StatelessWidget {
+  Widget _buildDriverStatusBadge(DriverInfo? driver) {
+    if (driver == null) return const SizedBox.shrink();
+    
+    if (driver.status == 'Suspended' && driver.isSuspended) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: AppTheme.errorRed.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: AppTheme.errorRed.withValues(alpha: 0.3)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.block, size: 12, color: AppTheme.errorRed),
+            const SizedBox(width: 4),
+            Text(
+              'Suspended 1 Day',
+              style: AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
+                color: AppTheme.errorRed,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      );
+    } else if (driver.status == 'Warning') {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: Colors.amber.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: Colors.amber.withValues(alpha: 0.3)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.warning_amber_rounded, size: 12, color: Colors.amber.shade800),
+            const SizedBox(width: 4),
+            Text(
+              'Warning',
+              style: AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
+                color: Colors.amber.shade800,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    return const SizedBox.shrink();
+  }
+
+  Widget _buildRushHourBadge() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppTheme.primaryGreen.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppTheme.primaryGreen.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.flash_on, size: 12, color: AppTheme.primaryGreen),
+          const SizedBox(width: 4),
+          Text(
+            'Rush Hour Bonus +Rs. 50 Driver ko mila',
+            style: AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
+              color: AppTheme.primaryGreen,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
   final Ride ride;
 
   const _RideDetailSheet({required this.ride});
