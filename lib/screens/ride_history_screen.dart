@@ -779,6 +779,10 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
 }
 
 class _RideDetailSheet extends StatelessWidget {
+  bool _isRushHourRide(Ride ride) {
+    final hour = ride.timestamps.requestedAt.hour;
+    return (hour >= 8 && hour < 10) || (hour >= 17 && hour < 19);
+  }
   Widget _buildDriverStatusBadge(DriverInfo? driver) {
     if (driver == null) return const SizedBox.shrink();
     
@@ -1134,8 +1138,8 @@ class _RideDetailSheet extends StatelessWidget {
             _buildFareRow('Surge Charge', 'Rs. ${fare.surgeAmount.toStringAsFixed(0)}', color: Colors.orange),
           if (fare.tollCharges > 0)
             _buildFareRow('Toll Charges', 'Rs. ${fare.tollCharges.toStringAsFixed(0)}'),
-          if (fare.waitingCharges > 0)
-            _buildFareRow('Waiting Charges', 'Rs. ${fare.waitingCharges.toStringAsFixed(0)}'),
+          if (fare.waitingCharge > 0)
+            _buildFareRow('Waiting Charges', 'Rs. ${fare.waitingCharge.toStringAsFixed(0)}'),
           if (fare.promoDiscount > 0)
             _buildFareRow('Promo Discount', '-Rs. ${fare.promoDiscount.toStringAsFixed(0)}', color: AppTheme.successGreen),
           if (isRushHour)
@@ -1284,7 +1288,7 @@ class _RideDetailSheet extends StatelessWidget {
     );
   }
 
-  Widget _buildDriverInfo() {
+  Widget _buildDriverInfo(BuildContext context) {
     final driverName = ride.metadata?['driverName'] ?? 'Driver';
     final driverVehicle = ride.metadata?['driverVehicle'] ?? '';
     final driverPlate = ride.metadata?['driverPlate'] ?? '';
