@@ -1136,8 +1136,8 @@ class _RideDetailSheet extends StatelessWidget {
           _buildFareRow('Distance Fare', 'Rs. ${fare.distanceFare.toStringAsFixed(0)}'),
           if (fare.surgeAmount > 0)
             _buildFareRow('Surge Charge', 'Rs. ${fare.surgeAmount.toStringAsFixed(0)}', color: Colors.orange),
-          if (fare.tollCharges > 0)
-            _buildFareRow('Toll Charges', 'Rs. ${fare.tollCharges.toStringAsFixed(0)}'),
+          if (fare.tollCharge > 0)
+            _buildFareRow('Toll Charges', 'Rs. ${fare.tollCharge.toStringAsFixed(0)}'),
           if (fare.waitingCharge > 0)
             _buildFareRow('Waiting Charges', 'Rs. ${fare.waitingCharge.toStringAsFixed(0)}'),
           if (fare.promoDiscount > 0)

@@ -356,6 +356,26 @@ class RideTimestamps {
     this.cancelledAt,
   });
 
+  RideTimestamps copyWith({
+    DateTime? requestedAt,
+    DateTime? acceptedAt,
+    DateTime? driverArrivingAt,
+    DateTime? driverArrivedAt,
+    DateTime? startedAt,
+    DateTime? completedAt,
+    DateTime? cancelledAt,
+  }) {
+    return RideTimestamps(
+      requestedAt: requestedAt ?? this.requestedAt,
+      acceptedAt: acceptedAt ?? this.acceptedAt,
+      driverArrivingAt: driverArrivingAt ?? this.driverArrivingAt,
+      driverArrivedAt: driverArrivedAt ?? this.driverArrivedAt,
+      startedAt: startedAt ?? this.startedAt,
+      completedAt: completedAt ?? this.completedAt,
+      cancelledAt: cancelledAt ?? this.cancelledAt,
+    );
+  }
+
   factory RideTimestamps.fromJson(Map<String, dynamic> json) {
     return RideTimestamps(
       requestedAt: DateTime.tryParse(json['requestedAt'] ?? '') ?? DateTime.now(),

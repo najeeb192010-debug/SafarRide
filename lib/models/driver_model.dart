@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 class Driver {
   final String id;
   final String name;
@@ -321,9 +322,9 @@ class Location {
     final double deltaLat = (other.latitude - latitude) * (3.14159 / 180);
     final double deltaLon = (other.longitude - longitude) * (3.14159 / 180);
 
-    final double a = (deltaLat / 2).sin() * (deltaLat / 2).sin() +
-        lat1.cos() * lat2.cos() * (deltaLon / 2).sin() * (deltaLon / 2).sin();
-    final double c = 2 * a.sqrt().asin();
+    final double a = math.sin(deltaLat / 2) * math.sin(deltaLat / 2) +
+        math.cos(lat1) * math.cos(lat2) * math.sin(deltaLon / 2) * math.sin(deltaLon / 2);
+    final double c = 2 * math.asin(math.sqrt(a));
 
     return earthRadius * c;
   }

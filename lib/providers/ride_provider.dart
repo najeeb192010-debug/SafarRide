@@ -18,7 +18,7 @@ class RideProvider extends ChangeNotifier {
   bool _rideOtpVerified = false;
   int _driverIndex = 0;
 
-  static const Map<String, FareRule> _fareRules = {
+  static final Map<String, FareRule> _fareRules = {
     'Bike': FareRule(base: 50, perKm: 15, minimum: 220),
     'Mini': FareRule(base: 100, perKm: 30, minimum: 390),
     'Economy': FareRule(base: 120, perKm: 35, minimum: 490),
@@ -34,7 +34,7 @@ class RideProvider extends ChangeNotifier {
     DriverInfo(name: 'Fatima', vehicle: 'Corolla', plate: 'KHI-3344', rating: 4.9, totalRides: 800, type: 'Comfort', isWomenOnly: true),
   ];
 
-  static const Map<String, PromoRule> _promoRules = {
+  static final Map<String, PromoRule> _promoRules = {
     'SAFAR50': PromoRule(percent: 50, maxDiscount: 200, minFare: 300, description: '50% off, Max Rs. 200'),
     'FIRST100': PromoRule(flat: 100, description: 'Rs. 100 off, First ride only'),
     'KARACHI20': PromoRule(percent: 20, maxDiscount: 200, description: '20% off, Karachi only'),
@@ -432,124 +432,6 @@ class RideProvider extends ChangeNotifier {
       case 'XL': return RideType.carpool;
       default: return RideType.bike;
     }
-  }
-}
-
-class FareBreakdown {
-  final double baseFare;
-  final double distanceFare;
-  final double promoDiscount;
-  final double pickupCharge;
-  final double waitingCharge;
-  final double nightSurcharge;
-  final double cancellationFee;
-  final double paidKm;
-  final double passengerDiscount;
-  final double passengerPay;
-  final double driverBonus;
-  final double driverEarning;
-  final double companyEarning;
-  final double total;
-  final String currency;
-  final double rushHourBonus;
-
-  FareBreakdown({
-    required this.baseFare,
-    required this.distanceFare,
-    this.promoDiscount = 0.0,
-    this.pickupCharge = 0.0,
-    this.waitingCharge = 0.0,
-    this.nightSurcharge = 0.0,
-    this.cancellationFee = 0.0,
-    this.paidKm = 0.0,
-    this.passengerDiscount = 0.0,
-    required this.passengerPay,
-    required this.driverBonus,
-    required this.driverEarning,
-    required this.companyEarning,
-    required this.total,
-    required this.currency,
-    this.rushHourBonus = 0.0,
-  });
-
-  FareBreakdown copyWith({
-    double? baseFare,
-    double? distanceFare,
-    double? promoDiscount,
-    double? pickupCharge,
-    double? waitingCharge,
-    double? nightSurcharge,
-    double? cancellationFee,
-    double? paidKm,
-    double? passengerDiscount,
-    double? passengerPay,
-    double? driverBonus,
-    double? driverEarning,
-    double? companyEarning,
-    double? total,
-    String? currency,
-    double? rushHourBonus,
-  }) {
-    return FareBreakdown(
-      baseFare: baseFare ?? this.baseFare,
-      distanceFare: distanceFare ?? this.distanceFare,
-      promoDiscount: promoDiscount ?? this.promoDiscount,
-      pickupCharge: pickupCharge ?? this.pickupCharge,
-      waitingCharge: waitingCharge ?? this.waitingCharge,
-      nightSurcharge: nightSurcharge ?? this.nightSurcharge,
-      cancellationFee: cancellationFee ?? this.cancellationFee,
-      paidKm: paidKm ?? this.paidKm,
-      passengerDiscount: passengerDiscount ?? this.passengerDiscount,
-      passengerPay: passengerPay ?? this.passengerPay,
-      driverBonus: driverBonus ?? this.driverBonus,
-      driverEarning: driverEarning ?? this.driverEarning,
-      companyEarning: companyEarning ?? this.companyEarning,
-      total: total ?? this.total,
-      currency: currency ?? this.currency,
-      rushHourBonus: rushHourBonus ?? this.rushHourBonus,
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'baseFare': baseFare,
-      'distanceFare': distanceFare,
-      'promoDiscount': promoDiscount,
-      'pickupCharge': pickupCharge,
-      'waitingCharge': waitingCharge,
-      'nightSurcharge': nightSurcharge,
-      'cancellationFee': cancellationFee,
-      'paidKm': paidKm,
-      'passengerDiscount': passengerDiscount,
-      'passengerPay': passengerPay,
-      'driverBonus': driverBonus,
-      'driverEarning': driverEarning,
-      'companyEarning': companyEarning,
-      'total': total,
-      'currency': currency,
-      'rushHourBonus': rushHourBonus,
-    };
-  }
-
-  factory FareBreakdown.fromJson(Map<String, dynamic> json) {
-    return FareBreakdown(
-      baseFare: (json['baseFare'] ?? 0).toDouble(),
-      distanceFare: (json['distanceFare'] ?? 0).toDouble(),
-      promoDiscount: (json['promoDiscount'] ?? 0).toDouble(),
-      pickupCharge: (json['pickupCharge'] ?? 0).toDouble(),
-      waitingCharge: (json['waitingCharge'] ?? 0).toDouble(),
-      nightSurcharge: (json['nightSurcharge'] ?? 0).toDouble(),
-      cancellationFee: (json['cancellationFee'] ?? 0).toDouble(),
-      paidKm: (json['paidKm'] ?? 0).toDouble(),
-      passengerDiscount: (json['passengerDiscount'] ?? 0).toDouble(),
-      passengerPay: (json['passengerPay'] ?? 0).toDouble(),
-      driverBonus: (json['driverBonus'] ?? 0).toDouble(),
-      driverEarning: (json['driverEarning'] ?? 0).toDouble(),
-      companyEarning: (json['companyEarning'] ?? 0).toDouble(),
-      total: (json['total'] ?? 0).toDouble(),
-      currency: json['currency'] ?? 'PKR',
-      rushHourBonus: (json['rushHourBonus'] ?? 0).toDouble(),
-    );
   }
 }
 
