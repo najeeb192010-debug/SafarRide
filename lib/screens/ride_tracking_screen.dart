@@ -20,6 +20,25 @@ class RideTrackingScreen extends StatefulWidget {
 }
 
 class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProviderStateMixin {
+  ({IconData icon, String title, String subtitle}) _getStatusInfo(RideStatus status) {
+    switch (status) {
+      case RideStatus.searching:
+        return (icon: Icons.search, title: 'Driver dhoond rahe hain...', subtitle: 'Aas paas ke driver ko request bhej rahe hain');
+      case RideStatus.driverArriving:
+        return (icon: Icons.directions_car, title: 'Driver aa raha hai', subtitle: 'Aapka driver aapki taraf aa raha hai');
+      case RideStatus.driverArrived:
+        return (icon: Icons.location_on, title: 'Driver pahunch gaya', subtitle: 'Aapka driver pickup par pahunch gaya hai');
+      case RideStatus.inProgress:
+        return (icon: Icons.navigation, title: 'Ride chal rahi hai', subtitle: 'Aap apni manzil ki taraf ja rahe hain');
+      case RideStatus.completed:
+        return (icon: Icons.check_circle, title: 'Ride khatam', subtitle: 'Shukriya, SafarRide istemal karne ke liye');
+      case RideStatus.cancelled:
+        return (icon: Icons.cancel, title: 'Ride cancel ho gayi', subtitle: 'Ride cancel kar di gayi hai');
+      default:
+        return (icon: Icons.info, title: 'Ride', subtitle: 'Ride ki maloomat');
+    }
+  }
+
   late AnimationController _pulseController;
   late AnimationController _progressController;
   late Animation<double> _pulseAnimation;
@@ -62,16 +81,16 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
     rideProvider.setLoading(true);
     
     Future.delayed(const Duration(seconds: 2), () {
-      final rule = RideProvider._fareRules[vehicleType] ?? RideProvider._fareRules['Bike']!;
-      rideProvider._currentRide = Ride(
+      final rule = RideProvider.fareRules[vehicleType] ?? RideProvider.fareRules['Bike']!;
+      rideProvider.currentRide = Ride(
         id: widget.rideId ?? 'RIDE_${DateTime.now().millisecondsSinceEpoch}',
         passengerId: 'current_user',
         status: RideStatus.searching,
-        type: rideProvider._getRideType(vehicleType),
+        type: rideProvider.getRideType(vehicleType),
         pickupLocation: Location.fromJson(rideProvider.pickupLocation ?? {}),
         dropLocation: Location.fromJson(rideProvider.dropLocation ?? {}),
         fare: FareBreakdown(
-          baseFare: rule.base,
+          baseFare: rule.base.toDouble(),
           distanceFare: rideProvider.distanceKm * rule.perKm,
           total: fare,
           currency: 'PKR',
@@ -87,7 +106,7 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
       );
       rideProvider.setLoading(false);
       rideProvider.notifyListeners();
-      rideProvider._simulateDriverAssignment();
+      rideProvider.simulateDriverAssignment();
     });
   }
 
@@ -1066,7 +1085,7 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
               icon: Icons.location_on,
               color: AppTheme.primaryGreen,
               label: 'Pickup',
-              address: ride.pickupLocation.address,
+              address: (ride.pickupLocation.address ?? ''),
             ),
           ),
           const SizedBox(width: 12),
@@ -1075,7 +1094,7 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
               icon: Icons.flag,
               color: Colors.red,
               label: 'Drop',
-              address: ride.dropLocation.address,
+              address: (ride.dropLocation.address ?? ''),
             ),
           ),
         ],
@@ -1380,10 +1399,10 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
           _buildFareRow('Distance Fare', 'Rs. ${fare.distanceFare.toStringAsFixed(0)}'),
           if (fare.surgeAmount > 0)
             _buildFareRow('Surge Charge', 'Rs. ${fare.surgeAmount.toStringAsFixed(0)}', color: Colors.orange),
-          if (fare.tollCharges > 0)
-            _buildFareRow('Toll Charges', 'Rs. ${fare.tollCharges.toStringAsFixed(0)}'),
-          if (fare.waitingCharges > 0)
-            _buildFareRow('Waiting Charges', 'Rs. ${fare.waitingCharges.toStringAsFixed(0)}'),
+          if (fare.tollCharge > 0)
+            _buildFareRow('Toll Charges', 'Rs. ${fare.tollCharge.toStringAsFixed(0)}'),
+          if (fare.waitingCharge > 0)
+            _buildFareRow('Waiting Charges', 'Rs. ${fare.waitingCharge.toStringAsFixed(0)}'),
           if (promoDiscount > 0)
             _buildFareRow('Promo Discount ($promoCode)', '-Rs. ${promoDiscount.toStringAsFixed(0)}', color: AppTheme.successGreen),
           const Divider(height: 16),
@@ -1431,7 +1450,7 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
   }
 
   double _calculatePromoDiscount(double total, String promoCode) {
-    final promoRules = RideProvider._promoRules;
+    final promoRules = RideProvider.promoRules;
     if (!promoRules.containsKey(promoCode)) return 0.0;
     
     final promo = promoRules[promoCode]!;

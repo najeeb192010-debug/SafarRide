@@ -41,9 +41,16 @@ class RideProvider extends ChangeNotifier {
     'WELCOME30': PromoRule(percent: 30, maxDiscount: 150, minFare: 200, description: '30% off, New user'),
   };
 
+  static Map<String, PromoRule> get promoRules => _promoRules;
+  static Map<String, FareRule> get fareRules => _fareRules;
+
   bool get isLoading => _isLoading;
   String? get error => _error;
   Ride? get currentRide => _currentRide;
+  void setCurrentRide(Ride? ride) { _currentRide = ride; notifyListeners(); }
+  set currentRide(Ride? ride) { _currentRide = ride; notifyListeners(); }
+  RideType getRideType(String v) => _getRideType(v);
+  void simulateDriverAssignment() => _simulateDriverAssignment();
   List<Ride> get rideHistory => _rideHistory;
   String get selectedVehicleType => _selectedVehicleType;
   Map<String, dynamic>? get pickupLocation => _pickupLocation;
