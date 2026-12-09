@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -127,9 +128,9 @@ class _MapScreenState extends State<MapScreen> {
     final double deltaLat = (end.latitude - start.latitude) * (3.14159 / 180);
     final double deltaLon = (end.longitude - start.longitude) * (3.14159 / 180);
 
-    final double a = (deltaLat / 2).sin() * (deltaLat / 2).sin() +
-        lat1.cos() * lat2.cos() * (deltaLon / 2).sin() * (deltaLon / 2).sin();
-    final double c = 2 * a.sqrt().asin();
+    final double a = math.sin(deltaLat / 2) * math.sin(deltaLat / 2) +
+        math.cos(lat1) * math.cos(lat2) * math.sin(deltaLon / 2) * math.sin(deltaLon / 2);
+    final double c = 2 * math.asin(math.sqrt(a));
 
     return earthRadius * c;
   }

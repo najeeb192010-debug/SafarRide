@@ -93,7 +93,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return AppBar(
       title: Consumer2<AuthProvider, WalletProvider>(
         builder: (context, auth, wallet, _) {
-          final userName = auth.user?['name']?.split(' ').first ?? 'User';
+          final userName = auth.user?.name?.split(' ').first ?? 'User';
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -591,15 +591,15 @@ class _HomeScreenState extends State<HomeScreen> {
                     backgroundColor: AppTheme.primaryGreen,
                     radius: 28,
                     child: Text(
-                      user?['name']?[0].toUpperCase() ?? 'U',
+                      user?.name?[0].toUpperCase() ?? 'U',
                       style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
                     ),
                   ),
                   title: Text(
-                    user?['name'] ?? 'User',
+                    user?.name ?? 'User',
                     style: AppTheme.lightTheme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
                   ),
-                  subtitle: Text(user?['email'] ?? ''),
+                  subtitle: Text(user?.email ?? ''),
                 ),
               ),
               const SizedBox(height: 16),

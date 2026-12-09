@@ -507,7 +507,7 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  ride.pickupLocation.address,
+                  (ride.pickupLocation.address ?? ''),
                   style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w500,
                   ),
@@ -516,7 +516,7 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  ride.dropLocation.address,
+                  (ride.dropLocation.address ?? ''),
                   style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
                     color: AppTheme.textSecondary,
                   ),
@@ -779,9 +779,29 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
 }
 
 class _RideDetailSheet extends StatelessWidget {
-  bool _isRushHourRide(Ride ride) {
-    final hour = ride.timestamps.requestedAt.hour;
-    return (hour >= 8 && hour < 10) || (hour >= 17 && hour < 19);
+  Widget _buildRushHourBadge() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppTheme.primaryGreen.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppTheme.primaryGreen.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.flash_on, size: 12, color: AppTheme.primaryGreen),
+          const SizedBox(width: 4),
+          Text(
+            'Rush Hour Bonus +Rs. 50 Driver ko mila',
+            style: AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
+              color: AppTheme.primaryGreen,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
   }
   Widget _buildDriverStatusBadge(DriverInfo? driver) {
     if (driver == null) return const SizedBox.shrink();
@@ -835,33 +855,10 @@ class _RideDetailSheet extends StatelessWidget {
     }
     return const SizedBox.shrink();
   }
-
-  Widget _buildRushHourBadge() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: AppTheme.primaryGreen.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppTheme.primaryGreen.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.flash_on, size: 12, color: AppTheme.primaryGreen),
-          const SizedBox(width: 4),
-          Text(
-            'Rush Hour Bonus +Rs. 50 Driver ko mila',
-            style: AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
-              color: AppTheme.primaryGreen,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
+  bool _isRushHourRide(Ride ride) {
+    final hour = ride.timestamps.requestedAt.hour;
+    return (hour >= 8 && hour < 10) || (hour >= 17 && hour < 19);
   }
-}
-
   final Ride ride;
 
   const _RideDetailSheet({required this.ride});
@@ -888,20 +885,20 @@ class _RideDetailSheet extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildDetailHeader(context, statusColor, statusText),
+                  _buildDetailHeader(statusColor, statusText),
                   const SizedBox(height: 24),
-                  _buildDetailRoute(context),
+                  _buildDetailRoute(),
                   const SizedBox(height: 24),
-                  _buildFareBreakdown(context),
+                  _buildFareBreakdown(),
                   const SizedBox(height: 24),
                   if (ride.metadata?['promoCode'] != null)
-                    _buildPromoInfo(context),
+                    _buildPromoInfo(),
                   const SizedBox(height: 24),
-                  _buildPaymentInfo(context),
+                  _buildPaymentInfo(),
                   const SizedBox(height: 24),
                   if (ride.driverId != null) _buildDriverInfo(context),
                   const SizedBox(height: 24),
-                  if (ride.rating != null) _buildRatingInfo(context),
+                  if (ride.rating != null) _buildRatingInfo(),
                 ],
               ),
             ),
@@ -1048,9 +1045,9 @@ class _RideDetailSheet extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildRoutePoint('Pickup', ride.pickupLocation.address, AppTheme.primaryGreen),
+                    _buildRoutePoint('Pickup', (ride.pickupLocation.address ?? ''), AppTheme.primaryGreen),
                     const SizedBox(height: 24),
-                    _buildRoutePoint('Drop', ride.dropLocation.address, Colors.red),
+                    _buildRoutePoint('Drop', (ride.dropLocation.address ?? ''), Colors.red),
                   ],
                 ),
               ),

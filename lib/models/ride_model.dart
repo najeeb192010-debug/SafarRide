@@ -161,10 +161,12 @@ class FareBreakdown {
   final String currency;
   final double pickupCharge;
   final double waitingCharge;
+  final double tollCharge;
   final double nightSurcharge;
   final double cancellationFee;
   final double paidKm;
   final double rushHourBonus;
+  double get surgeAmount => rushHourBonus;
 
   FareBreakdown({
     this.baseFare = 0,
@@ -179,6 +181,7 @@ class FareBreakdown {
     this.currency = 'PKR',
     this.pickupCharge = 0.0,
     this.waitingCharge = 0.0,
+    this.tollCharge = 0.0,
     this.nightSurcharge = 0.0,
     this.cancellationFee = 0.0,
     this.paidKm = 0.0,
@@ -199,6 +202,7 @@ class FareBreakdown {
       currency: json['currency'] ?? 'PKR',
       pickupCharge: (json['pickupCharge'] ?? 0).toDouble(),
       waitingCharge: (json['waitingCharge'] ?? 0).toDouble(),
+      tollCharge: (json['tollCharge'] ?? 0).toDouble(),
       nightSurcharge: (json['nightSurcharge'] ?? 0).toDouble(),
       cancellationFee: (json['cancellationFee'] ?? 0).toDouble(),
       paidKm: (json['paidKm'] ?? 0).toDouble(),
