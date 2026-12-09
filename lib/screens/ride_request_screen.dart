@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../app_theme.dart';
 import '../providers/ride_provider.dart';
+import '../models/ride_model.dart';
 import '../routes.dart';
 
 class RideRequestScreen extends StatefulWidget {
