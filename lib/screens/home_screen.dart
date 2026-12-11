@@ -131,6 +131,24 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Widget _safeSection(String name, Widget Function() builder) {
+    try {
+      return builder();
+    } catch (e, st) {
+      debugPrint('[$name] error: $e\n$st');
+      return Card(
+        color: Colors.red.shade50,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Text(
+            '$name error: $e',
+            style: const TextStyle(color: Colors.red, fontSize: 12),
+          ),
+        ),
+      );
+    }
+  }
+
   Widget _buildHomeTab() {
     return Consumer<RideProvider>(
       builder: (context, rideProvider, _) {
@@ -139,13 +157,13 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildWhereToGoBox(rideProvider),
+              _safeSection('WhereToGo', () => _buildWhereToGoBox(rideProvider)),
               const SizedBox(height: 24),
-              _buildRideTypes(rideProvider),
+              _safeSection('RideTypes', () => _buildRideTypes(rideProvider)),
               const SizedBox(height: 24),
-              _buildPromoBox(rideProvider),
+              _safeSection('PromoBox', () => _buildPromoBox(rideProvider)),
               const SizedBox(height: 24),
-              _buildRequestRideButton(rideProvider),
+              _safeSection('RequestRide', () => _buildRequestRideButton(rideProvider)),
               const SizedBox(height: 24),
             ],
           ),
