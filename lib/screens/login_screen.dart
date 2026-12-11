@@ -65,6 +65,135 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  Future<void> _showForgotPasswordDialog() async {
+    final phoneCtrl = TextEditingController(text: _phoneController.text.trim());
+    final otpCtrl = TextEditingController();
+    final newPassCtrl = TextEditingController();
+    final confirmPassCtrl = TextEditingController();
+
+    String? errorText;
+    bool otpVerified = false;
+    bool isSubmitting = false;
+
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: !isSubmitting,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            Future<void> handleVerifyOrReset() async {
+              final phone = phoneCtrl.text.trim();
+              final otp = otpCtrl.text.trim();
+
+              if (phone.length < 10) {
+                setDialogState(() => errorText = 'Enter valid phone number');
+                return;
+              }
+              if (!otpVerified) {
+                if (otp != '1234') {
+                  setDialogState(() => errorText = 'Invalid OTP. Use 1234');
+                  return;
+                }
+                setDialogState(() {
+                  errorText = null;
+                  otpVerified = true;
+                });
+                return;
+              }
+              final newPass = newPassCtrl.text;
+              final confirmPass = confirmPassCtrl.text;
+              if (newPass.length < 6) {
+                setDialogState(() => errorText = 'Password must be at least 6 characters');
+                return;
+              }
+              if (newPass != confirmPass) {
+                setDialogState(() => errorText = 'Passwords do not match');
+                return;
+              }
+              setDialogState(() {
+                errorText = null;
+                isSubmitting = true;
+              });
+              await context.read<AuthProvider>().resetPassword(
+                    context,
+                    phone: phone,
+                    newPassword: newPass,
+                  );
+              if (!dialogContext.mounted) return;
+              Navigator.of(dialogContext).pop();
+            }
+
+            return AlertDialog(
+              title: const Text('Forgot Password'),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextField(
+                      controller: phoneCtrl,
+                      keyboardType: TextInputType.phone,
+                      enabled: !otpVerified && !isSubmitting,
+                      decoration: const InputDecoration(
+                        labelText: 'Phone Number',
+                        prefixText: '+92 ',
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: otpCtrl,
+                      keyboardType: TextInputType.number,
+                      enabled: !otpVerified && !isSubmitting,
+                      decoration: const InputDecoration(
+                        labelText: 'OTP Code',
+                        hintText: '1234',
+                      ),
+                    ),
+                    if (otpVerified) ...[
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: newPassCtrl,
+                        obscureText: true,
+                        enabled: !isSubmitting,
+                        decoration: const InputDecoration(labelText: 'New Password'),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: confirmPassCtrl,
+                        obscureText: true,
+                        enabled: !isSubmitting,
+                        decoration: const InputDecoration(labelText: 'Confirm Password'),
+                      ),
+                    ],
+                    if (errorText != null) ...[
+                      const SizedBox(height: 10),
+                      Text(errorText!, style: TextStyle(color: AppTheme.errorRed)),
+                    ],
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: isSubmitting ? null : () => Navigator.of(dialogContext).pop(),
+                  child: const Text('Cancel'),
+                ),
+                ElevatedButton(
+                  onPressed: isSubmitting ? null : handleVerifyOrReset,
+                  child: Text(otpVerified ? 'Reset Password' : 'Verify OTP'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    phoneCtrl.dispose();
+    otpCtrl.dispose();
+    newPassCtrl.dispose();
+    confirmPassCtrl.dispose();
+  }
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -147,6 +276,19 @@ class _LoginScreenState extends State<LoginScreen> {
                           return null;
                         },
                        ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: auth.isLoading ? null : _showForgotPasswordDialog,
+                    child: Text(
+                      'Forgot Password?',
+                      style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+                        color: AppTheme.primaryGreen,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
                        const SizedBox(height: 12),
                        Row(
                          children: [

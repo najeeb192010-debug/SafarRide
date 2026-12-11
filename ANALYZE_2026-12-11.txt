@@ -3,4 +3,4 @@
   /
 📎
 Analyzing safarride...                                          
-No issues found! (ran in 45.1s)
+No issues found! (ran in 10.5s)
