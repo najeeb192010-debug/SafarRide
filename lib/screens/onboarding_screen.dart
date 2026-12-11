@@ -13,7 +13,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
 
-  final List<OnboardingPage> _pages = [
+  final List<OnboardingPage> _pages = const [
     OnboardingPage(
       icon: Icons.currency_rupee,
       title: 'Sasti Ride',
@@ -37,25 +37,43 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.dispose();
   }
 
+  void _goToLogin() {
+    if (!mounted) return;
+    Navigator.pushReplacementNamed(context, AppRoutes.login);
+  }
+
+  void _goToRegister() {
+    if (!mounted) return;
+    Navigator.pushNamed(context, AppRoutes.register);
+  }
+
   void _nextPage() {
     if (_currentPage < _pages.length - 1) {
       _pageController.nextPage(
-        duration: const Duration(milliseconds: 300),
+        duration: const Duration(milliseconds: 280),
         curve: Curves.easeInOut,
       );
+    } else {
+      _goToLogin();
     }
   }
 
-  void _skipOnboarding() {
-    Navigator.pushReplacementNamed(context, AppRoutes.login);
-  }
-
-  void _getStarted() {
-    Navigator.pushReplacementNamed(context, AppRoutes.login);
+  ButtonStyle _primaryButtonStyle() {
+    return ElevatedButton.styleFrom(
+      backgroundColor: AppTheme.primaryGreen,
+      foregroundColor: Colors.white,
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final bool isLastPage = _currentPage == _pages.length - 1;
+    final TextTheme textTheme = AppTheme.lightTheme.textTheme;
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -67,10 +85,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   TextButton(
-                    onPressed: _skipOnboarding,
+                    onPressed: _goToLogin,
                     child: Text(
                       'Skip',
-                      style: AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
+                      style: textTheme.labelLarge?.copyWith(
                         color: AppTheme.textSecondary,
                       ),
                     ),
@@ -83,6 +101,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 controller: _pageController,
                 itemCount: _pages.length,
                 onPageChanged: (index) {
+                  if (!mounted) return;
                   setState(() => _currentPage = index);
                 },
                 itemBuilder: (context, index) {
@@ -108,8 +127,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         const SizedBox(height: 32),
                         Text(
                           page.title,
-                          style: AppTheme.lightTheme.textTheme.displayMedium
-                              ?.copyWith(
+                          style: textTheme.displayMedium?.copyWith(
                             color: AppTheme.textPrimary,
                             fontWeight: FontWeight.bold,
                           ),
@@ -118,8 +136,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         const SizedBox(height: 16),
                         Text(
                           page.subtext,
-                          style:
-                              AppTheme.lightTheme.textTheme.bodyLarge?.copyWith(
+                          style: textTheme.bodyLarge?.copyWith(
                             color: AppTheme.textSecondary,
                           ),
                           textAlign: TextAlign.center,
@@ -139,7 +156,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     children: List.generate(
                       _pages.length,
                       (index) => AnimatedContainer(
-                        duration: const Duration(milliseconds: 300),
+                        duration: const Duration(milliseconds: 250),
                         margin: const EdgeInsets.symmetric(horizontal: 4),
                         width: _currentPage == index ? 24 : 8,
                         height: 8,
@@ -153,23 +170,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                   ),
                   const SizedBox(height: 32),
-                  if (_currentPage == _pages.length - 1) ...[
+                  if (isLastPage) ...[
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
-                        onPressed: _getStarted,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.primaryGreen,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
+                        onPressed: _goToLogin,
+                        style: _primaryButtonStyle(),
                         child: Text(
                           'Get Started',
-                          style: AppTheme.lightTheme.textTheme.labelLarge
-                              ?.copyWith(
+                          style: textTheme.labelLarge?.copyWith(
                             color: Colors.white,
                             fontWeight: FontWeight.w600,
                           ),
@@ -178,12 +187,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                     const SizedBox(height: 16),
                     TextButton(
-                      onPressed: () =>
-                          Navigator.pushNamed(context, AppRoutes.register),
+                      onPressed: _goToRegister,
                       child: Text(
                         'Create Account',
-                        style:
-                            AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
+                        style: textTheme.labelLarge?.copyWith(
                           color: AppTheme.primaryGreen,
                           fontWeight: FontWeight.w600,
                         ),
@@ -194,18 +201,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       width: double.infinity,
                       child: ElevatedButton(
                         onPressed: _nextPage,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.primaryGreen,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
+                        style: _primaryButtonStyle(),
                         child: Text(
                           'Next',
-                          style: AppTheme.lightTheme.textTheme.labelLarge
-                              ?.copyWith(
+                          style: textTheme.labelLarge?.copyWith(
                             color: Colors.white,
                             fontWeight: FontWeight.w600,
                           ),
@@ -228,7 +227,7 @@ class OnboardingPage {
   final String title;
   final String subtext;
 
-  OnboardingPage({
+  const OnboardingPage({
     required this.icon,
     required this.title,
     required this.subtext,

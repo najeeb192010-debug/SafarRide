@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../app_theme.dart';
 import '../models/user_model.dart';
+import '../routes.dart';
 
 class AuthProvider extends ChangeNotifier {
   bool _isLoggedIn = false;
@@ -84,7 +86,7 @@ class AuthProvider extends ChangeNotifier {
       notifyListeners();
 
       if (context.mounted) {
-        Navigator.pushReplacementNamed(context, '/home');
+        Navigator.pushReplacementNamed(context, AppRoutes.home);
       }
     } catch (e) {
       setError('Login failed: $e');
@@ -132,7 +134,7 @@ class AuthProvider extends ChangeNotifier {
       notifyListeners();
 
       if (context.mounted) {
-        Navigator.pushReplacementNamed(context, '/home');
+        Navigator.pushReplacementNamed(context, AppRoutes.home);
       }
     } catch (e) {
       setError('Registration failed: $e');
@@ -155,9 +157,9 @@ class AuthProvider extends ChangeNotifier {
         await prefs.setString('auth_token', _token!);
         notifyListeners();
 
-        if (context.mounted) {
-          Navigator.pushReplacementNamed(context, '/home');
-        }
+      if (context.mounted) {
+        Navigator.pushReplacementNamed(context, AppRoutes.home);
+      }
       } else {
         setError('Invalid OTP');
       }
@@ -181,7 +183,7 @@ class AuthProvider extends ChangeNotifier {
       notifyListeners();
 
       if (context.mounted) {
-        Navigator.pushReplacementNamed(context, '/onboarding');
+        Navigator.pushReplacementNamed(context, AppRoutes.onboarding);
       }
     } catch (e) {
       setError('Logout failed: $e');
@@ -218,6 +220,39 @@ class AuthProvider extends ChangeNotifier {
       notifyListeners();
     } catch (e) {
       setError('Profile update failed: $e');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  Future<void> resetPassword(BuildContext context,
+      {required String phone, required String newPassword}) async {
+    setLoading(true);
+    setError(null);
+
+    try {
+      await Future.delayed(Duration(seconds: 1));
+
+      final prefs = await SharedPreferences.getInstance();
+      _token = 'mock_token_${DateTime.now().millisecondsSinceEpoch}';
+      _isLoggedIn = true;
+
+      await prefs.setString('auth_token', _token!);
+      await prefs.setString('user_phone', phone);
+
+      notifyListeners();
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text('Password reset successful! Please login with your new password.'),
+            backgroundColor: AppTheme.successGreen,
+          ),
+        );
+        Navigator.pushReplacementNamed(context, AppRoutes.login);
+      }
+    } catch (e) {
+      setError('Password reset failed: $e');
     } finally {
       setLoading(false);
     }

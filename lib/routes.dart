@@ -4,6 +4,13 @@ import 'providers/auth_provider.dart';
 import 'providers/ride_provider.dart';
 import 'providers/wallet_provider.dart';
 import 'providers/safety_provider.dart';
+import 'screens/onboarding_screen.dart';
+import 'screens/login_screen.dart';
+import 'screens/register_screen.dart';
+import 'screens/phone_verification_screen.dart';
+import 'screens/home_screen.dart';
+import 'screens/map_screen.dart';
+import 'screens/ride_request_screen.dart';
 import 'screens/ride_tracking_screen.dart';
 import 'screens/ride_history_screen.dart';
 import 'screens/wallet_screen.dart';
@@ -43,13 +50,13 @@ class AppRoutes {
 
   static Map<String, WidgetBuilder> get routes => {
         splash: (context) => _SplashWrapper(),
-        onboarding: (context) => _OnboardingScreen(),
-        login: (context) => _LoginScreen(),
-        register: (context) => _RegisterScreen(),
-        phoneVerification: (context) => _PhoneVerificationScreen(),
-        home: (context) => _HomeScreen(),
-        map: (context) => _MapScreen(),
-        rideRequest: (context) => _RideRequestScreen(),
+        onboarding: (context) => OnboardingScreen(),
+        login: (context) => const LoginScreen(),
+        register: (context) => const RegisterScreen(),
+        phoneVerification: (context) => const PhoneVerificationScreen(),
+        home: (context) => const HomeScreen(),
+        map: (context) => const MapScreen(),
+        rideRequest: (context) => const RideRequestScreen(),
         rideTracking: (context) => const RideTrackingScreen(),
         rideHistory: (context) => const RideHistoryScreen(),
         wallet: (context) => const WalletScreen(),
@@ -135,90 +142,10 @@ class _SplashWrapper extends StatelessWidget {
   }
 }
 
-class _OnboardingScreen extends StatelessWidget {
-  const _OnboardingScreen();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(child: Text('Onboarding')),
-    );
-  }
-}
-
-class _LoginScreen extends StatelessWidget {
-  const _LoginScreen();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(child: Text('Login')),
-    );
-  }
-}
-
-class _RegisterScreen extends StatelessWidget {
-  const _RegisterScreen();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(child: Text('Register')),
-    );
-  }
-}
-
-class _PhoneVerificationScreen extends StatelessWidget {
-  const _PhoneVerificationScreen();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(child: Text('Phone Verification')),
-    );
-  }
-}
-
-class _HomeScreen extends StatelessWidget {
-  const _HomeScreen();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(child: Text('Home')),
-    );
-  }
-}
-
-class _MapScreen extends StatelessWidget {
-  const _MapScreen();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(child: Text('Map')),
-    );
-  }
-}
-
-class _RideRequestScreen extends StatelessWidget {
-  const _RideRequestScreen();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(child: Text('Ride Request')),
-    );
-  }
-}
-
 class _NotFoundScreen extends StatelessWidget {
   const _NotFoundScreen();
-
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(child: Text('Not Found')),
-    );
+    return const Scaffold(body: Center(child: Text('Not Found')));
   }
 }
