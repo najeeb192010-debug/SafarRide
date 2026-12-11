@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:provider/single_child_widget.dart';
 import 'app_theme.dart';
 import 'routes.dart';
+import 'providers/auth_provider.dart';
+import 'providers/ride_provider.dart';
+import 'providers/wallet_provider.dart';
+import 'providers/safety_provider.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,7 +19,12 @@ class SafarRideApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
-      providers: AppRoutes.providers,
+      providers: <SingleChildWidget>[
+        ChangeNotifierProvider<AuthProvider>(create: (_) => AuthProvider()),
+        ChangeNotifierProvider<RideProvider>(create: (_) => RideProvider()),
+        ChangeNotifierProvider<WalletProvider>(create: (_) => WalletProvider()),
+        ChangeNotifierProvider<SafetyProvider>(create: (_) => SafetyProvider()),
+      ],
       child: MaterialApp(
         title: 'SafarRide',
         debugShowCheckedModeBanner: false,

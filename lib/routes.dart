@@ -91,11 +91,11 @@ class AppRoutes {
     }
   }
 
-  static List<ChangeNotifierProvider> get providers => [
-        ChangeNotifierProvider(create: (_) => AuthProvider()),
-        ChangeNotifierProvider(create: (_) => RideProvider()),
-        ChangeNotifierProvider(create: (_) => WalletProvider()),
-        ChangeNotifierProvider(create: (_) => SafetyProvider()),
+  static List<ChangeNotifierProvider<dynamic>> get providers => [
+        ChangeNotifierProvider<AuthProvider>(create: (_) => AuthProvider()),
+        ChangeNotifierProvider<RideProvider>(create: (_) => RideProvider()),
+        ChangeNotifierProvider<WalletProvider>(create: (_) => WalletProvider()),
+        ChangeNotifierProvider<SafetyProvider>(create: (_) => SafetyProvider()),
       ];
 }
 
