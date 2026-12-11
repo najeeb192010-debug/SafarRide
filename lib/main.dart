@@ -10,6 +10,20 @@ import 'providers/safety_provider.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  ErrorWidget.builder = (FlutterErrorDetails details) {
+    return Material(
+      color: Colors.white,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text(
+            'UI Error: ${details.exceptionAsString()}',
+            style: const TextStyle(color: Colors.red, fontSize: 13),
+          ),
+        ),
+      ),
+    );
+  };
   runApp(const SafarRideApp());
 }
 

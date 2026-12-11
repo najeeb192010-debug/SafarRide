@@ -49,7 +49,7 @@ class AppRoutes {
   static const String driverDashboard = '/driver-dashboard';
 
   static Map<String, WidgetBuilder> get routes => {
-        splash: (context) => _SplashWrapper(),
+        splash: (context) => const _SplashWrapper(),
         onboarding: (context) => OnboardingScreen(),
         login: (context) => const LoginScreen(),
         register: (context) => const RegisterScreen(),
@@ -99,23 +99,37 @@ class AppRoutes {
       ];
 }
 
-class _SplashWrapper extends StatelessWidget {
+class _SplashWrapper extends StatefulWidget {
+  const _SplashWrapper();
+
+  @override
+  State<_SplashWrapper> createState() => _SplashWrapperState();
+}
+
+class _SplashWrapperState extends State<_SplashWrapper> {
+  bool _didNavigate = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _didNavigate) return;
+      _didNavigate = true;
+      bool isLoggedIn = false;
+      try {
+        isLoggedIn = context.read<AuthProvider>().isLoggedIn;
+      } catch (_) {
+        isLoggedIn = false;
+      }
+      Navigator.pushReplacementNamed(
+        context,
+        isLoggedIn ? AppRoutes.home : AppRoutes.onboarding,
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    bool isLoggedIn = false;
-    try {
-      isLoggedIn = Provider.of<AuthProvider>(context, listen: false).isLoggedIn;
-    } catch (_) {
-      isLoggedIn = false;
-    }
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!context.mounted) return;
-      if (isLoggedIn) {
-        Navigator.pushReplacementNamed(context, AppRoutes.home);
-      } else {
-        Navigator.pushReplacementNamed(context, AppRoutes.onboarding);
-      }
-    });
     return Scaffold(
       backgroundColor: Theme.of(context).primaryColor,
       body: Center(
