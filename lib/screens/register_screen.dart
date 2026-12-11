@@ -38,6 +38,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       email: _emailController.text.trim(),
       password: _passwordController.text,
     );
+    Navigator.pushNamed(context, AppRoutes.phoneVerification);
   }
 
   @override
