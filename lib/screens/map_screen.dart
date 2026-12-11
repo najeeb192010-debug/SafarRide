@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 import '../app_theme.dart';
@@ -18,7 +19,8 @@ class _MapScreenState extends State<MapScreen> {
   bool _isMapLoading = true;
   double _currentZoom = 14.0;
 
-  final LatLng _currentLocation = const LatLng(24.8607, 67.0011); // Karachi default
+  LatLng _currentLocation = const LatLng(24.8607, 67.0011); // Karachi fallback
+  bool _isLocating = false;
   LatLng? _pickupLocation;
   LatLng? _dropLocation;
   String _pickupAddress = 'Set pickup location';
@@ -39,7 +41,7 @@ class _MapScreenState extends State<MapScreen> {
     });
   }
 
-  void _loadInitialData() {
+  Future<void> _loadInitialData() async {
     final rideProvider = context.read<RideProvider>();
     if (rideProvider.pickupLocation != null) {
       _pickupLocation = LatLng(
@@ -62,6 +64,7 @@ class _MapScreenState extends State<MapScreen> {
     if (mounted) {
       setState(() => _isMapLoading = false);
     }
+    await _fetchAndCenterCurrentLocation(moveMap: true, showMessages: true);
   }
 
   void _updateMarkers() {
@@ -176,9 +179,79 @@ class _MapScreenState extends State<MapScreen> {
     _mapController.move(center, nextZoom);
   }
 
+  Future<void> _fetchAndCenterCurrentLocation({bool moveMap = true, bool showMessages = true}) async {
+    if (_isLocating) return;
+    if (mounted) {
+      setState(() => _isLocating = true);
+    }
+
+    try {
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        if (mounted && showMessages) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Please turn on GPS / Location Services')),
+          );
+        }
+        return;
+      }
+
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+
+      if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
+        if (mounted && showMessages) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Location permission is required to center map on your position')),
+          );
+        }
+        return;
+      }
+
+      Position? position;
+      try {
+        position = await Geolocator.getCurrentPosition(
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.high,
+            timeLimit: Duration(seconds: 10),
+          ),
+        );
+      } catch (_) {
+        position = await Geolocator.getLastKnownPosition();
+      }
+
+      if (position != null && mounted) {
+        final liveLatLng = LatLng(position.latitude, position.longitude);
+        setState(() {
+          _currentLocation = liveLatLng;
+          if (_pickupLocation == null) {
+            _pickupLocation = liveLatLng;
+            _pickupAddress =
+                'Lat: ${liveLatLng.latitude.toStringAsFixed(4)}, Lng: ${liveLatLng.longitude.toStringAsFixed(4)}';
+          }
+          _currentZoom = 16.0;
+        });
+        _updateMarkers();
+        _calculateRoute();
+        if (moveMap) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) {
+              _mapController.move(_currentLocation, _currentZoom);
+            }
+          });
+        }
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isLocating = false);
+      }
+    }
+  }
+
   void _goToCurrentLocation() {
-    _currentZoom = 16.0;
-    _mapController.move(_currentLocation, _currentZoom);
+    _fetchAndCenterCurrentLocation(moveMap: true, showMessages: true);
   }
 
   void _confirmLocation() {
