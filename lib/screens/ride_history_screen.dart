@@ -50,7 +50,6 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
       case RideHistoryFilter.cancelled:
         return rides.where((r) => r.isCancelled).toList();
       case RideHistoryFilter.all:
-      default:
         return rides;
     }
   }
@@ -173,11 +172,13 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
             ),
             const SizedBox(height: 24),
             ElevatedButton.icon(
-              onPressed: () => Navigator.pushNamed(context, AppRoutes.rideRequest),
+              onPressed: () =>
+                  Navigator.pushNamed(context, AppRoutes.rideRequest),
               icon: const Icon(Icons.add),
               label: const Text('Ride Book Karo'),
               style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),
@@ -202,7 +203,6 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
 
   Widget _buildRideCard(Ride ride) {
     final isCompleted = ride.isCompleted;
-    final isCancelled = ride.isCancelled;
     final statusColor = isCompleted ? AppTheme.successGreen : AppTheme.errorRed;
     final statusText = isCompleted ? 'Completed' : 'Cancelled';
     final statusIcon = isCompleted ? Icons.check_circle : Icons.cancel;
@@ -243,12 +243,18 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
     final driverRating = ride.metadata?['driverRating']?.toDouble() ?? 0.0;
     final hasUserRated = ride.rating != null;
     final userRating = ride.rating?.driverRating ?? 0.0;
-    
+
     // Find driver info for status badge and average rating
     final provider = context.read<RideProvider>();
     final driverInfo = provider.drivers.firstWhere(
       (d) => d.name == driverName,
-      orElse: () => DriverInfo(name: driverName, vehicle: '', plate: '', rating: driverRating, totalRides: 0, type: ''),
+      orElse: () => DriverInfo(
+          name: driverName,
+          vehicle: '',
+          plate: '',
+          rating: driverRating,
+          totalRides: 0,
+          type: ''),
     );
 
     return Container(
@@ -301,7 +307,8 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
                 ),
                 const SizedBox(width: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
                     color: Colors.grey.shade200,
                     borderRadius: BorderRadius.circular(4),
@@ -373,18 +380,19 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
   void _submitRating(Ride ride, String driverName, double rating) {
     final provider = context.read<RideProvider>();
     provider.submitDriverRating(driverName, rating);
-    
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Rating submitted: ${rating.toStringAsFixed(0)} stars'),
         backgroundColor: AppTheme.successGreen,
       ),
     );
-    
+
     setState(() {});
   }
 
-  Widget _buildCardHeader(Ride ride, Color statusColor, String statusText, IconData statusIcon) {
+  Widget _buildCardHeader(
+      Ride ride, Color statusColor, String statusText, IconData statusIcon) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -414,13 +422,15 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
                   children: [
                     Text(
                       _getVehicleTypeLabel(ride.type),
-                      style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
+                      style:
+                          AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(width: 8),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 2),
                       decoration: BoxDecoration(
                         color: statusColor.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(12),
@@ -432,7 +442,8 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
                           const SizedBox(width: 4),
                           Text(
                             statusText,
-                            style: AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
+                            style: AppTheme.lightTheme.textTheme.labelSmall
+                                ?.copyWith(
                               color: statusColor,
                               fontWeight: FontWeight.w600,
                             ),
@@ -534,12 +545,18 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
   Widget _buildCardFooter(Ride ride, Color statusColor) {
     final driverName = ride.metadata?['driverName'] ?? 'Driver';
     final driverRating = ride.metadata?['driverRating']?.toDouble() ?? 0.0;
-    
+
     // Find driver info for status badge
     final provider = context.read<RideProvider>();
     final driverInfo = provider.drivers.firstWhere(
       (d) => d.name == driverName,
-      orElse: () => DriverInfo(name: driverName, vehicle: '', plate: '', rating: driverRating, totalRides: 0, type: ''),
+      orElse: () => DriverInfo(
+          name: driverName,
+          vehicle: '',
+          plate: '',
+          rating: driverRating,
+          totalRides: 0,
+          type: ''),
     );
 
     return Container(
@@ -572,7 +589,8 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
                       Expanded(
                         child: Text(
                           driverName,
-                          style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+                          style: AppTheme.lightTheme.textTheme.bodyMedium
+                              ?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
                           maxLines: 1,
@@ -624,7 +642,9 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
       mainAxisSize: MainAxisSize.min,
       children: List.generate(5, (index) {
         return Icon(
-          index < rating.floor() ? Icons.star : (index < rating ? Icons.star_half : Icons.star_border),
+          index < rating.floor()
+              ? Icons.star
+              : (index < rating ? Icons.star_half : Icons.star_border),
           color: Colors.amber,
           size: size,
         );
@@ -643,14 +663,25 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
 
   String _formatDate(DateTime date) {
     final months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec'
     ];
     return '${date.day} ${months[date.month - 1]} ${date.year}, ${_formatTime(date)}';
   }
 
   String _formatTime(DateTime date) {
-    final hour = date.hour > 12 ? date.hour - 12 : (date.hour == 0 ? 12 : date.hour);
+    final hour =
+        date.hour > 12 ? date.hour - 12 : (date.hour == 0 ? 12 : date.hour);
     final minute = date.minute.toString().padLeft(2, '0');
     final period = date.hour >= 12 ? 'PM' : 'AM';
     return '$hour:$minute $period';
@@ -658,23 +689,31 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
 
   String _getVehicleTypeLabel(RideType type) {
     switch (type) {
-      case RideType.bike: return 'Bike';
-      case RideType.car: return 'Car';
-      case RideType.rickshaw: return 'Auto';
-      case RideType.carpool: return 'XL';
-      case RideType.premium: return 'Comfort';
-      default: return 'Ride';
+      case RideType.bike:
+        return 'Bike';
+      case RideType.car:
+        return 'Car';
+      case RideType.rickshaw:
+        return 'Auto';
+      case RideType.carpool:
+        return 'XL';
+      case RideType.premium:
+        return 'Comfort';
     }
   }
 
   IconData _getVehicleIcon(RideType type) {
     switch (type) {
-      case RideType.bike: return Icons.two_wheeler;
-      case RideType.car: return Icons.directions_car;
-      case RideType.rickshaw: return Icons.local_taxi;
-      case RideType.carpool: return Icons.directions_bus;
-      case RideType.premium: return Icons.directions_car_filled;
-      default: return Icons.directions_car;
+      case RideType.bike:
+        return Icons.two_wheeler;
+      case RideType.car:
+        return Icons.directions_car;
+      case RideType.rickshaw:
+        return Icons.local_taxi;
+      case RideType.carpool:
+        return Icons.directions_bus;
+      case RideType.premium:
+        return Icons.directions_car_filled;
     }
   }
 
@@ -691,17 +730,13 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
     return (hour >= 8 && hour < 10) || (hour >= 17 && hour < 19);
   }
 
-  bool _needsRating(Ride ride) {
-    return ride.isCompleted && ride.rating == null;
-  }
-
   bool _showRatingSection(Ride ride) {
     return ride.isCompleted;
   }
 
   Widget _buildDriverStatusBadge(DriverInfo? driver) {
     if (driver == null) return const SizedBox.shrink();
-    
+
     if (driver.status == 'Suspended' && driver.isSuspended) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -736,7 +771,8 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.warning_amber_rounded, size: 12, color: Colors.amber.shade800),
+            Icon(Icons.warning_amber_rounded,
+                size: 12, color: Colors.amber.shade800),
             const SizedBox(width: 4),
             Text(
               'Warning',
@@ -803,9 +839,10 @@ class _RideDetailSheet extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildDriverStatusBadge(DriverInfo? driver) {
     if (driver == null) return const SizedBox.shrink();
-    
+
     if (driver.status == 'Suspended' && driver.isSuspended) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -840,7 +877,8 @@ class _RideDetailSheet extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.warning_amber_rounded, size: 12, color: Colors.amber.shade800),
+            Icon(Icons.warning_amber_rounded,
+                size: 12, color: Colors.amber.shade800),
             const SizedBox(width: 4),
             Text(
               'Warning',
@@ -855,10 +893,12 @@ class _RideDetailSheet extends StatelessWidget {
     }
     return const SizedBox.shrink();
   }
+
   bool _isRushHourRide(Ride ride) {
     final hour = ride.timestamps.requestedAt.hour;
     return (hour >= 8 && hour < 10) || (hour >= 17 && hour < 19);
   }
+
   final Ride ride;
 
   const _RideDetailSheet({required this.ride});
@@ -866,7 +906,6 @@ class _RideDetailSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isCompleted = ride.isCompleted;
-    final isCancelled = ride.isCancelled;
     final statusColor = isCompleted ? AppTheme.successGreen : AppTheme.errorRed;
     final statusText = isCompleted ? 'Completed' : 'Cancelled';
 
@@ -891,8 +930,7 @@ class _RideDetailSheet extends StatelessWidget {
                   const SizedBox(height: 24),
                   _buildFareBreakdown(),
                   const SizedBox(height: 24),
-                  if (ride.metadata?['promoCode'] != null)
-                    _buildPromoInfo(),
+                  if (ride.metadata?['promoCode'] != null) _buildPromoInfo(),
                   const SizedBox(height: 24),
                   _buildPaymentInfo(),
                   const SizedBox(height: 24),
@@ -950,14 +988,16 @@ class _RideDetailSheet extends StatelessWidget {
               Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       color: statusColor.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Text(
                       statusText,
-                      style: AppTheme.lightTheme.textTheme.labelMedium?.copyWith(
+                      style:
+                          AppTheme.lightTheme.textTheme.labelMedium?.copyWith(
                         color: statusColor,
                         fontWeight: FontWeight.w600,
                       ),
@@ -1045,9 +1085,13 @@ class _RideDetailSheet extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildRoutePoint('Pickup', (ride.pickupLocation.address ?? ''), AppTheme.primaryGreen),
+                    _buildRoutePoint(
+                        'Pickup',
+                        (ride.pickupLocation.address ?? ''),
+                        AppTheme.primaryGreen),
                     const SizedBox(height: 24),
-                    _buildRoutePoint('Drop', (ride.dropLocation.address ?? ''), Colors.red),
+                    _buildRoutePoint(
+                        'Drop', (ride.dropLocation.address ?? ''), Colors.red),
                   ],
                 ),
               ),
@@ -1090,7 +1134,8 @@ class _RideDetailSheet extends StatelessWidget {
               Text(
                 address,
                 style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
-                  fontWeight: label == 'Pickup' ? FontWeight.w500 : FontWeight.normal,
+                  fontWeight:
+                      label == 'Pickup' ? FontWeight.w500 : FontWeight.normal,
                 ),
               ),
             ],
@@ -1130,19 +1175,28 @@ class _RideDetailSheet extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           _buildFareRow('Base Fare', 'Rs. ${fare.baseFare.toStringAsFixed(0)}'),
-          _buildFareRow('Distance Fare', 'Rs. ${fare.distanceFare.toStringAsFixed(0)}'),
+          _buildFareRow(
+              'Distance Fare', 'Rs. ${fare.distanceFare.toStringAsFixed(0)}'),
           if (fare.surgeAmount > 0)
-            _buildFareRow('Surge Charge', 'Rs. ${fare.surgeAmount.toStringAsFixed(0)}', color: Colors.orange),
+            _buildFareRow(
+                'Surge Charge', 'Rs. ${fare.surgeAmount.toStringAsFixed(0)}',
+                color: Colors.orange),
           if (fare.tollCharge > 0)
-            _buildFareRow('Toll Charges', 'Rs. ${fare.tollCharge.toStringAsFixed(0)}'),
+            _buildFareRow(
+                'Toll Charges', 'Rs. ${fare.tollCharge.toStringAsFixed(0)}'),
           if (fare.waitingCharge > 0)
-            _buildFareRow('Waiting Charges', 'Rs. ${fare.waitingCharge.toStringAsFixed(0)}'),
+            _buildFareRow('Waiting Charges',
+                'Rs. ${fare.waitingCharge.toStringAsFixed(0)}'),
           if (fare.promoDiscount > 0)
-            _buildFareRow('Promo Discount', '-Rs. ${fare.promoDiscount.toStringAsFixed(0)}', color: AppTheme.successGreen),
+            _buildFareRow('Promo Discount',
+                '-Rs. ${fare.promoDiscount.toStringAsFixed(0)}',
+                color: AppTheme.successGreen),
           if (isRushHour)
-            _buildFareRow('Rush Hour Bonus (Driver)', '+Rs. 50', color: AppTheme.primaryGreen),
+            _buildFareRow('Rush Hour Bonus (Driver)', '+Rs. 50',
+                color: AppTheme.primaryGreen),
           const Divider(height: 20),
-          _buildFareRow('Total Paid', 'Rs. ${fare.total.toStringAsFixed(0)}', isTotal: true),
+          _buildFareRow('Total Paid', 'Rs. ${fare.total.toStringAsFixed(0)}',
+              isTotal: true),
         ],
       ),
     );
@@ -1167,7 +1221,8 @@ class _RideDetailSheet extends StatelessWidget {
               color: AppTheme.primaryGreen.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(Icons.local_offer, color: AppTheme.primaryGreen, size: 22),
+            child: const Icon(Icons.local_offer,
+                color: AppTheme.primaryGreen, size: 22),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1227,7 +1282,8 @@ class _RideDetailSheet extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: _getPaymentColor(ride.payment.method).withValues(alpha: 0.15),
+                  color: _getPaymentColor(ride.payment.method)
+                      .withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
@@ -1243,7 +1299,8 @@ class _RideDetailSheet extends StatelessWidget {
                   children: [
                     Text(
                       _getPaymentLabel(ride.payment.method),
-                      style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
+                      style:
+                          AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -1291,12 +1348,18 @@ class _RideDetailSheet extends StatelessWidget {
     final driverPlate = ride.metadata?['driverPlate'] ?? '';
     final driverRating = ride.metadata?['driverRating']?.toDouble() ?? 0.0;
     final isRushHour = _isRushHourRide(ride);
-    
+
     // Find driver info for status badge
     final provider = context.read<RideProvider>();
     final driverInfo = provider.drivers.firstWhere(
       (d) => d.name == driverName,
-      orElse: () => DriverInfo(name: driverName, vehicle: '', plate: '', rating: driverRating, totalRides: 0, type: ''),
+      orElse: () => DriverInfo(
+          name: driverName,
+          vehicle: '',
+          plate: '',
+          rating: driverRating,
+          totalRides: 0,
+          type: ''),
     );
 
     return Container(
@@ -1346,7 +1409,8 @@ class _RideDetailSheet extends StatelessWidget {
                   children: [
                     Text(
                       driverName,
-                      style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
+                      style:
+                          AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -1355,7 +1419,8 @@ class _RideDetailSheet extends StatelessWidget {
                       children: [
                         Text(
                           '$driverVehicle • $driverPlate',
-                          style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+                          style: AppTheme.lightTheme.textTheme.bodyMedium
+                              ?.copyWith(
                             color: AppTheme.textSecondary,
                           ),
                         ),
@@ -1365,7 +1430,8 @@ class _RideDetailSheet extends StatelessWidget {
                           const SizedBox(width: 4),
                           Text(
                             driverRating.toStringAsFixed(1),
-                            style: AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
+                            style: AppTheme.lightTheme.textTheme.bodySmall
+                                ?.copyWith(
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -1413,7 +1479,8 @@ class _RideDetailSheet extends StatelessWidget {
               ),
             ],
           ),
-          if (ride.rating!.passengerFeedback != null && ride.rating!.passengerFeedback!.isNotEmpty) ...[
+          if (ride.rating!.passengerFeedback != null &&
+              ride.rating!.passengerFeedback!.isNotEmpty) ...[
             const SizedBox(height: 12),
             Text(
               'Feedback: ${ride.rating!.passengerFeedback}',
@@ -1422,14 +1489,16 @@ class _RideDetailSheet extends StatelessWidget {
               ),
             ),
           ],
-          if (ride.rating!.passengerTags != null && ride.rating!.passengerTags!.isNotEmpty) ...[
+          if (ride.rating!.passengerTags != null &&
+              ride.rating!.passengerTags!.isNotEmpty) ...[
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: ride.rating!.passengerTags!.map((tag) {
                 return Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
                     color: Colors.amber.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(20),
@@ -1450,7 +1519,8 @@ class _RideDetailSheet extends StatelessWidget {
     );
   }
 
-  Widget _buildFareRow(String label, String value, {Color? color, bool isTotal = false}) {
+  Widget _buildFareRow(String label, String value,
+      {Color? color, bool isTotal = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
@@ -1466,7 +1536,8 @@ class _RideDetailSheet extends StatelessWidget {
           Text(
             value,
             style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
-              color: color ?? (isTotal ? AppTheme.primaryGreen : AppTheme.textPrimary),
+              color: color ??
+                  (isTotal ? AppTheme.primaryGreen : AppTheme.textPrimary),
               fontWeight: isTotal ? FontWeight.bold : FontWeight.w600,
               fontSize: isTotal ? 16 : 14,
             ),
@@ -1481,7 +1552,9 @@ class _RideDetailSheet extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: List.generate(5, (index) {
         return Icon(
-          index < rating.floor() ? Icons.star : (index < rating ? Icons.star_half : Icons.star_border),
+          index < rating.floor()
+              ? Icons.star
+              : (index < rating ? Icons.star_half : Icons.star_border),
           color: Colors.amber,
           size: size,
         );
@@ -1491,10 +1564,21 @@ class _RideDetailSheet extends StatelessWidget {
 
   String _formatDateTime(DateTime date) {
     final months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec'
     ];
-    final hour = date.hour > 12 ? date.hour - 12 : (date.hour == 0 ? 12 : date.hour);
+    final hour =
+        date.hour > 12 ? date.hour - 12 : (date.hour == 0 ? 12 : date.hour);
     final minute = date.minute.toString().padLeft(2, '0');
     final period = date.hour >= 12 ? 'PM' : 'AM';
     return '${date.day} ${months[date.month - 1]} ${date.year} at $hour:$minute $period';
@@ -1502,23 +1586,31 @@ class _RideDetailSheet extends StatelessWidget {
 
   String _getVehicleTypeLabel(RideType type) {
     switch (type) {
-      case RideType.bike: return 'Bike';
-      case RideType.car: return 'Car';
-      case RideType.rickshaw: return 'Auto';
-      case RideType.carpool: return 'XL';
-      case RideType.premium: return 'Comfort';
-      default: return 'Ride';
+      case RideType.bike:
+        return 'Bike';
+      case RideType.car:
+        return 'Car';
+      case RideType.rickshaw:
+        return 'Auto';
+      case RideType.carpool:
+        return 'XL';
+      case RideType.premium:
+        return 'Comfort';
     }
   }
 
   IconData _getVehicleIcon(RideType type) {
     switch (type) {
-      case RideType.bike: return Icons.two_wheeler;
-      case RideType.car: return Icons.directions_car;
-      case RideType.rickshaw: return Icons.local_taxi;
-      case RideType.carpool: return Icons.directions_bus;
-      case RideType.premium: return Icons.directions_car_filled;
-      default: return Icons.directions_car;
+      case RideType.bike:
+        return Icons.two_wheeler;
+      case RideType.car:
+        return Icons.directions_car;
+      case RideType.rickshaw:
+        return Icons.local_taxi;
+      case RideType.carpool:
+        return Icons.directions_bus;
+      case RideType.premium:
+        return Icons.directions_car_filled;
     }
   }
 
@@ -1532,58 +1624,84 @@ class _RideDetailSheet extends StatelessWidget {
 
   Color _getPaymentColor(PaymentMethod method) {
     switch (method) {
-      case PaymentMethod.cash: return Colors.green;
-      case PaymentMethod.jazzcash: return const Color(0xFF0066CC);
-      case PaymentMethod.easypaisa: return const Color(0xFF00A651);
-      case PaymentMethod.card: return Colors.blue;
-      case PaymentMethod.wallet: return Colors.purple;
-      default: return AppTheme.primaryGreen;
+      case PaymentMethod.cash:
+        return Colors.green;
+      case PaymentMethod.jazzcash:
+        return const Color(0xFF0066CC);
+      case PaymentMethod.easypaisa:
+        return const Color(0xFF00A651);
+      case PaymentMethod.card:
+        return Colors.blue;
+      case PaymentMethod.wallet:
+        return Colors.purple;
+      default:
+        return AppTheme.primaryGreen;
     }
   }
 
   IconData _getPaymentIcon(PaymentMethod method) {
     switch (method) {
-      case PaymentMethod.cash: return Icons.money;
-      case PaymentMethod.jazzcash: return Icons.account_balance;
-      case PaymentMethod.easypaisa: return Icons.payment;
-      case PaymentMethod.card: return Icons.credit_card;
-      case PaymentMethod.wallet: return Icons.account_balance_wallet;
-      default: return Icons.payment;
+      case PaymentMethod.cash:
+        return Icons.money;
+      case PaymentMethod.jazzcash:
+        return Icons.account_balance;
+      case PaymentMethod.easypaisa:
+        return Icons.payment;
+      case PaymentMethod.card:
+        return Icons.credit_card;
+      case PaymentMethod.wallet:
+        return Icons.account_balance_wallet;
+      default:
+        return Icons.payment;
     }
   }
 
   String _getPaymentLabel(PaymentMethod method) {
     switch (method) {
-      case PaymentMethod.cash: return 'Cash';
-      case PaymentMethod.jazzcash: return 'JazzCash';
-      case PaymentMethod.easypaisa: return 'EasyPaisa';
-      case PaymentMethod.card: return 'Card';
-      case PaymentMethod.wallet: return 'Wallet';
-      default: return 'Cash';
+      case PaymentMethod.cash:
+        return 'Cash';
+      case PaymentMethod.jazzcash:
+        return 'JazzCash';
+      case PaymentMethod.easypaisa:
+        return 'EasyPaisa';
+      case PaymentMethod.card:
+        return 'Card';
+      case PaymentMethod.wallet:
+        return 'Wallet';
+      default:
+        return 'Cash';
     }
   }
 
   String _getPaymentStatusText(PaymentStatus status) {
     switch (status) {
-      case PaymentStatus.pending: return 'Pending';
-      case PaymentStatus.processing: return 'Processing';
-      case PaymentStatus.completed: return 'Completed';
-      case PaymentStatus.failed: return 'Failed';
-      case PaymentStatus.refunded: return 'Refunded';
-      case PaymentStatus.partiallyRefunded: return 'Partially Refunded';
-      default: return 'Unknown';
+      case PaymentStatus.pending:
+        return 'Pending';
+      case PaymentStatus.processing:
+        return 'Processing';
+      case PaymentStatus.completed:
+        return 'Completed';
+      case PaymentStatus.failed:
+        return 'Failed';
+      case PaymentStatus.refunded:
+        return 'Refunded';
+      case PaymentStatus.partiallyRefunded:
+        return 'Partially Refunded';
     }
   }
 
   Color _getPaymentStatusColor(PaymentStatus status) {
     switch (status) {
-      case PaymentStatus.completed: return AppTheme.successGreen;
+      case PaymentStatus.completed:
+        return AppTheme.successGreen;
       case PaymentStatus.pending:
-      case PaymentStatus.processing: return Colors.orange;
-      case PaymentStatus.failed: return AppTheme.errorRed;
+      case PaymentStatus.processing:
+        return Colors.orange;
+      case PaymentStatus.failed:
+        return AppTheme.errorRed;
       case PaymentStatus.refunded:
-      case PaymentStatus.partiallyRefunded: return Colors.blue;
-      default: return AppTheme.textSecondary;
+      case PaymentStatus.partiallyRefunded:
+        return Colors.blue;
     }
   }
 }

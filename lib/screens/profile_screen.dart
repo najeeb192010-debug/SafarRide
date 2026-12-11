@@ -48,7 +48,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildProfileCard(String name, String email, String phone, int totalRides) {
+  Widget _buildProfileCard(
+      String name, String email, String phone, int totalRides) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
@@ -163,7 +164,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       mainAxisSize: MainAxisSize.min,
       children: List.generate(5, (index) {
         return Icon(
-          index < rating.floor() ? Icons.star : (index < rating ? Icons.star_half : Icons.star_border),
+          index < rating.floor()
+              ? Icons.star
+              : (index < rating ? Icons.star_half : Icons.star_border),
           color: Colors.amber,
           size: size,
         );
@@ -256,12 +259,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildMenuItem(MenuItem item, {required bool isLast}) {
     return InkWell(
       onTap: item.onTap,
-      borderRadius: isLast ? BorderRadius.vertical(bottom: Radius.circular(16)) : BorderRadius.zero,
+      borderRadius: isLast
+          ? BorderRadius.vertical(bottom: Radius.circular(16))
+          : BorderRadius.zero,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         decoration: BoxDecoration(
           border: Border(
-            bottom: isLast ? BorderSide.none : BorderSide(color: Colors.grey.shade100),
+            bottom: isLast
+                ? BorderSide.none
+                : BorderSide(color: Colors.grey.shade100),
           ),
         ),
         child: Row(
@@ -311,7 +318,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return SizedBox(
       width: double.infinity,
       child: OutlinedButton.icon(
-        onPressed: authProvider.isLoading ? null : () => _showLogoutDialog(authProvider),
+        onPressed: authProvider.isLoading
+            ? null
+            : () => _showLogoutDialog(authProvider),
         icon: const Icon(Icons.logout, size: 22),
         label: Text(
           'Logout',
@@ -375,7 +384,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     children: [
                       Text(
                         'Edit Profile',
-                        style: AppTheme.lightTheme.textTheme.headlineSmall?.copyWith(
+                        style: AppTheme.lightTheme.textTheme.headlineSmall
+                            ?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -441,7 +451,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               Navigator.pop(context);
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: const Text('Profile updated successfully'),
+                                  content: const Text(
+                                      'Profile updated successfully'),
                                   backgroundColor: AppTheme.successGreen,
                                 ),
                               );
@@ -449,11 +460,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           },
                           style: ElevatedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 16),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16)),
                           ),
                           child: Text(
                             'Save Changes',
-                            style: AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
+                            style: AppTheme.lightTheme.textTheme.labelLarge
+                                ?.copyWith(
                               color: Colors.white,
                               fontWeight: FontWeight.w600,
                             ),

@@ -22,7 +22,8 @@ class Wallet {
               ?.map((e) => WalletTransaction.fromJson(e))
               .toList() ??
           [],
-      lastUpdated: DateTime.tryParse(json['lastUpdated'] ?? '') ?? DateTime.now(),
+      lastUpdated:
+          DateTime.tryParse(json['lastUpdated'] ?? '') ?? DateTime.now(),
     );
   }
 

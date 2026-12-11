@@ -19,21 +19,47 @@ class RideTrackingScreen extends StatefulWidget {
   State<RideTrackingScreen> createState() => _RideTrackingScreenState();
 }
 
-class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProviderStateMixin {
-  ({IconData icon, String title, String subtitle}) _getStatusInfo(RideStatus status) {
+class _RideTrackingScreenState extends State<RideTrackingScreen>
+    with TickerProviderStateMixin {
+  ({IconData icon, String title, String subtitle}) _getStatusInfo(
+      RideStatus status) {
     switch (status) {
       case RideStatus.searching:
-        return (icon: Icons.search, title: 'Driver dhoond rahe hain...', subtitle: 'Aas paas ke driver ko request bhej rahe hain');
+        return (
+          icon: Icons.search,
+          title: 'Driver dhoond rahe hain...',
+          subtitle: 'Aas paas ke driver ko request bhej rahe hain'
+        );
       case RideStatus.driverArriving:
-        return (icon: Icons.directions_car, title: 'Driver aa raha hai', subtitle: 'Aapka driver aapki taraf aa raha hai');
+        return (
+          icon: Icons.directions_car,
+          title: 'Driver aa raha hai',
+          subtitle: 'Aapka driver aapki taraf aa raha hai'
+        );
       case RideStatus.driverArrived:
-        return (icon: Icons.location_on, title: 'Driver pahunch gaya', subtitle: 'Aapka driver pickup par pahunch gaya hai');
+        return (
+          icon: Icons.location_on,
+          title: 'Driver pahunch gaya',
+          subtitle: 'Aapka driver pickup par pahunch gaya hai'
+        );
       case RideStatus.inProgress:
-        return (icon: Icons.navigation, title: 'Ride chal rahi hai', subtitle: 'Aap apni manzil ki taraf ja rahe hain');
+        return (
+          icon: Icons.navigation,
+          title: 'Ride chal rahi hai',
+          subtitle: 'Aap apni manzil ki taraf ja rahe hain'
+        );
       case RideStatus.completed:
-        return (icon: Icons.check_circle, title: 'Ride khatam', subtitle: 'Shukriya, SafarRide istemal karne ke liye');
+        return (
+          icon: Icons.check_circle,
+          title: 'Ride khatam',
+          subtitle: 'Shukriya, SafarRide istemal karne ke liye'
+        );
       case RideStatus.cancelled:
-        return (icon: Icons.cancel, title: 'Ride cancel ho gayi', subtitle: 'Ride cancel kar di gayi hai');
+        return (
+          icon: Icons.cancel,
+          title: 'Ride cancel ho gayi',
+          subtitle: 'Ride cancel kar di gayi hai'
+        );
       default:
         return (icon: Icons.info, title: 'Ride', subtitle: 'Ride ki maloomat');
     }
@@ -42,7 +68,6 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
   late AnimationController _pulseController;
   late AnimationController _progressController;
   late Animation<double> _pulseAnimation;
-  String? _otpInput;
   bool _liveLocationEnabled = true; // Safety: Live location share switch
 
   @override
@@ -52,12 +77,12 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
       duration: const Duration(seconds: 2),
       vsync: this,
     )..repeat(reverse: true);
-    
+
     _progressController = AnimationController(
       duration: const Duration(milliseconds: 800),
       vsync: this,
     );
-    
+
     _pulseAnimation = Tween<double>(begin: 0.8, end: 1.2).animate(
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
@@ -79,9 +104,10 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
 
     rideProvider.selectVehicleType(vehicleType);
     rideProvider.setLoading(true);
-    
+
     Future.delayed(const Duration(seconds: 2), () {
-      final rule = RideProvider.fareRules[vehicleType] ?? RideProvider.fareRules['Bike']!;
+      final rule = RideProvider.fareRules[vehicleType] ??
+          RideProvider.fareRules['Bike']!;
       rideProvider.currentRide = Ride(
         id: widget.rideId ?? 'RIDE_${DateTime.now().millisecondsSinceEpoch}',
         passengerId: 'current_user',
@@ -105,18 +131,22 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
         },
       );
       rideProvider.setLoading(false);
-      rideProvider.notifyListeners();
       rideProvider.simulateDriverAssignment();
     });
   }
 
   PaymentMethod _getPaymentMethod(String method) {
     switch (method.toLowerCase()) {
-      case 'cash': return PaymentMethod.cash;
-      case 'jazzcash': return PaymentMethod.jazzcash;
-      case 'easypaisa': return PaymentMethod.easypaisa;
-      case 'card': return PaymentMethod.card;
-      default: return PaymentMethod.cash;
+      case 'cash':
+        return PaymentMethod.cash;
+      case 'jazzcash':
+        return PaymentMethod.jazzcash;
+      case 'easypaisa':
+        return PaymentMethod.easypaisa;
+      case 'card':
+        return PaymentMethod.card;
+      default:
+        return PaymentMethod.cash;
     }
   }
 
@@ -132,7 +162,7 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
     return Consumer<RideProvider>(
       builder: (context, rideProvider, _) {
         final ride = rideProvider.currentRide;
-        
+
         if (ride == null) {
           return _buildNoRideState();
         }
@@ -143,10 +173,10 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
             children: [
               _buildMapBackground(ride),
               _buildBottomSheet(ride, rideProvider),
-              if (ride.status == RideStatus.driverArrived && !rideProvider.rideOtpVerified)
+              if (ride.status == RideStatus.driverArrived &&
+                  !rideProvider.rideOtpVerified)
                 _buildOtpOverlay(rideProvider),
-              if (ride.status == RideStatus.cancelled)
-                _buildCancelledOverlay(),
+              if (ride.status == RideStatus.cancelled) _buildCancelledOverlay(),
             ],
           ),
         );
@@ -167,12 +197,15 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
           children: [
             Icon(Icons.directions_car, size: 80, color: AppTheme.primaryGreen),
             const SizedBox(height: 16),
-            Text('No Active Ride', style: AppTheme.lightTheme.textTheme.headlineMedium),
+            Text('No Active Ride',
+                style: AppTheme.lightTheme.textTheme.headlineMedium),
             const SizedBox(height: 8),
-            Text('Request a ride to start tracking', style: AppTheme.lightTheme.textTheme.bodyLarge),
+            Text('Request a ride to start tracking',
+                style: AppTheme.lightTheme.textTheme.bodyLarge),
             const SizedBox(height: 24),
             ElevatedButton(
-              onPressed: () => Navigator.pushNamed(context, AppRoutes.rideRequest),
+              onPressed: () =>
+                  Navigator.pushNamed(context, AppRoutes.rideRequest),
               child: const Text('Request Ride'),
             ),
           ],
@@ -209,10 +242,10 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
                 ],
               ),
             ),
-            if (ride.status == RideStatus.driverArriving || ride.status == RideStatus.driverArrived)
+            if (ride.status == RideStatus.driverArriving ||
+                ride.status == RideStatus.driverArrived)
               _buildDriverMarker(),
-            if (ride.status == RideStatus.inProgress)
-              _buildRoutePolyline(),
+            if (ride.status == RideStatus.inProgress) _buildRoutePolyline(),
             // Safety: SOS Button - always visible top right
             _buildSosButton(ride),
           ],
@@ -241,7 +274,8 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
                 ),
               ],
             ),
-            child: const Icon(Icons.directions_car, color: Colors.white, size: 24),
+            child:
+                const Icon(Icons.directions_car, color: Colors.white, size: 24),
           ),
         );
       },
@@ -316,12 +350,14 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
                           color: const Color(0xFFD32F2F).withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Icon(Icons.emergency, color: Color(0xFFD32F2F), size: 24),
+                        child: const Icon(Icons.emergency,
+                            color: Color(0xFFD32F2F), size: 24),
                       ),
                       const SizedBox(width: 12),
                       Text(
                         'SOS - Emergency',
-                        style: AppTheme.lightTheme.textTheme.titleLarge?.copyWith(
+                        style:
+                            AppTheme.lightTheme.textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: const Color(0xFFD32F2F),
                         ),
@@ -501,7 +537,8 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
             _buildStatusHeader(ride),
             _buildProgressSteps(ride),
             // Safety: Driver Verification Card
-            if (ride.status != RideStatus.requested && ride.status != RideStatus.searching)
+            if (ride.status != RideStatus.requested &&
+                ride.status != RideStatus.searching)
               _buildDriverVerificationCard(ride),
             _buildDriverInfo(ride),
             _buildRouteInfo(ride),
@@ -530,7 +567,7 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
 
   Widget _buildStatusHeader(Ride ride) {
     final statusInfo = _getStatusInfo(ride.status);
-    
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       decoration: BoxDecoration(
@@ -597,7 +634,8 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
                 width: 8,
                 height: 8,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.5 + (0.5 * _pulseAnimation.value * 0.5)),
+                  color: Colors.white.withValues(
+                      alpha: 0.5 + (0.5 * _pulseAnimation.value * 0.5)),
                   shape: BoxShape.circle,
                 ),
               );
@@ -627,12 +665,28 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
 
   Widget _buildProgressSteps(Ride ride) {
     final steps = [
-      RideStep(status: RideStatus.requested, label: 'Requested', icon: Icons.assignment),
-      RideStep(status: RideStatus.accepted, label: 'Driver\nAccepted', icon: Icons.check_circle),
-      RideStep(status: RideStatus.driverArriving, label: 'Arriving', icon: Icons.directions_car),
-      RideStep(status: RideStatus.driverArrived, label: 'Arrived', icon: Icons.location_on),
-      RideStep(status: RideStatus.inProgress, label: 'On Trip', icon: Icons.flag),
-      RideStep(status: RideStatus.completed, label: 'Completed', icon: Icons.check_circle_outline),
+      RideStep(
+          status: RideStatus.requested,
+          label: 'Requested',
+          icon: Icons.assignment),
+      RideStep(
+          status: RideStatus.accepted,
+          label: 'Driver\nAccepted',
+          icon: Icons.check_circle),
+      RideStep(
+          status: RideStatus.driverArriving,
+          label: 'Arriving',
+          icon: Icons.directions_car),
+      RideStep(
+          status: RideStatus.driverArrived,
+          label: 'Arrived',
+          icon: Icons.location_on),
+      RideStep(
+          status: RideStatus.inProgress, label: 'On Trip', icon: Icons.flag),
+      RideStep(
+          status: RideStatus.completed,
+          label: 'Completed',
+          icon: Icons.check_circle_outline),
     ];
 
     return Padding(
@@ -643,18 +697,23 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
           final step = entry.value;
           final isActive = _isStepActive(ride.status, step.status);
           final isCompleted = _isStepCompleted(ride.status, step.status);
-          
+
           return Expanded(
             child: Column(
               children: [
-                _buildStepCircle(step, isActive, isCompleted, index == steps.length - 1),
+                _buildStepCircle(
+                    step, isActive, isCompleted, index == steps.length - 1),
                 const SizedBox(height: 8),
                 Text(
                   step.label,
                   textAlign: TextAlign.center,
                   style: AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
-                    color: isActive || isCompleted ? AppTheme.primaryGreen : AppTheme.textSecondary,
-                    fontWeight: isActive || isCompleted ? FontWeight.w600 : FontWeight.normal,
+                    color: isActive || isCompleted
+                        ? AppTheme.primaryGreen
+                        : AppTheme.textSecondary,
+                    fontWeight: isActive || isCompleted
+                        ? FontWeight.w600
+                        : FontWeight.normal,
                     height: 1.2,
                   ),
                 ),
@@ -694,7 +753,8 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
     return stepIndex < currentIndex;
   }
 
-  Widget _buildStepCircle(RideStep step, bool isActive, bool isCompleted, bool isLast) {
+  Widget _buildStepCircle(
+      RideStep step, bool isActive, bool isCompleted, bool isLast) {
     return Stack(
       clipBehavior: Clip.none,
       alignment: Alignment.center,
@@ -714,10 +774,14 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
           width: 24,
           height: 24,
           decoration: BoxDecoration(
-            color: isCompleted ? AppTheme.primaryGreen : (isActive ? AppTheme.primaryGreen : Colors.white),
+            color: isCompleted
+                ? AppTheme.primaryGreen
+                : (isActive ? AppTheme.primaryGreen : Colors.white),
             shape: BoxShape.circle,
             border: Border.all(
-              color: isCompleted || isActive ? AppTheme.primaryGreen : Colors.grey.shade300,
+              color: isCompleted || isActive
+                  ? AppTheme.primaryGreen
+                  : Colors.grey.shade300,
               width: 3,
             ),
           ),
@@ -757,7 +821,8 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
       decoration: BoxDecoration(
         color: AppTheme.accentOrange.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.accentOrange.withValues(alpha: 0.2), width: 1.5),
+        border: Border.all(
+            color: AppTheme.accentOrange.withValues(alpha: 0.2), width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -771,7 +836,8 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
                   color: AppTheme.accentOrange.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.verified_user, color: AppTheme.accentOrange, size: 20),
+                child: const Icon(Icons.verified_user,
+                    color: AppTheme.accentOrange, size: 20),
               ),
               const SizedBox(width: 12),
               Text(
@@ -791,7 +857,8 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.check_circle, color: AppTheme.successGreen, size: 14),
+                    const Icon(Icons.check_circle,
+                        color: AppTheme.successGreen, size: 14),
                     const SizedBox(width: 4),
                     Text(
                       'OTP 4567 Verified',
@@ -824,7 +891,8 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
                   children: [
                     Text(
                       driverName,
-                      style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
+                      style:
+                          AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -833,18 +901,21 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
                       children: [
                         Text(
                           '$driverVehicle • $driverPlate',
-                          style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+                          style: AppTheme.lightTheme.textTheme.bodyMedium
+                              ?.copyWith(
                             color: AppTheme.textSecondary,
                           ),
                         ),
                         const SizedBox(width: 12),
                         Row(
                           children: [
-                            const Icon(Icons.star, color: Colors.amber, size: 14),
+                            const Icon(Icons.star,
+                                color: Colors.amber, size: 14),
                             const SizedBox(width: 4),
                             Text(
                               driverRating.toStringAsFixed(1),
-                              style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+                              style: AppTheme.lightTheme.textTheme.bodyMedium
+                                  ?.copyWith(
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -859,7 +930,8 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
                 children: [
                   _buildActionIcon(Icons.call, () => _callDriver(driverName)),
                   const SizedBox(height: 8),
-                  _buildActionIcon(Icons.chat, () => _chatWithDriver(driverName)),
+                  _buildActionIcon(
+                      Icons.chat, () => _chatWithDriver(driverName)),
                 ],
               ),
             ],
@@ -903,7 +975,8 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
                         ? 'Live Location ON hai - Family dekh rahi hai'
                         : 'Live Location OFF',
                   ),
-                  backgroundColor: value ? AppTheme.successGreen : AppTheme.errorRed,
+                  backgroundColor:
+                      value ? AppTheme.successGreen : AppTheme.errorRed,
                 ),
               );
             },
@@ -918,7 +991,8 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
   }
 
   Widget _buildDriverInfo(Ride ride) {
-    if (ride.status == RideStatus.requested || ride.status == RideStatus.searching) {
+    if (ride.status == RideStatus.requested ||
+        ride.status == RideStatus.searching) {
       return _buildFindingDriver();
     }
 
@@ -956,7 +1030,8 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
                     Expanded(
                       child: Text(
                         driverName,
-                        style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
+                        style:
+                            AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -967,7 +1042,8 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
                         const SizedBox(width: 4),
                         Text(
                           driverRating.toStringAsFixed(1),
-                          style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+                          style: AppTheme.lightTheme.textTheme.bodyMedium
+                              ?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -1019,7 +1095,8 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
                   color: AppTheme.primaryGreen.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.search, color: AppTheme.primaryGreen, size: 32),
+                child: const Icon(Icons.search,
+                    color: AppTheme.primaryGreen, size: 32),
               ),
             ),
           ),
@@ -1153,12 +1230,13 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
   }
 
   Widget _buildActionButtons(Ride ride, RideProvider rideProvider) {
-    if (ride.status == RideStatus.requested || ride.status == RideStatus.searching) {
+    if (ride.status == RideStatus.requested ||
+        ride.status == RideStatus.searching) {
       return _buildCancelButton(rideProvider);
     }
 
-    if (ride.status == RideStatus.accepted || 
-        ride.status == RideStatus.driverArriving || 
+    if (ride.status == RideStatus.accepted ||
+        ride.status == RideStatus.driverArriving ||
         ride.status == RideStatus.driverArrived) {
       return _buildPreTripActions(rideProvider);
     }
@@ -1178,7 +1256,9 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: OutlinedButton.icon(
-        onPressed: rideProvider.isLoading ? null : () => _showCancelDialog(rideProvider),
+        onPressed: rideProvider.isLoading
+            ? null
+            : () => _showCancelDialog(rideProvider),
         icon: const Icon(Icons.cancel, color: AppTheme.errorRed),
         label: Text(
           'Cancel Ride',
@@ -1190,7 +1270,8 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(double.infinity, 52),
           side: const BorderSide(color: AppTheme.errorRed, width: 2),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         ),
       ),
     );
@@ -1208,7 +1289,8 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
               label: const Text('Share Trip'),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(double.infinity, 52),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16)),
               ),
             ),
           ),
@@ -1227,14 +1309,17 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(double.infinity, 52),
                 side: const BorderSide(color: AppTheme.errorRed, width: 2),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16)),
               ),
             ),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: ElevatedButton.icon(
-              onPressed: rideProvider.isLoading ? null : () => _showCancelDialog(rideProvider),
+              onPressed: rideProvider.isLoading
+                  ? null
+                  : () => _showCancelDialog(rideProvider),
               icon: const Icon(Icons.cancel),
               label: const Text('Cancel'),
               style: ElevatedButton.styleFrom(
@@ -1242,7 +1327,8 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
                 foregroundColor: AppTheme.errorRed,
                 minimumSize: const Size(double.infinity, 52),
                 side: const BorderSide(color: AppTheme.errorRed, width: 1),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16)),
               ),
             ),
           ),
@@ -1263,7 +1349,8 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
               label: const Text('Share Trip'),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(double.infinity, 52),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16)),
               ),
             ),
           ),
@@ -1282,7 +1369,8 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(double.infinity, 52),
                 side: const BorderSide(color: AppTheme.errorRed, width: 2),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16)),
               ),
             ),
           ),
@@ -1303,19 +1391,22 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
               label: const Text('Rate Driver'),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(double.infinity, 52),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16)),
               ),
             ),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: ElevatedButton.icon(
-              onPressed: () => Navigator.pushNamed(context, AppRoutes.rideHistory),
+              onPressed: () =>
+                  Navigator.pushNamed(context, AppRoutes.rideHistory),
               icon: const Icon(Icons.history),
               label: const Text('View Receipt'),
               style: ElevatedButton.styleFrom(
                 minimumSize: const Size(double.infinity, 52),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16)),
               ),
             ),
           ),
@@ -1348,7 +1439,8 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text('Cancel Ride?'),
-        content: const Text('Are you sure you want to cancel this ride? A cancellation fee may apply.'),
+        content: const Text(
+            'Are you sure you want to cancel this ride? A cancellation fee may apply.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -1358,7 +1450,8 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
             onPressed: () {
               Navigator.pop(context);
               rideProvider.cancelRide();
-              Navigator.pushNamedAndRemoveUntil(context, AppRoutes.home, (route) => false);
+              Navigator.pushNamedAndRemoveUntil(
+                  context, AppRoutes.home, (route) => false);
             },
             style: ElevatedButton.styleFrom(backgroundColor: AppTheme.errorRed),
             child: const Text('Yes, Cancel'),
@@ -1369,13 +1462,16 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
   }
 
   Widget _buildFareInfo(Ride ride) {
-    if (ride.status == RideStatus.requested || ride.status == RideStatus.searching) {
+    if (ride.status == RideStatus.requested ||
+        ride.status == RideStatus.searching) {
       return const SizedBox.shrink();
     }
 
     final fare = ride.fare;
     final promoCode = ride.metadata?['promoCode'];
-    final promoDiscount = promoCode != null ? _calculatePromoDiscount(fare.total, promoCode) : 0.0;
+    final promoDiscount = promoCode != null
+        ? _calculatePromoDiscount(fare.total, promoCode)
+        : 0.0;
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
@@ -1396,24 +1492,33 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
           ),
           const SizedBox(height: 12),
           _buildFareRow('Base Fare', 'Rs. ${fare.baseFare.toStringAsFixed(0)}'),
-          _buildFareRow('Distance Fare', 'Rs. ${fare.distanceFare.toStringAsFixed(0)}'),
+          _buildFareRow(
+              'Distance Fare', 'Rs. ${fare.distanceFare.toStringAsFixed(0)}'),
           if (fare.surgeAmount > 0)
-            _buildFareRow('Surge Charge', 'Rs. ${fare.surgeAmount.toStringAsFixed(0)}', color: Colors.orange),
+            _buildFareRow(
+                'Surge Charge', 'Rs. ${fare.surgeAmount.toStringAsFixed(0)}',
+                color: Colors.orange),
           if (fare.tollCharge > 0)
-            _buildFareRow('Toll Charges', 'Rs. ${fare.tollCharge.toStringAsFixed(0)}'),
+            _buildFareRow(
+                'Toll Charges', 'Rs. ${fare.tollCharge.toStringAsFixed(0)}'),
           if (fare.waitingCharge > 0)
-            _buildFareRow('Waiting Charges', 'Rs. ${fare.waitingCharge.toStringAsFixed(0)}'),
+            _buildFareRow('Waiting Charges',
+                'Rs. ${fare.waitingCharge.toStringAsFixed(0)}'),
           if (promoDiscount > 0)
-            _buildFareRow('Promo Discount ($promoCode)', '-Rs. ${promoDiscount.toStringAsFixed(0)}', color: AppTheme.successGreen),
+            _buildFareRow('Promo Discount ($promoCode)',
+                '-Rs. ${promoDiscount.toStringAsFixed(0)}',
+                color: AppTheme.successGreen),
           const Divider(height: 16),
-          _buildFareRow('Total', 'Rs. ${fare.total.toStringAsFixed(0)}', isTotal: true),
+          _buildFareRow('Total', 'Rs. ${fare.total.toStringAsFixed(0)}',
+              isTotal: true),
           const SizedBox(height: 12),
           Row(
             children: [
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: _getPaymentColor(ride.payment.method).withValues(alpha: 0.1),
+                  color: _getPaymentColor(ride.payment.method)
+                      .withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
@@ -1435,7 +1540,8 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
                     ),
                     Text(
                       _getPaymentLabel(ride.payment.method),
-                      style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
+                      style:
+                          AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -1452,7 +1558,7 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
   double _calculatePromoDiscount(double total, String promoCode) {
     final promoRules = RideProvider.promoRules;
     if (!promoRules.containsKey(promoCode)) return 0.0;
-    
+
     final promo = promoRules[promoCode]!;
     if (promo.percent > 0) {
       double discount = total * (promo.percent / 100);
@@ -1466,7 +1572,8 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
     return 0.0;
   }
 
-  Widget _buildFareRow(String label, String value, {Color? color, bool isTotal = false}) {
+  Widget _buildFareRow(String label, String value,
+      {Color? color, bool isTotal = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
@@ -1482,7 +1589,8 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
           Text(
             value,
             style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
-              color: color ?? (isTotal ? AppTheme.primaryGreen : AppTheme.textPrimary),
+              color: color ??
+                  (isTotal ? AppTheme.primaryGreen : AppTheme.textPrimary),
               fontWeight: isTotal ? FontWeight.bold : FontWeight.w600,
               fontSize: isTotal ? 16 : 14,
             ),
@@ -1494,41 +1602,59 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
 
   Color _getPaymentColor(PaymentMethod method) {
     switch (method) {
-      case PaymentMethod.cash: return Colors.green;
-      case PaymentMethod.jazzcash: return const Color(0xFF0066CC);
-      case PaymentMethod.easypaisa: return const Color(0xFF00A651);
-      case PaymentMethod.card: return Colors.blue;
-      case PaymentMethod.wallet: return Colors.purple;
-      default: return AppTheme.primaryGreen;
+      case PaymentMethod.cash:
+        return Colors.green;
+      case PaymentMethod.jazzcash:
+        return const Color(0xFF0066CC);
+      case PaymentMethod.easypaisa:
+        return const Color(0xFF00A651);
+      case PaymentMethod.card:
+        return Colors.blue;
+      case PaymentMethod.wallet:
+        return Colors.purple;
+      default:
+        return AppTheme.primaryGreen;
     }
   }
 
   IconData _getPaymentIcon(PaymentMethod method) {
     switch (method) {
-      case PaymentMethod.cash: return Icons.money;
-      case PaymentMethod.jazzcash: return Icons.account_balance;
-      case PaymentMethod.easypaisa: return Icons.payment;
-      case PaymentMethod.card: return Icons.credit_card;
-      case PaymentMethod.wallet: return Icons.account_balance_wallet;
-      default: return Icons.payment;
+      case PaymentMethod.cash:
+        return Icons.money;
+      case PaymentMethod.jazzcash:
+        return Icons.account_balance;
+      case PaymentMethod.easypaisa:
+        return Icons.payment;
+      case PaymentMethod.card:
+        return Icons.credit_card;
+      case PaymentMethod.wallet:
+        return Icons.account_balance_wallet;
+      default:
+        return Icons.payment;
     }
   }
 
   String _getPaymentLabel(PaymentMethod method) {
     switch (method) {
-      case PaymentMethod.cash: return 'Cash';
-      case PaymentMethod.jazzcash: return 'JazzCash';
-      case PaymentMethod.easypaisa: return 'EasyPaisa';
-      case PaymentMethod.card: return 'Card';
-      case PaymentMethod.wallet: return 'Wallet';
-      default: return 'Cash';
+      case PaymentMethod.cash:
+        return 'Cash';
+      case PaymentMethod.jazzcash:
+        return 'JazzCash';
+      case PaymentMethod.easypaisa:
+        return 'EasyPaisa';
+      case PaymentMethod.card:
+        return 'Card';
+      case PaymentMethod.wallet:
+        return 'Wallet';
+      default:
+        return 'Cash';
     }
   }
 
   Widget _buildOtpOverlay(RideProvider rideProvider) {
     final otpControllers = List.generate(4, (_) => TextEditingController());
     final focusNodes = List.generate(4, (_) => FocusNode());
-    String _getOtp() => otpControllers.map((c) => c.text).join();
+    String readOtp() => otpControllers.map((c) => c.text).join();
 
     return Container(
       color: Colors.black.withValues(alpha: 0.5),
@@ -1550,7 +1676,8 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
                   gradient: AppTheme.primaryGradient,
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: const Icon(Icons.lock_outline, color: Colors.white, size: 40),
+                child: const Icon(Icons.lock_outline,
+                    color: Colors.white, size: 40),
               ),
               const SizedBox(height: 24),
               Text(
@@ -1592,14 +1719,17 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
                           counterText: '',
                           border: InputBorder.none,
                         ),
-                        style: AppTheme.lightTheme.textTheme.headlineMedium?.copyWith(
+                        style: AppTheme.lightTheme.textTheme.headlineMedium
+                            ?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                         onChanged: (value) {
                           if (value.length == 1 && index < 3) {
-                            FocusScope.of(context).requestFocus(focusNodes[index + 1]);
+                            FocusScope.of(context)
+                                .requestFocus(focusNodes[index + 1]);
                           } else if (value.isEmpty && index > 0) {
-                            FocusScope.of(context).requestFocus(focusNodes[index - 1]);
+                            FocusScope.of(context)
+                                .requestFocus(focusNodes[index - 1]);
                           }
                         },
                       ),
@@ -1612,14 +1742,15 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: () async {
-                    final otp = _getOtp();
+                    final otp = readOtp();
                     if (otp.length == 4) {
                       await rideProvider.verifyRideOtp(otp);
                     }
                   },
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16)),
                   ),
                   child: Text(
                     'Verify & Start Trip',
@@ -1675,7 +1806,8 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
                   color: AppTheme.errorRed.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.cancel, color: AppTheme.errorRed, size: 50),
+                child: const Icon(Icons.cancel,
+                    color: AppTheme.errorRed, size: 50),
               ),
               const SizedBox(height: 24),
               Text(
@@ -1697,10 +1829,12 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> with TickerProv
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: () => Navigator.pushNamedAndRemoveUntil(context, AppRoutes.home, (route) => false),
+                  onPressed: () => Navigator.pushNamedAndRemoveUntil(
+                      context, AppRoutes.home, (route) => false),
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16)),
                   ),
                   child: Text(
                     'Back to Home',
@@ -1749,16 +1883,19 @@ class _RoutePainter extends CustomPainter {
     final path = Path();
     final centerX = size.width / 2;
     final centerY = size.height / 2;
-    
+
     path.moveTo(centerX, centerY - 150);
     path.cubicTo(
-      centerX - 80, centerY - 50,
-      centerX + 80, centerY + 50,
-      centerX, centerY + 150,
+      centerX - 80,
+      centerY - 50,
+      centerX + 80,
+      centerY + 50,
+      centerX,
+      centerY + 150,
     );
 
     canvas.drawPath(path, dashPaint);
-    
+
     final dashPath = Path();
     final metrics = path.computeMetrics();
     for (final metric in metrics) {

@@ -84,7 +84,11 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundLight,
       appBar: _buildAppBar(),
-      body: _selectedIndex == 0 ? _buildHomeTab() : _selectedIndex == 1 ? _buildHistoryTab() : _buildProfileTab(),
+      body: _selectedIndex == 0
+          ? _buildHomeTab()
+          : _selectedIndex == 1
+              ? _buildHistoryTab()
+              : _buildProfileTab(),
       bottomNavigationBar: _buildBottomNav(),
     );
   }
@@ -93,7 +97,6 @@ class _HomeScreenState extends State<HomeScreen> {
     return AppBar(
       title: Consumer2<AuthProvider, WalletProvider>(
         builder: (context, auth, wallet, _) {
-          final userName = auth.user?.name?.split(' ').first ?? 'User';
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -117,7 +120,8 @@ class _HomeScreenState extends State<HomeScreen> {
       actions: [
         IconButton(
           icon: const Icon(Icons.notifications_outlined, color: Colors.white),
-          onPressed: () => Navigator.pushNamed(context, AppRoutes.notifications),
+          onPressed: () =>
+              Navigator.pushNamed(context, AppRoutes.notifications),
         ),
         IconButton(
           icon: const Icon(Icons.wallet_outlined, color: Colors.white),
@@ -177,7 +181,8 @@ class _HomeScreenState extends State<HomeScreen> {
               hint: 'Set pickup location',
               icon: Icons.location_on,
               iconColor: AppTheme.primaryGreen,
-              onTap: () => Navigator.pushNamed(context, AppRoutes.map).then((result) {
+              onTap: () =>
+                  Navigator.pushNamed(context, AppRoutes.map).then((result) {
                 if (result != null && result is Map<String, dynamic>) {
                   rideProvider.setPickupLocation(result);
                 }
@@ -190,7 +195,8 @@ class _HomeScreenState extends State<HomeScreen> {
               hint: 'Set drop location',
               icon: Icons.flag,
               iconColor: Colors.red,
-              onTap: () => Navigator.pushNamed(context, AppRoutes.map).then((result) {
+              onTap: () =>
+                  Navigator.pushNamed(context, AppRoutes.map).then((result) {
                 if (result != null && result is Map<String, dynamic>) {
                   rideProvider.setDropLocation(result);
                 }
@@ -211,8 +217,9 @@ class _HomeScreenState extends State<HomeScreen> {
     required VoidCallback onTap,
     Map<String, dynamic>? currentLocation,
   }) {
-    final hasLocation = currentLocation != null && currentLocation['address']?.isNotEmpty == true;
-    
+    final hasLocation = currentLocation != null &&
+        currentLocation['address']?.isNotEmpty == true;
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
@@ -221,7 +228,9 @@ class _HomeScreenState extends State<HomeScreen> {
         decoration: BoxDecoration(
           border: Border.all(color: Colors.grey.shade300),
           borderRadius: BorderRadius.circular(12),
-          color: hasLocation ? AppTheme.primaryGreen.withValues(alpha: 0.05) : Colors.transparent,
+          color: hasLocation
+              ? AppTheme.primaryGreen.withValues(alpha: 0.05)
+              : Colors.transparent,
         ),
         child: Row(
           children: [
@@ -249,8 +258,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   Text(
                     hasLocation ? currentLocation['address']! : hint,
                     style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
-                      color: hasLocation ? AppTheme.textPrimary : AppTheme.textSecondary,
-                      fontWeight: hasLocation ? FontWeight.w500 : FontWeight.normal,
+                      color: hasLocation
+                          ? AppTheme.textPrimary
+                          : AppTheme.textSecondary,
+                      fontWeight:
+                          hasLocation ? FontWeight.w500 : FontWeight.normal,
                     ),
                   ),
                 ],
@@ -281,11 +293,13 @@ class _HomeScreenState extends State<HomeScreen> {
             itemCount: _rideTypes.length,
             itemBuilder: (context, index) {
               final rideType = _rideTypes[index];
-              final isSelected = rideProvider.selectedVehicleType == rideType.type;
-              final fare = rideProvider.distanceKm > 0 
-                  ? rideProvider.calculateFare(promoCode: rideProvider.appliedPromoCode)
+              final isSelected =
+                  rideProvider.selectedVehicleType == rideType.type;
+              final fare = rideProvider.distanceKm > 0
+                  ? rideProvider.calculateFare(
+                      promoCode: rideProvider.appliedPromoCode)
                   : rideType.minimum.toDouble();
-              
+
               return _buildRideTypeCard(rideType, isSelected, fare, () {
                 rideProvider.selectVehicleType(rideType.type);
               });
@@ -296,7 +310,8 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildRideTypeCard(RideTypeInfo rideType, bool isSelected, double fare, VoidCallback onTap) {
+  Widget _buildRideTypeCard(
+      RideTypeInfo rideType, bool isSelected, double fare, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -412,7 +427,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 const Spacer(),
                 if (rideProvider.appliedPromoCode != null)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: AppTheme.primaryGreen.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),
@@ -435,7 +451,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     decoration: InputDecoration(
                       labelText: 'Enter Promo Code',
                       hintText: 'SAFAR50, FIRST100...',
-                      prefixIcon: Icon(Icons.discount, color: AppTheme.primaryGreen),
+                      prefixIcon:
+                          Icon(Icons.discount, color: AppTheme.primaryGreen),
                     ),
                     onFieldSubmitted: (value) {
                       if (value.trim().isNotEmpty) {
@@ -463,7 +480,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryGreen,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -494,10 +512,11 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildRequestRideButton(RideProvider rideProvider) {
-    final canRequest = rideProvider.pickupLocation != null && 
-                       rideProvider.dropLocation != null && 
-                       rideProvider.distanceKm > 0;
-    final fare = rideProvider.calculateFare(promoCode: rideProvider.appliedPromoCode);
+    final canRequest = rideProvider.pickupLocation != null &&
+        rideProvider.dropLocation != null &&
+        rideProvider.distanceKm > 0;
+    final fare =
+        rideProvider.calculateFare(promoCode: rideProvider.appliedPromoCode);
 
     return SizedBox(
       width: double.infinity,
@@ -591,22 +610,31 @@ class _HomeScreenState extends State<HomeScreen> {
                     backgroundColor: AppTheme.primaryGreen,
                     radius: 28,
                     child: Text(
-                      user?.name?[0].toUpperCase() ?? 'U',
-                      style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
+                      user?.name.isNotEmpty == true
+                          ? user!.name[0].toUpperCase()
+                          : 'U',
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold),
                     ),
                   ),
                   title: Text(
                     user?.name ?? 'User',
-                    style: AppTheme.lightTheme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                    style: AppTheme.lightTheme.textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.bold),
                   ),
                   subtitle: Text(user?.email ?? ''),
                 ),
               ),
               const SizedBox(height: 16),
               _buildProfileOption(Icons.wallet, 'Wallet', AppRoutes.wallet),
-              _buildProfileOption(Icons.security, 'Safety Center', AppRoutes.safety),
-              _buildProfileOption(Icons.people, 'Emergency Contacts', AppRoutes.emergencyContacts),
-              _buildProfileOption(Icons.settings, 'Settings', AppRoutes.settings),
+              _buildProfileOption(
+                  Icons.security, 'Safety Center', AppRoutes.safety),
+              _buildProfileOption(Icons.people, 'Emergency Contacts',
+                  AppRoutes.emergencyContacts),
+              _buildProfileOption(
+                  Icons.settings, 'Settings', AppRoutes.settings),
               _buildProfileOption(Icons.help, 'Support', AppRoutes.support),
               const SizedBox(height: 16),
               Consumer<AuthProvider>(
@@ -616,7 +644,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     foregroundColor: AppTheme.errorRed,
                     side: BorderSide(color: AppTheme.errorRed),
                     padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
                   ),
                   child: Text(
                     'Logout',

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../app_theme.dart';
 import '../providers/wallet_provider.dart';
-import '../routes.dart';
 
 class PaymentMethodsScreen extends StatefulWidget {
   const PaymentMethodsScreen({super.key});
@@ -135,7 +134,8 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
       ),
     ];
 
-    final defaultMethodId = walletProvider.getDefaultPaymentMethod()?['id'] as String?;
+    final defaultMethodId =
+        walletProvider.getDefaultPaymentMethod()?['id'] as String?;
 
     return Column(
       children: otherMethods.map((method) {
@@ -205,14 +205,16 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                   children: [
                     Text(
                       name,
-                      style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
+                      style:
+                          AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     if (isDefault) ...[
                       const SizedBox(width: 8),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 2),
                         decoration: BoxDecoration(
                           color: AppTheme.primaryGreen.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(10),
@@ -220,11 +222,13 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.check, color: AppTheme.primaryGreen, size: 12),
+                            const Icon(Icons.check,
+                                color: AppTheme.primaryGreen, size: 12),
                             const SizedBox(width: 4),
                             Text(
                               'Default',
-                              style: AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
+                              style: AppTheme.lightTheme.textTheme.labelSmall
+                                  ?.copyWith(
                                 color: AppTheme.primaryGreen,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -339,7 +343,8 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text('Delete Payment Method?'),
-        content: const Text('Are you sure you want to delete this payment method?'),
+        content:
+            const Text('Are you sure you want to delete this payment method?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -402,14 +407,16 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                     children: [
                       Text(
                         'Add New Card',
-                        style: AppTheme.lightTheme.textTheme.headlineSmall?.copyWith(
+                        style: AppTheme.lightTheme.textTheme.headlineSmall
+                            ?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       const SizedBox(height: 8),
                       Text(
                         'Your card details are encrypted and secure',
-                        style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+                        style:
+                            AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
                           color: AppTheme.textSecondary,
                         ),
                       ),
@@ -449,14 +456,18 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                         onChanged: (value) {
                           final formatted = value.replaceAll(' ', '');
                           if (formatted.length > 16) return;
-                          final newValue = formatted.replaceAllMapped(
-                            RegExp(r'.{4}'),
-                            (match) => '${match.group(0)} ',
-                          ).trim();
+                          final newValue = formatted
+                              .replaceAllMapped(
+                                RegExp(r'.{4}'),
+                                (match) => '${match.group(0)} ',
+                              )
+                              .trim();
                           if (newValue != value) {
-                            cardNumberController.value = cardNumberController.value.copyWith(
+                            cardNumberController.value =
+                                cardNumberController.value.copyWith(
                               text: newValue,
-                              selection: TextSelection.collapsed(offset: newValue.length),
+                              selection: TextSelection.collapsed(
+                                  offset: newValue.length),
                             );
                           }
                         },
@@ -486,10 +497,17 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                                 final digits = value.replaceAll('/', '');
                                 if (digits.length >= 2) {
                                   final month = digits.substring(0, 2);
-                                  final year = digits.length > 2 ? digits.substring(2) : '';
-                                  expiryController.value = expiryController.value.copyWith(
-                                    text: '$month${year.isNotEmpty ? '/$year' : ''}',
-                                    selection: TextSelection.collapsed(offset: '$month${year.isNotEmpty ? '/$year' : ''}'.length),
+                                  final year = digits.length > 2
+                                      ? digits.substring(2)
+                                      : '';
+                                  expiryController.value =
+                                      expiryController.value.copyWith(
+                                    text:
+                                        '$month${year.isNotEmpty ? '/$year' : ''}',
+                                    selection: TextSelection.collapsed(
+                                        offset:
+                                            '$month${year.isNotEmpty ? '/$year' : ''}'
+                                                .length),
                                   );
                                 }
                               },
@@ -525,10 +543,12 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                         child: ElevatedButton(
                           onPressed: () {
                             if (formKey.currentState!.validate()) {
-                              final cardNumber = cardNumberController.text.replaceAll(' ', '');
+                              final cardNumber =
+                                  cardNumberController.text.replaceAll(' ', '');
                               walletProvider.addPaymentMethod({
                                 'type': 'card',
-                                'last4': cardNumber.substring(cardNumber.length - 4),
+                                'last4':
+                                    cardNumber.substring(cardNumber.length - 4),
                                 'brand': _getCardBrand(cardNumber),
                                 'expiry': expiryController.text,
                                 'name': nameController.text,
@@ -536,7 +556,8 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                               Navigator.pop(context);
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: const Text('Card added successfully!'),
+                                  content:
+                                      const Text('Card added successfully!'),
                                   backgroundColor: AppTheme.successGreen,
                                 ),
                               );
@@ -544,11 +565,13 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                           },
                           style: ElevatedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 16),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16)),
                           ),
                           child: Text(
                             'Save Card',
-                            style: AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
+                            style: AppTheme.lightTheme.textTheme.labelLarge
+                                ?.copyWith(
                               color: Colors.white,
                               fontWeight: FontWeight.w600,
                             ),

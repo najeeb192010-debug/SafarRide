@@ -3,17 +3,18 @@ import 'package:provider/provider.dart';
 import 'dart:async';
 import '../app_theme.dart';
 import '../providers/auth_provider.dart';
-import '../routes.dart';
 
 class PhoneVerificationScreen extends StatefulWidget {
   const PhoneVerificationScreen({super.key});
 
   @override
-  State<PhoneVerificationScreen> createState() => _PhoneVerificationScreenState();
+  State<PhoneVerificationScreen> createState() =>
+      _PhoneVerificationScreenState();
 }
 
 class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
-  final List<TextEditingController> _otpControllers = List.generate(6, (_) => TextEditingController());
+  final List<TextEditingController> _otpControllers =
+      List.generate(6, (_) => TextEditingController());
   final List<FocusNode> _focusNodes = List.generate(6, (_) => FocusNode());
   Timer? _resendTimer;
   int _resendSeconds = 30;
@@ -63,7 +64,7 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
     } else if (value.isEmpty && index > 0) {
       _focusNodes[index - 1].requestFocus();
     }
-    
+
     if (_isOtpComplete()) {
       _verifyOtp();
     }
@@ -80,7 +81,7 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
   void _verifyOtp() {
     final otp = _getOtp();
     if (otp.length != 6) return;
-    
+
     final auth = context.read<AuthProvider>();
     auth.verifyPhone(context, otp);
   }
@@ -90,7 +91,8 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
     _startResendTimer();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('OTP resent', style: AppTheme.lightTheme.textTheme.bodyMedium),
+        content:
+            Text('OTP resent', style: AppTheme.lightTheme.textTheme.bodyMedium),
         backgroundColor: AppTheme.primaryGreen,
       ),
     );
@@ -120,7 +122,6 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 32),
-                  
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: List.generate(6, (index) {
@@ -133,7 +134,8 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
                           textAlign: TextAlign.center,
                           keyboardType: TextInputType.number,
                           maxLength: 1,
-                          style: AppTheme.lightTheme.textTheme.headlineMedium?.copyWith(
+                          style: AppTheme.lightTheme.textTheme.headlineMedium
+                              ?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
                           decoration: InputDecoration(
@@ -142,15 +144,18 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
                             fillColor: AppTheme.backgroundLight,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(color: Colors.grey.shade300),
+                              borderSide:
+                                  BorderSide(color: Colors.grey.shade300),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(color: Colors.grey.shade300),
+                              borderSide:
+                                  BorderSide(color: Colors.grey.shade300),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(color: AppTheme.primaryGreen, width: 2),
+                              borderSide: BorderSide(
+                                  color: AppTheme.primaryGreen, width: 2),
                             ),
                           ),
                           onChanged: (value) => _onOtpChanged(value, index),
@@ -158,7 +163,6 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
                       );
                     }),
                   ),
-                  
                   if (auth.error != null) ...[
                     const SizedBox(height: 16),
                     Text(
@@ -169,11 +173,10 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
                       textAlign: TextAlign.center,
                     ),
                   ],
-                  
                   const SizedBox(height: 24),
-                  
                   ElevatedButton(
-                    onPressed: auth.isLoading || !_isOtpComplete() ? null : _verifyOtp,
+                    onPressed:
+                        auth.isLoading || !_isOtpComplete() ? null : _verifyOtp,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.primaryGreen,
                       foregroundColor: Colors.white,
@@ -193,21 +196,24 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
                           )
                         : Text(
                             'Verify',
-                            style: AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
+                            style: AppTheme.lightTheme.textTheme.labelLarge
+                                ?.copyWith(
                               color: Colors.white,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
                   ),
-                  
                   const SizedBox(height: 16),
-                  
                   TextButton(
                     onPressed: _canResend ? _resendOtp : null,
                     child: Text(
-                      _canResend ? 'Resend OTP' : 'Resend OTP in $_resendSeconds sec',
+                      _canResend
+                          ? 'Resend OTP'
+                          : 'Resend OTP in $_resendSeconds sec',
                       style: AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
-                        color: _canResend ? AppTheme.primaryGreen : AppTheme.textSecondary,
+                        color: _canResend
+                            ? AppTheme.primaryGreen
+                            : AppTheme.textSecondary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

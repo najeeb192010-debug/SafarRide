@@ -5,7 +5,8 @@ class EmergencyContactsScreen extends StatefulWidget {
   const EmergencyContactsScreen({super.key});
 
   @override
-  State<EmergencyContactsScreen> createState() => _EmergencyContactsScreenState();
+  State<EmergencyContactsScreen> createState() =>
+      _EmergencyContactsScreenState();
 }
 
 class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
@@ -42,7 +43,8 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                 color: AppTheme.primaryGreen.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Icon(Icons.person_add, color: AppTheme.primaryGreen, size: 24),
+              child: Icon(Icons.person_add,
+                  color: AppTheme.primaryGreen, size: 24),
             ),
             const SizedBox(width: 12),
             const Text('Add Emergency Contact'),
@@ -80,7 +82,8 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                   if (value == null || value.trim().isEmpty) {
                     return 'Please enter a phone number';
                   }
-                  if (!value.startsWith('+92') || value.replaceAll(RegExp(r'[^\d]'), '').length < 11) {
+                  if (!value.startsWith('+92') ||
+                      value.replaceAll(RegExp(r'[^\d]'), '').length < 11) {
                     return 'Enter valid Pakistani number (+92...)';
                   }
                   return null;
@@ -102,7 +105,8 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.primaryGreen,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8)),
             ),
             child: const Text('Save'),
           ),
@@ -140,7 +144,8 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('Cancel', style: TextStyle(color: AppTheme.textSecondary)),
+            child:
+                Text('Cancel', style: TextStyle(color: AppTheme.textSecondary)),
           ),
           TextButton(
             onPressed: () {
@@ -285,7 +290,8 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
           ),
           IconButton(
             onPressed: () => _deleteContact(index),
-            icon: Icon(Icons.delete_outline, color: AppTheme.errorRed, size: 24),
+            icon:
+                Icon(Icons.delete_outline, color: AppTheme.errorRed, size: 24),
             tooltip: 'Delete',
           ),
         ],
@@ -356,11 +362,13 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
             decoration: BoxDecoration(
               color: AppTheme.primaryGreen.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppTheme.primaryGreen.withValues(alpha: 0.2)),
+              border: Border.all(
+                  color: AppTheme.primaryGreen.withValues(alpha: 0.2)),
             ),
             child: Row(
               children: [
-                Icon(Icons.info_outline, color: AppTheme.primaryGreen, size: 20),
+                Icon(Icons.info_outline,
+                    color: AppTheme.primaryGreen, size: 20),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(

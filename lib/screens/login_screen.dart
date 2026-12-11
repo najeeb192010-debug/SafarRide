@@ -25,7 +25,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   void _handleLogin() {
     if (!_formKey.currentState!.validate()) return;
-    
+
     final auth = context.read<AuthProvider>();
     auth.login(
       context,
@@ -54,7 +54,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: [
                     Text(
                       'Welcome Back',
-                      style: AppTheme.lightTheme.textTheme.displaySmall?.copyWith(
+                      style:
+                          AppTheme.lightTheme.textTheme.displaySmall?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
                       textAlign: TextAlign.center,
@@ -68,7 +69,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 32),
-                    
                     TextFormField(
                       controller: _phoneController,
                       keyboardType: TextInputType.phone,
@@ -89,7 +89,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       },
                     ),
                     const SizedBox(height: 16),
-                    
                     TextFormField(
                       controller: _passwordController,
                       obscureText: true,
@@ -107,20 +106,18 @@ class _LoginScreenState extends State<LoginScreen> {
                         return null;
                       },
                     ),
-                    
                     if (auth.error != null) ...[
                       const SizedBox(height: 16),
                       Text(
                         auth.error!,
-                        style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+                        style:
+                            AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
                           color: AppTheme.errorRed,
                         ),
                         textAlign: TextAlign.center,
                       ),
                     ],
-                    
                     const SizedBox(height: 24),
-                    
                     ElevatedButton(
                       onPressed: auth.isLoading ? null : _handleLogin,
                       style: ElevatedButton.styleFrom(
@@ -142,33 +139,34 @@ class _LoginScreenState extends State<LoginScreen> {
                             )
                           : Text(
                               'Login',
-                              style: AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
+                              style: AppTheme.lightTheme.textTheme.labelLarge
+                                  ?.copyWith(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
                     ),
-                    
                     const SizedBox(height: 16),
-                    
                     TextButton(
-                      onPressed: () => Navigator.pushNamed(context, AppRoutes.register),
+                      onPressed: () =>
+                          Navigator.pushNamed(context, AppRoutes.register),
                       child: Text(
                         "Don't have an account? Register",
-                        style: AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
+                        style:
+                            AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
                           color: AppTheme.primaryGreen,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
-                    
                     const SizedBox(height: 8),
-                    
                     TextButton(
-                      onPressed: () => Navigator.pushNamed(context, AppRoutes.phoneVerification),
+                      onPressed: () => Navigator.pushNamed(
+                          context, AppRoutes.phoneVerification),
                       child: Text(
                         'Login with OTP (OTP: 1234)',
-                        style: AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
+                        style:
+                            AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
                           color: AppTheme.primaryGreen,
                           fontWeight: FontWeight.w600,
                         ),

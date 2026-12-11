@@ -10,7 +10,11 @@
 include: package:flutter_lints/flutter.yaml
 
 analyzer:
+  errors:
+    deprecated_member_use: ignore
+    unnecessary_to_list_in_spreads: ignore
   exclude:
+    - lib-backup/**
     - build/**
     - android/**
 

@@ -67,8 +67,9 @@ class SafetyProvider extends ChangeNotifier {
         }
       }
 
+      if (!context.mounted) return;
       _sendSOSAlert(context);
-      
+
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -94,7 +95,7 @@ class SafetyProvider extends ChangeNotifier {
 
   void _sendSOSAlert(BuildContext context) {
     // In real app, this would send to backend with location
-    print('SOS ALERT SENT: Location would be sent to backend');
+    // print('SOS ALERT SENT: Location would be sent to backend');
   }
 
   Future<void> shareTrip(BuildContext context) async {
@@ -112,7 +113,8 @@ class SafetyProvider extends ChangeNotifier {
       _currentTripShare = {
         'id': 'share_${DateTime.now().millisecondsSinceEpoch}',
         'startTime': DateTime.now().toIso8601String(),
-        'contacts': _emergencyContacts.where((c) => c['type'] != 'emergency').toList(),
+        'contacts':
+            _emergencyContacts.where((c) => c['type'] != 'emergency').toList(),
       };
 
       notifyListeners();
@@ -192,7 +194,8 @@ class SafetyProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> updateEmergencyContact(String contactId, Map<String, dynamic> updates) async {
+  Future<void> updateEmergencyContact(
+      String contactId, Map<String, dynamic> updates) async {
     setLoading(true);
 
     try {
@@ -221,7 +224,7 @@ class SafetyProvider extends ChangeNotifier {
 
   void verifyDriver(Map<String, dynamic> driver) {
     // In real app, show driver verification dialog
-    print('Driver verification: ${driver['name']} - ${driver['vehicle']} - ${driver['plate']}');
+    // print('Driver verification: ${driver['name']} - ${driver['vehicle']} - ${driver['plate']}');
   }
 
   List<String> getSafetyTips() {

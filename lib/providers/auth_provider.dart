@@ -24,7 +24,7 @@ class AuthProvider extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     _token = prefs.getString('auth_token');
     _isLoggedIn = _token != null;
-    
+
     if (_isLoggedIn) {
       _currentUser = User(
         id: prefs.getString('user_id') ?? '',
@@ -47,7 +47,8 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> login(BuildContext context, {String? phone, String? password}) async {
+  Future<void> login(BuildContext context,
+      {String? phone, String? password}) async {
     setLoading(true);
     setError(null);
 
@@ -58,7 +59,8 @@ class AuthProvider extends ChangeNotifier {
       _token = 'mock_token_${DateTime.now().millisecondsSinceEpoch}';
       final name = 'John Doe';
       final cleanName = name.replaceAll(' ', '');
-      final referralCode = cleanName.substring(0, cleanName.length > 4 ? 4 : cleanName.length).toUpperCase() + '123';
+      final referralCode =
+          '${cleanName.substring(0, cleanName.length > 4 ? 4 : cleanName.length).toUpperCase()}123';
       _currentUser = User(
         id: 'user_${DateTime.now().millisecondsSinceEpoch}',
         name: name,
@@ -80,7 +82,7 @@ class AuthProvider extends ChangeNotifier {
       await prefs.setString('user_phone', _currentUser!.phone);
 
       notifyListeners();
-      
+
       if (context.mounted) {
         Navigator.pushReplacementNamed(context, '/home');
       }
@@ -91,7 +93,11 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> register(BuildContext context, {required String name, required String phone, required String email, required String password}) async {
+  Future<void> register(BuildContext context,
+      {required String name,
+      required String phone,
+      required String email,
+      required String password}) async {
     setLoading(true);
     setError(null);
 
@@ -101,7 +107,8 @@ class AuthProvider extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       _token = 'mock_token_${DateTime.now().millisecondsSinceEpoch}';
       final cleanName = name.replaceAll(' ', '');
-      final referralCode = cleanName.substring(0, cleanName.length > 4 ? 4 : cleanName.length).toUpperCase() + '123';
+      final referralCode =
+          '${cleanName.substring(0, cleanName.length > 4 ? 4 : cleanName.length).toUpperCase()}123';
       _currentUser = User(
         id: 'user_${DateTime.now().millisecondsSinceEpoch}',
         name: name,
@@ -123,7 +130,7 @@ class AuthProvider extends ChangeNotifier {
       await prefs.setString('user_phone', _currentUser!.phone);
 
       notifyListeners();
-      
+
       if (context.mounted) {
         Navigator.pushReplacementNamed(context, '/home');
       }
@@ -140,14 +147,14 @@ class AuthProvider extends ChangeNotifier {
 
     try {
       await Future.delayed(Duration(seconds: 1));
-      
+
       if (otp == '1234') {
         final prefs = await SharedPreferences.getInstance();
         _token = 'mock_token_${DateTime.now().millisecondsSinceEpoch}';
         _isLoggedIn = true;
         await prefs.setString('auth_token', _token!);
         notifyListeners();
-        
+
         if (context.mounted) {
           Navigator.pushReplacementNamed(context, '/home');
         }
@@ -167,7 +174,7 @@ class AuthProvider extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.clear();
-      
+
       _token = null;
       _currentUser = null;
       _isLoggedIn = false;
@@ -188,7 +195,7 @@ class AuthProvider extends ChangeNotifier {
 
     try {
       await Future.delayed(Duration(milliseconds: 500));
-      
+
       if (_currentUser != null) {
         _currentUser = _currentUser!.copyWith(
           name: data['name'] ?? _currentUser!.name,
@@ -196,12 +203,18 @@ class AuthProvider extends ChangeNotifier {
           phone: data['phone'] ?? _currentUser!.phone,
         );
       }
-      
+
       final prefs = await SharedPreferences.getInstance();
-      if (data['name'] != null) await prefs.setString('user_name', data['name']);
-      if (data['email'] != null) await prefs.setString('user_email', data['email']);
-      if (data['phone'] != null) await prefs.setString('user_phone', data['phone']);
-      
+      if (data['name'] != null) {
+        await prefs.setString('user_name', data['name']);
+      }
+      if (data['email'] != null) {
+        await prefs.setString('user_email', data['email']);
+      }
+      if (data['phone'] != null) {
+        await prefs.setString('user_phone', data['phone']);
+      }
+
       notifyListeners();
     } catch (e) {
       setError('Profile update failed: $e');

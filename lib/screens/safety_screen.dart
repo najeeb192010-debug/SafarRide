@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../app_theme.dart';
 import '../providers/safety_provider.dart';
-import '../routes.dart';
 
 class SafetyScreen extends StatefulWidget {
   const SafetyScreen({super.key});
@@ -93,7 +92,9 @@ class _SafetyScreenState extends State<SafetyScreen> {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: safetyProvider.isLoading ? null : () => _showSosOptions(safetyProvider),
+              onPressed: safetyProvider.isLoading
+                  ? null
+                  : () => _showSosOptions(safetyProvider),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.white,
                 foregroundColor: const Color(0xFFD32F2F),
@@ -169,7 +170,8 @@ class _SafetyScreenState extends State<SafetyScreen> {
                   children: [
                     Text(
                       'Live Location Share',
-                      style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
+                      style:
+                          AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -194,7 +196,8 @@ class _SafetyScreenState extends State<SafetyScreen> {
                             ? 'Live Location ON - Family dekh sakti hai'
                             : 'Live Location OFF',
                       ),
-                      backgroundColor: value ? AppTheme.successGreen : AppTheme.errorRed,
+                      backgroundColor:
+                          value ? AppTheme.successGreen : AppTheme.errorRed,
                     ),
                   );
                 },
@@ -213,11 +216,13 @@ class _SafetyScreenState extends State<SafetyScreen> {
               decoration: BoxDecoration(
                 color: AppTheme.primaryGreen.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppTheme.primaryGreen.withValues(alpha: 0.3)),
+                border: Border.all(
+                    color: AppTheme.primaryGreen.withValues(alpha: 0.3)),
               ),
               child: Row(
                 children: [
-                  Icon(Icons.check_circle, color: AppTheme.primaryGreen, size: 20),
+                  Icon(Icons.check_circle,
+                      color: AppTheme.primaryGreen, size: 20),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -298,7 +303,8 @@ class _SafetyScreenState extends State<SafetyScreen> {
                   label: const Text('Add First Contact'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppTheme.primaryGreen,
-                    side: const BorderSide(color: AppTheme.primaryGreen, width: 2),
+                    side: const BorderSide(
+                        color: AppTheme.primaryGreen, width: 2),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -343,7 +349,9 @@ class _SafetyScreenState extends State<SafetyScreen> {
             radius: 24,
             backgroundColor: AppTheme.primaryGreen.withValues(alpha: 0.1),
             child: Text(
-              contact['name']!.isNotEmpty ? contact['name']![0].toUpperCase() : '?',
+              contact['name']!.isNotEmpty
+                  ? contact['name']![0].toUpperCase()
+                  : '?',
               style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
                 color: AppTheme.primaryGreen,
                 fontWeight: FontWeight.bold,
@@ -472,7 +480,8 @@ class _SafetyScreenState extends State<SafetyScreen> {
             decoration: BoxDecoration(
               color: AppTheme.accentOrange.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppTheme.accentOrange.withValues(alpha: 0.2)),
+              border: Border.all(
+                  color: AppTheme.accentOrange.withValues(alpha: 0.2)),
             ),
             child: Text(
               'Ride shuru karne se pehle Driver ka Naam, Photo, Gadi Number, Rating check karo, OTP 4567 match karo bina ride shuru mat karo',
@@ -715,14 +724,16 @@ class _SafetyScreenState extends State<SafetyScreen> {
                     children: [
                       Text(
                         'Add Emergency Contact',
-                        style: AppTheme.lightTheme.textTheme.headlineSmall?.copyWith(
+                        style: AppTheme.lightTheme.textTheme.headlineSmall
+                            ?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       const SizedBox(height: 8),
                       Text(
                         'This contact will receive SOS alerts',
-                        style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+                        style:
+                            AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
                           color: AppTheme.textSecondary,
                         ),
                       ),
@@ -774,7 +785,8 @@ class _SafetyScreenState extends State<SafetyScreen> {
                               Navigator.pop(context);
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: const Text('Emergency contact added'),
+                                  content:
+                                      const Text('Emergency contact added'),
                                   backgroundColor: AppTheme.successGreen,
                                 ),
                               );
@@ -782,11 +794,13 @@ class _SafetyScreenState extends State<SafetyScreen> {
                           },
                           style: ElevatedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 16),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16)),
                           ),
                           child: Text(
                             'Save Contact',
-                            style: AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
+                            style: AppTheme.lightTheme.textTheme.labelLarge
+                                ?.copyWith(
                               color: Colors.white,
                               fontWeight: FontWeight.w600,
                             ),
@@ -810,7 +824,8 @@ class _SafetyScreenState extends State<SafetyScreen> {
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text('Delete Contact?'),
-        content: const Text('Are you sure you want to delete this emergency contact?'),
+        content: const Text(
+            'Are you sure you want to delete this emergency contact?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),

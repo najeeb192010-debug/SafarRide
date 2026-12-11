@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../app_theme.dart';
 import '../providers/wallet_provider.dart';
-import '../routes.dart';
 
 class AddMoneyScreen extends StatefulWidget {
   const AddMoneyScreen({super.key});
@@ -41,7 +40,8 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Rs. ${amount.toStringAsFixed(0)} added successfully!'),
+            content:
+                Text('Rs. ${amount.toStringAsFixed(0)} added successfully!'),
             backgroundColor: AppTheme.successGreen,
           ),
         );
@@ -82,7 +82,8 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
                   const SizedBox(height: 28),
                   _buildPaymentMethods(),
                   const SizedBox(height: 32),
-                  _buildAddButton(walletProvider, amount: double.tryParse(_amountController.text) ?? 0),
+                  _buildAddButton(walletProvider,
+                      amount: double.tryParse(_amountController.text) ?? 0),
                   const SizedBox(height: 20),
                 ],
               ),
@@ -172,7 +173,8 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
             ),
             decoration: InputDecoration(
               prefixText: 'Rs. ',
-              prefixStyle: AppTheme.lightTheme.textTheme.displayMedium?.copyWith(
+              prefixStyle:
+                  AppTheme.lightTheme.textTheme.displayMedium?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: AppTheme.textPrimary,
               ),
@@ -191,19 +193,23 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: AppTheme.primaryGreen, width: 2),
+                borderSide:
+                    const BorderSide(color: AppTheme.primaryGreen, width: 2),
               ),
               errorBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: AppTheme.errorRed, width: 2),
+                borderSide:
+                    const BorderSide(color: AppTheme.errorRed, width: 2),
               ),
               focusedErrorBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: AppTheme.errorRed, width: 2),
+                borderSide:
+                    const BorderSide(color: AppTheme.errorRed, width: 2),
               ),
               filled: true,
               fillColor: Colors.grey.shade50,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
             ),
             validator: (value) {
               if (value == null || value.trim().isEmpty) {
@@ -260,12 +266,15 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
               onTap: () => _setQuickAmount(amount),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
                 decoration: BoxDecoration(
                   color: isSelected ? AppTheme.primaryGreen : Colors.white,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: isSelected ? AppTheme.primaryGreen : Colors.grey.shade300,
+                    color: isSelected
+                        ? AppTheme.primaryGreen
+                        : Colors.grey.shade300,
                     width: isSelected ? 2 : 1,
                   ),
                   boxShadow: isSelected
@@ -367,7 +376,9 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isSelected ? method.color.withValues(alpha: 0.08) : Colors.grey.shade50,
+          color: isSelected
+              ? method.color.withValues(alpha: 0.08)
+              : Colors.grey.shade50,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isSelected ? method.color : Colors.grey.shade300,
@@ -380,12 +391,16 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: isSelected ? method.color : method.color.withValues(alpha: 0.15),
+                color: isSelected
+                    ? method.color
+                    : method.color.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: method.customIcon != null
                   ? Center(child: method.customIcon)
-                  : Icon(method.icon, color: isSelected ? Colors.white : method.color, size: 22),
+                  : Icon(method.icon,
+                      color: isSelected ? Colors.white : method.color,
+                      size: 22),
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -439,7 +454,8 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
     );
   }
 
-  Widget _buildAddButton(WalletProvider walletProvider, {required double amount}) {
+  Widget _buildAddButton(WalletProvider walletProvider,
+      {required double amount}) {
     final isValid = amount >= 100 && amount <= 50000;
 
     return SizedBox(

@@ -5,7 +5,7 @@ class RideProvider extends ChangeNotifier {
   bool _isLoading = false;
   String? _error;
   Ride? _currentRide;
-  List<Ride> _rideHistory = [];
+  final List<Ride> _rideHistory = [];
   String _selectedVehicleType = 'Bike';
   Map<String, dynamic>? _pickupLocation;
   Map<String, dynamic>? _dropLocation;
@@ -13,7 +13,6 @@ class RideProvider extends ChangeNotifier {
   double _distanceKm = 0.0;
   double _pickupDistanceKm = 0.0;
   int _waitingMinutes = 0;
-  DateTime? _rideStartTime;
   bool _driverArrived = false;
   bool _rideOtpVerified = false;
   int _driverIndex = 0;
@@ -27,18 +26,53 @@ class RideProvider extends ChangeNotifier {
     'XL': FareRule(base: 200, perKm: 55, minimum: 790),
   };
 
-  static List<DriverInfo> _drivers = [
-    DriverInfo(name: 'Ahmed Khan', vehicle: 'Alto', plate: 'LEA-456', rating: 4.8, totalRides: 1200, type: 'Mini'),
-    DriverInfo(name: 'Bilal', vehicle: 'Swift', plate: 'KHI-7890', rating: 4.7, totalRides: 950, type: 'Economy'),
-    DriverInfo(name: 'Usman', vehicle: 'Corolla', plate: 'KHI-1122', rating: 4.9, totalRides: 1500, type: 'Comfort'),
-    DriverInfo(name: 'Fatima', vehicle: 'Corolla', plate: 'KHI-3344', rating: 4.9, totalRides: 800, type: 'Comfort', isWomenOnly: true),
+  static final List<DriverInfo> _drivers = [
+    DriverInfo(
+        name: 'Ahmed Khan',
+        vehicle: 'Alto',
+        plate: 'LEA-456',
+        rating: 4.8,
+        totalRides: 1200,
+        type: 'Mini'),
+    DriverInfo(
+        name: 'Bilal',
+        vehicle: 'Swift',
+        plate: 'KHI-7890',
+        rating: 4.7,
+        totalRides: 950,
+        type: 'Economy'),
+    DriverInfo(
+        name: 'Usman',
+        vehicle: 'Corolla',
+        plate: 'KHI-1122',
+        rating: 4.9,
+        totalRides: 1500,
+        type: 'Comfort'),
+    DriverInfo(
+        name: 'Fatima',
+        vehicle: 'Corolla',
+        plate: 'KHI-3344',
+        rating: 4.9,
+        totalRides: 800,
+        type: 'Comfort',
+        isWomenOnly: true),
   ];
 
   static final Map<String, PromoRule> _promoRules = {
-    'SAFAR50': PromoRule(percent: 50, maxDiscount: 200, minFare: 300, description: '50% off, Max Rs. 200'),
-    'FIRST100': PromoRule(flat: 100, description: 'Rs. 100 off, First ride only'),
-    'KARACHI20': PromoRule(percent: 20, maxDiscount: 200, description: '20% off, Karachi only'),
-    'WELCOME30': PromoRule(percent: 30, maxDiscount: 150, minFare: 200, description: '30% off, New user'),
+    'SAFAR50': PromoRule(
+        percent: 50,
+        maxDiscount: 200,
+        minFare: 300,
+        description: '50% off, Max Rs. 200'),
+    'FIRST100':
+        PromoRule(flat: 100, description: 'Rs. 100 off, First ride only'),
+    'KARACHI20': PromoRule(
+        percent: 20, maxDiscount: 200, description: '20% off, Karachi only'),
+    'WELCOME30': PromoRule(
+        percent: 30,
+        maxDiscount: 150,
+        minFare: 200,
+        description: '30% off, New user'),
   };
 
   static Map<String, PromoRule> get promoRules => _promoRules;
@@ -47,8 +81,16 @@ class RideProvider extends ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get error => _error;
   Ride? get currentRide => _currentRide;
-  void setCurrentRide(Ride? ride) { _currentRide = ride; notifyListeners(); }
-  set currentRide(Ride? ride) { _currentRide = ride; notifyListeners(); }
+  void setCurrentRide(Ride? ride) {
+    _currentRide = ride;
+    notifyListeners();
+  }
+
+  set currentRide(Ride? ride) {
+    _currentRide = ride;
+    notifyListeners();
+  }
+
   RideType getRideType(String v) => _getRideType(v);
   void simulateDriverAssignment() => _simulateDriverAssignment();
   List<Ride> get rideHistory => _rideHistory;
@@ -163,7 +205,7 @@ class RideProvider extends ChangeNotifier {
     bool? driverArrivedForCancellation,
   }) {
     final rule = _fareRules[_selectedVehicleType] ?? _fareRules['Bike']!;
-    
+
     final pickupDist = pickupDistanceKm ?? _pickupDistanceKm;
     final waitMins = waitingMinutes ?? _waitingMinutes;
     final time = rideTime ?? DateTime.now();
@@ -203,7 +245,8 @@ class RideProvider extends ChangeNotifier {
 
     final fareAfterPromo = baseFare - promoDiscount;
     final passengerDiscount = fareAfterPromo * 0.10;
-    final passengerPay = (fareAfterPromo - passengerDiscount).clamp(0.0, double.infinity);
+    final passengerPay =
+        (fareAfterPromo - passengerDiscount).clamp(0.0, double.infinity);
     final driverBonus = baseFare * 0.06;
     final rushHourBonus = calculateRushHourBonus(time);
     final driverEarning = baseFare + driverBonus + rushHourBonus;
@@ -251,8 +294,8 @@ class RideProvider extends ChangeNotifier {
     try {
       await Future.delayed(Duration(seconds: 2));
 
-      final fareBreakdown = calculateFareBreakdown(promoCode: _appliedPromoCode);
-      final rule = _fareRules[_selectedVehicleType]!;
+      final fareBreakdown =
+          calculateFareBreakdown(promoCode: _appliedPromoCode);
 
       _currentRide = Ride(
         id: 'RIDE_${DateTime.now().millisecondsSinceEpoch}',
@@ -289,14 +332,15 @@ class RideProvider extends ChangeNotifier {
       final availableDrivers = _drivers.where((d) {
         if (d.isWomenOnly) return false;
         if (!d.isAvailableForAssignment) return false;
-        return d.type == _selectedVehicleType || 
-               (_selectedVehicleType == 'Bike' && d.type == 'Mini') ||
-               (_selectedVehicleType == 'Auto' && d.type == 'Mini');
+        return d.type == _selectedVehicleType ||
+            (_selectedVehicleType == 'Bike' && d.type == 'Mini') ||
+            (_selectedVehicleType == 'Auto' && d.type == 'Mini');
       }).toList();
 
-      final driver = availableDrivers.isNotEmpty 
+      final driver = availableDrivers.isNotEmpty
           ? availableDrivers[_driverIndex % availableDrivers.length]
-          : _drivers.firstWhere((d) => !d.isWomenOnly && d.isAvailableForAssignment);
+          : _drivers
+              .firstWhere((d) => !d.isWomenOnly && d.isAvailableForAssignment);
 
       _driverIndex++;
 
@@ -315,12 +359,14 @@ class RideProvider extends ChangeNotifier {
 
       Future.delayed(Duration(seconds: 5), () {
         if (_currentRide == null) return;
-        _currentRide = _currentRide!.copyWith(status: RideStatus.driverArriving);
+        _currentRide =
+            _currentRide!.copyWith(status: RideStatus.driverArriving);
         notifyListeners();
 
         Future.delayed(Duration(seconds: 5), () {
           if (_currentRide == null) return;
-          _currentRide = _currentRide!.copyWith(status: RideStatus.driverArrived);
+          _currentRide =
+              _currentRide!.copyWith(status: RideStatus.driverArrived);
           _driverArrived = true;
           notifyListeners();
         });
@@ -331,35 +377,16 @@ class RideProvider extends ChangeNotifier {
   Future<void> verifyRideOtp(String otp) async {
     if (otp == '4567') {
       _rideOtpVerified = true;
-      _rideStartTime = DateTime.now();
       if (_currentRide != null) {
         _currentRide = _currentRide!.copyWith(
           status: RideStatus.inProgress,
-          timestamps: _currentRide!.timestamps.copyWith(startedAt: DateTime.now()),
+          timestamps:
+              _currentRide!.timestamps.copyWith(startedAt: DateTime.now()),
         );
       }
       notifyListeners();
     } else {
       setError('Invalid Ride OTP. Please try again.');
-    }
-  }
-
-  void _completeRide() {
-    if (_currentRide != null) {
-      _currentRide = _currentRide!.copyWith(
-        status: RideStatus.completed,
-        timestamps: _currentRide!.timestamps.copyWith(completedAt: DateTime.now()),
-      );
-      _rideHistory.insert(0, _currentRide!);
-      _currentRide = null;
-      _rideOtpVerified = false;
-      _appliedPromoCode = null;
-      _distanceKm = 0.0;
-      _pickupDistanceKm = 0.0;
-      _waitingMinutes = 0;
-      _driverArrived = false;
-      _rideStartTime = null;
-      notifyListeners();
     }
   }
 
@@ -401,7 +428,8 @@ class RideProvider extends ChangeNotifier {
       final cancellationFee = calculateCancellationFee(_driverArrived);
       _currentRide = _currentRide!.copyWith(
         status: RideStatus.cancelled,
-        timestamps: _currentRide!.timestamps.copyWith(cancelledAt: DateTime.now()),
+        timestamps:
+            _currentRide!.timestamps.copyWith(cancelledAt: DateTime.now()),
         fare: _currentRide!.fare.copyWith(cancellationFee: cancellationFee),
       );
       _rideHistory.insert(0, _currentRide!);
@@ -412,7 +440,6 @@ class RideProvider extends ChangeNotifier {
       _pickupDistanceKm = 0.0;
       _waitingMinutes = 0;
       _driverArrived = false;
-      _rideStartTime = null;
       notifyListeners();
     }
   }
@@ -425,19 +452,25 @@ class RideProvider extends ChangeNotifier {
     _pickupDistanceKm = 0.0;
     _waitingMinutes = 0;
     _driverArrived = false;
-    _rideStartTime = null;
     notifyListeners();
   }
 
   RideType _getRideType(String vehicleType) {
     switch (vehicleType) {
-      case 'Bike': return RideType.bike;
-      case 'Mini': return RideType.car;
-      case 'Economy': return RideType.car;
-      case 'Comfort': return RideType.premium;
-      case 'Auto': return RideType.rickshaw;
-      case 'XL': return RideType.carpool;
-      default: return RideType.bike;
+      case 'Bike':
+        return RideType.bike;
+      case 'Mini':
+        return RideType.car;
+      case 'Economy':
+        return RideType.car;
+      case 'Comfort':
+        return RideType.premium;
+      case 'Auto':
+        return RideType.rickshaw;
+      case 'XL':
+        return RideType.carpool;
+      default:
+        return RideType.bike;
     }
   }
 }
@@ -507,11 +540,12 @@ class DriverInfo {
 
   DriverInfo addRating(double newRating) {
     final updatedRatings = List<double>.from(ratings)..add(newRating);
-    final newAverage = updatedRatings.reduce((a, b) => a + b) / updatedRatings.length;
-    
+    final newAverage =
+        updatedRatings.reduce((a, b) => a + b) / updatedRatings.length;
+
     String newStatus = 'Active';
     DateTime? newSuspendedUntil;
-    
+
     if (newAverage < 3.5) {
       newStatus = 'Suspended';
       newSuspendedUntil = DateTime.now().add(Duration(days: 1));

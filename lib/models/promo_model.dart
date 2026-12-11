@@ -23,7 +23,8 @@ class Promo {
       discountPercent: json['discountPercent'] ?? 0,
       maxDiscount: json['maxDiscount'] ?? 0,
       minFare: json['minFare'] ?? 0,
-      expiryDate: DateTime.tryParse(json['expiryDate'] ?? '') ?? DateTime.now().add(Duration(days: 365)),
+      expiryDate: DateTime.tryParse(json['expiryDate'] ?? '') ??
+          DateTime.now().add(Duration(days: 365)),
       isActive: json['isActive'] ?? true,
       description: json['description'] ?? '',
     );

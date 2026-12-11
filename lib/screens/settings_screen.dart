@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../app_theme.dart';
 import '../providers/auth_provider.dart';
-import '../routes.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -111,7 +109,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           color: AppTheme.primaryGreen.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: const Icon(Icons.language, color: AppTheme.primaryGreen, size: 22),
+        child:
+            const Icon(Icons.language, color: AppTheme.primaryGreen, size: 22),
       ),
       title: Text(
         'Language',
@@ -380,7 +379,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 gradient: AppTheme.primaryGradient,
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: const Icon(Icons.directions_car, color: Colors.white, size: 28),
+              child: const Icon(Icons.directions_car,
+                  color: Colors.white, size: 28),
             ),
             const SizedBox(width: 12),
             const Text('About SafarRide'),
@@ -475,7 +475,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   children: [
                     Text(
                       'Privacy Policy',
-                      style: AppTheme.lightTheme.textTheme.headlineSmall?.copyWith(
+                      style:
+                          AppTheme.lightTheme.textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -551,7 +552,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   children: [
                     Text(
                       'Terms & Conditions',
-                      style: AppTheme.lightTheme.textTheme.headlineSmall?.copyWith(
+                      style:
+                          AppTheme.lightTheme.textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
                     ),

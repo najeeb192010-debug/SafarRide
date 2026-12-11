@@ -48,11 +48,14 @@ class Ride {
       ),
       pickupLocation: Location.fromJson(json['pickupLocation'] ?? {}),
       dropLocation: Location.fromJson(json['dropLocation'] ?? {}),
-      waypoints: (json['waypoints'] as List?)?.map((e) => Location.fromJson(e)).toList(),
+      waypoints: (json['waypoints'] as List?)
+          ?.map((e) => Location.fromJson(e))
+          .toList(),
       fare: FareBreakdown.fromJson(json['fare'] ?? {}),
       payment: PaymentInfo.fromJson(json['payment'] ?? {}),
       timestamps: RideTimestamps.fromJson(json['timestamps'] ?? {}),
-      rating: json['rating'] != null ? RideRating.fromJson(json['rating']) : null,
+      rating:
+          json['rating'] != null ? RideRating.fromJson(json['rating']) : null,
       cancellationReason: json['cancellationReason'],
       cancellationBy: json['cancellationBy'],
       metadata: json['metadata'],
@@ -116,13 +119,13 @@ class Ride {
   }
 
   bool get isActive => [
-    RideStatus.requested,
-    RideStatus.searching,
-    RideStatus.accepted,
-    RideStatus.driverArriving,
-    RideStatus.driverArrived,
-    RideStatus.inProgress,
-  ].contains(status);
+        RideStatus.requested,
+        RideStatus.searching,
+        RideStatus.accepted,
+        RideStatus.driverArriving,
+        RideStatus.driverArrived,
+        RideStatus.inProgress,
+      ].contains(status);
 
   bool get isCompleted => status == RideStatus.completed;
   bool get isCancelled => status == RideStatus.cancelled;
@@ -269,7 +272,8 @@ class FareBreakdown {
     );
   }
 
-  double get subtotal => baseFare + pickupCharge + waitingCharge + nightSurcharge + rushHourBonus;
+  double get subtotal =>
+      baseFare + pickupCharge + waitingCharge + nightSurcharge + rushHourBonus;
 }
 
 class PaymentInfo {
@@ -382,7 +386,8 @@ class RideTimestamps {
 
   factory RideTimestamps.fromJson(Map<String, dynamic> json) {
     return RideTimestamps(
-      requestedAt: DateTime.tryParse(json['requestedAt'] ?? '') ?? DateTime.now(),
+      requestedAt:
+          DateTime.tryParse(json['requestedAt'] ?? '') ?? DateTime.now(),
       acceptedAt: DateTime.tryParse(json['acceptedAt'] ?? ''),
       driverArrivingAt: DateTime.tryParse(json['driverArrivingAt'] ?? ''),
       driverArrivedAt: DateTime.tryParse(json['driverArrivedAt'] ?? ''),

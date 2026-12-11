@@ -16,23 +16,28 @@ class _SupportScreenState extends State<SupportScreen> {
   final List<FAQItem> _faqs = [
     FAQItem(
       question: 'Fare kaise calculate hota hai?',
-      answer: 'Fare distance, time, aur surge pricing ke hisaab se calculate hota hai. Base fare + per km rate + per minute rate = total fare.',
+      answer:
+          'Fare distance, time, aur surge pricing ke hisaab se calculate hota hai. Base fare + per km rate + per minute rate = total fare.',
     ),
     FAQItem(
       question: 'Promo kaise lagayen?',
-      answer: 'Ride book karte waqt "Apply Promo" pe tap karein, promo code enter karein aur "Apply" dabayein. Discount automatically fare se kat jayega.',
+      answer:
+          'Ride book karte waqt "Apply Promo" pe tap karein, promo code enter karein aur "Apply" dabayein. Discount automatically fare se kat jayega.',
     ),
     FAQItem(
       question: 'Driver ko kaise call karen?',
-      answer: 'Ride confirm hone ke baad, tracking screen pe "Call Driver" button hota hai. Uspe tap karke driver se directly baat kar sakte hain.',
+      answer:
+          'Ride confirm hone ke baad, tracking screen pe "Call Driver" button hota hai. Uspe tap karke driver se directly baat kar sakte hain.',
     ),
     FAQItem(
       question: 'Wallet me paisa kaise add karen?',
-      answer: 'Wallet screen pe jayein, "Add Money" pe tap karein, amount enter karein, payment method choose karein (Card/JazzCash/Easypaisa) aur confirm karein.',
+      answer:
+          'Wallet screen pe jayein, "Add Money" pe tap karein, amount enter karein, payment method choose karein (Card/JazzCash/Easypaisa) aur confirm karein.',
     ),
     FAQItem(
       question: 'Ride cancel kaise karen?',
-      answer: 'Active ride screen pe "Cancel Ride" button hota hai. Uspe tap karein, reason select karein aur confirm karein. Driver assign hone se pehle cancel karne pe koi charge nahi lagta.',
+      answer:
+          'Active ride screen pe "Cancel Ride" button hota hai. Uspe tap karein, reason select karein aur confirm karein. Driver assign hone se pehle cancel karne pe koi charge nahi lagta.',
     ),
   ];
 
@@ -56,13 +61,15 @@ class _SupportScreenState extends State<SupportScreen> {
                 color: AppTheme.successGreen.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(Icons.check_circle, color: AppTheme.successGreen, size: 24),
+              child: const Icon(Icons.check_circle,
+                  color: AppTheme.successGreen, size: 24),
             ),
             const SizedBox(width: 12),
             const Text('Thank You!'),
           ],
         ),
-        content: const Text('Aapka issue report kar diya gaya hai. Hamari team jald hi aap se contact karegi.'),
+        content: const Text(
+            'Aapka issue report kar diya gaya hai. Hamari team jald hi aap se contact karegi.'),
         actions: [
           TextButton(
             onPressed: () {
@@ -254,7 +261,8 @@ class _SupportScreenState extends State<SupportScreen> {
             color: AppTheme.primaryGreen.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Icon(Icons.help_outline, color: AppTheme.primaryGreen, size: 20),
+          child:
+              Icon(Icons.help_outline, color: AppTheme.primaryGreen, size: 20),
         ),
         title: Text(
           faq.question,

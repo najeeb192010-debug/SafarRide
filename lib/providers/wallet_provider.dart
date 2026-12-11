@@ -3,9 +3,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class WalletProvider extends ChangeNotifier {
   double _balance = 0.0;
-  double _driverBonus = 0.0;
-  double _driverEarnings = 0.0;
-  double _driverBaseFare = 0.0;
+  final double _driverBonus = 0.0;
+  final double _driverEarnings = 0.0;
+  final double _driverBaseFare = 0.0;
   List<Map<String, dynamic>> _transactions = [];
   bool _isLoading = false;
   String? _error;
@@ -29,7 +29,7 @@ class WalletProvider extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       _balance = prefs.getDouble('wallet_balance') ?? 500.0;
-      
+
       final transactionsJson = prefs.getString('wallet_transactions');
       if (transactionsJson != null) {
         // In real app, parse JSON
@@ -40,21 +40,24 @@ class WalletProvider extends ChangeNotifier {
             'type': 'credit',
             'amount': 500.0,
             'description': 'Initial Balance',
-            'date': DateTime.now().subtract(Duration(days: 5)).toIso8601String(),
+            'date':
+                DateTime.now().subtract(Duration(days: 5)).toIso8601String(),
           },
           {
             'id': 'txn_2',
             'type': 'debit',
             'amount': 150.0,
             'description': 'Ride to Clifton',
-            'date': DateTime.now().subtract(Duration(days: 3)).toIso8601String(),
+            'date':
+                DateTime.now().subtract(Duration(days: 3)).toIso8601String(),
           },
           {
             'id': 'txn_3',
             'type': 'debit',
             'amount': 300.0,
             'description': 'Ride to Airport',
-            'date': DateTime.now().subtract(Duration(days: 1)).toIso8601String(),
+            'date':
+                DateTime.now().subtract(Duration(days: 1)).toIso8601String(),
           },
         ];
       }
@@ -122,7 +125,7 @@ class WalletProvider extends ChangeNotifier {
 
       final prefs = await SharedPreferences.getInstance();
       await prefs.setDouble('wallet_balance', _balance);
-      
+
       notifyListeners();
     } catch (e) {
       setError('Failed to add money: $e');
@@ -156,7 +159,7 @@ class WalletProvider extends ChangeNotifier {
 
       final prefs = await SharedPreferences.getInstance();
       await prefs.setDouble('wallet_balance', _balance);
-      
+
       notifyListeners();
       return true;
     } catch (e) {
@@ -172,14 +175,14 @@ class WalletProvider extends ChangeNotifier {
 
     try {
       await Future.delayed(Duration(milliseconds: 500));
-      
+
       final newMethod = {
         'id': 'pm_${DateTime.now().millisecondsSinceEpoch}',
         ...method,
         'isDefault': _paymentMethods.isEmpty,
       };
       _paymentMethods.add(newMethod);
-      
+
       notifyListeners();
     } catch (e) {
       setError('Failed to add payment method: $e');
@@ -193,13 +196,14 @@ class WalletProvider extends ChangeNotifier {
 
     try {
       await Future.delayed(Duration(milliseconds: 500));
-      
+
       _paymentMethods.removeWhere((m) => m['id'] == methodId);
-      
-      if (_paymentMethods.isNotEmpty && !_paymentMethods.any((m) => m['isDefault'] == true)) {
+
+      if (_paymentMethods.isNotEmpty &&
+          !_paymentMethods.any((m) => m['isDefault'] == true)) {
         _paymentMethods[0]['isDefault'] = true;
       }
-      
+
       notifyListeners();
     } catch (e) {
       setError('Failed to remove payment method: $e');
@@ -213,11 +217,11 @@ class WalletProvider extends ChangeNotifier {
 
     try {
       await Future.delayed(Duration(milliseconds: 300));
-      
+
       for (var method in _paymentMethods) {
         method['isDefault'] = method['id'] == methodId;
       }
-      
+
       notifyListeners();
     } catch (e) {
       setError('Failed to set default: $e');

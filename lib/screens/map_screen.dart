@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../app_theme.dart';
 import '../providers/ride_provider.dart';
-import '../routes.dart';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key});
@@ -16,7 +15,8 @@ class MapScreen extends StatefulWidget {
 class _MapScreenState extends State<MapScreen> {
   GoogleMapController? _mapController;
   bool _isMapLoading = true;
-  LatLng _currentLocation = const LatLng(24.8607, 67.0011); // Karachi default
+  final LatLng _currentLocation =
+      const LatLng(24.8607, 67.0011); // Karachi default
   LatLng? _pickupLocation;
   LatLng? _dropLocation;
   String _pickupAddress = 'Set pickup location';
@@ -43,7 +43,8 @@ class _MapScreenState extends State<MapScreen> {
         rideProvider.pickupLocation!['latitude'] ?? 24.8607,
         rideProvider.pickupLocation!['longitude'] ?? 67.0011,
       );
-      _pickupAddress = rideProvider.pickupLocation!['address'] ?? 'Pickup Location';
+      _pickupAddress =
+          rideProvider.pickupLocation!['address'] ?? 'Pickup Location';
     }
     if (rideProvider.dropLocation != null) {
       _dropLocation = LatLng(
@@ -54,7 +55,7 @@ class _MapScreenState extends State<MapScreen> {
     }
     _updateMarkers();
     _calculateRoute();
-    
+
     Future.delayed(const Duration(seconds: 2), () {
       if (mounted) setState(() => _isMapLoading = false);
     });
@@ -62,7 +63,7 @@ class _MapScreenState extends State<MapScreen> {
 
   void _updateMarkers() {
     _markers.clear();
-    
+
     // Current location marker (blue dot)
     _markers.add(
       Marker(
@@ -79,7 +80,8 @@ class _MapScreenState extends State<MapScreen> {
         Marker(
           markerId: const MarkerId('pickup'),
           position: _pickupLocation!,
-          icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen),
+          icon:
+              BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen),
           infoWindow: InfoWindow(title: 'Pickup', snippet: _pickupAddress),
         ),
       );
@@ -114,10 +116,11 @@ class _MapScreenState extends State<MapScreen> {
       // Calculate distance (Haversine formula)
       _distanceKm = _calculateDistance(_pickupLocation!, _dropLocation!);
       _estimatedTimeMin = (_distanceKm * 2.5).ceil(); // ~2.5 min per km in city
-      
+
       // Calculate fare based on selected vehicle type
       final rideProvider = context.read<RideProvider>();
-      _fare = rideProvider.calculateFare(promoCode: rideProvider.appliedPromoCode);
+      _fare =
+          rideProvider.calculateFare(promoCode: rideProvider.appliedPromoCode);
     }
   }
 
@@ -129,7 +132,10 @@ class _MapScreenState extends State<MapScreen> {
     final double deltaLon = (end.longitude - start.longitude) * (3.14159 / 180);
 
     final double a = math.sin(deltaLat / 2) * math.sin(deltaLat / 2) +
-        math.cos(lat1) * math.cos(lat2) * math.sin(deltaLon / 2) * math.sin(deltaLon / 2);
+        math.cos(lat1) *
+            math.cos(lat2) *
+            math.sin(deltaLon / 2) *
+            math.sin(deltaLon / 2);
     final double c = 2 * math.asin(math.sqrt(a));
 
     return earthRadius * c;
@@ -139,10 +145,12 @@ class _MapScreenState extends State<MapScreen> {
     setState(() {
       if (_selectedLocationType == 'pickup') {
         _pickupLocation = position;
-        _pickupAddress = 'Lat: ${position.latitude.toStringAsFixed(4)}, Lng: ${position.longitude.toStringAsFixed(4)}';
+        _pickupAddress =
+            'Lat: ${position.latitude.toStringAsFixed(4)}, Lng: ${position.longitude.toStringAsFixed(4)}';
       } else {
         _dropLocation = position;
-        _dropAddress = 'Lat: ${position.latitude.toStringAsFixed(4)}, Lng: ${position.longitude.toStringAsFixed(4)}';
+        _dropAddress =
+            'Lat: ${position.latitude.toStringAsFixed(4)}, Lng: ${position.longitude.toStringAsFixed(4)}';
       }
       _updateMarkers();
       _calculateRoute();
@@ -166,7 +174,8 @@ class _MapScreenState extends State<MapScreen> {
     if (_pickupLocation == null || _dropLocation == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Please set both pickup and drop locations', style: AppTheme.lightTheme.textTheme.bodyMedium),
+          content: Text('Please set both pickup and drop locations',
+              style: AppTheme.lightTheme.textTheme.bodyMedium),
           backgroundColor: AppTheme.errorRed,
         ),
       );
@@ -200,12 +209,6 @@ class _MapScreenState extends State<MapScreen> {
     });
   }
 
-  void _toggleLocationType() {
-    setState(() {
-      _selectedLocationType = _selectedLocationType == 'pickup' ? 'drop' : 'pickup';
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -231,7 +234,8 @@ class _MapScreenState extends State<MapScreen> {
                         SizedBox(height: 16),
                         Text(
                           'Map Loading...',
-                          style: TextStyle(fontSize: 16, color: AppTheme.textSecondary),
+                          style: TextStyle(
+                              fontSize: 16, color: AppTheme.textSecondary),
                         ),
                       ],
                     ),
@@ -265,12 +269,14 @@ class _MapScreenState extends State<MapScreen> {
                 children: [
                   _buildMapControlButton(
                     icon: Icons.add,
-                    onPressed: () => _mapController?.animateCamera(CameraUpdate.zoomIn()),
+                    onPressed: () =>
+                        _mapController?.animateCamera(CameraUpdate.zoomIn()),
                   ),
                   const SizedBox(height: 8),
                   _buildMapControlButton(
                     icon: Icons.remove,
-                    onPressed: () => _mapController?.animateCamera(CameraUpdate.zoomOut()),
+                    onPressed: () =>
+                        _mapController?.animateCamera(CameraUpdate.zoomOut()),
                   ),
                   const SizedBox(height: 8),
                   _buildMapControlButton(
@@ -290,7 +296,8 @@ class _MapScreenState extends State<MapScreen> {
             child: Container(
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(24)),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.1),
@@ -325,11 +332,14 @@ class _MapScreenState extends State<MapScreen> {
                       children: [
                         Expanded(
                           child: GestureDetector(
-                            onTap: () => setState(() => _selectedLocationType = 'pickup'),
+                            onTap: () => setState(
+                                () => _selectedLocationType = 'pickup'),
                             child: Container(
                               padding: const EdgeInsets.symmetric(vertical: 12),
                               decoration: BoxDecoration(
-                                color: _selectedLocationType == 'pickup' ? AppTheme.primaryGreen : Colors.transparent,
+                                color: _selectedLocationType == 'pickup'
+                                    ? AppTheme.primaryGreen
+                                    : Colors.transparent,
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Row(
@@ -338,13 +348,19 @@ class _MapScreenState extends State<MapScreen> {
                                   Icon(
                                     Icons.location_on,
                                     size: 18,
-                                    color: _selectedLocationType == 'pickup' ? Colors.white : AppTheme.primaryGreen,
+                                    color: _selectedLocationType == 'pickup'
+                                        ? Colors.white
+                                        : AppTheme.primaryGreen,
                                   ),
                                   const SizedBox(width: 6),
                                   Text(
                                     'Pickup',
-                                    style: AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
-                                      color: _selectedLocationType == 'pickup' ? Colors.white : AppTheme.primaryGreen,
+                                    style: AppTheme
+                                        .lightTheme.textTheme.labelLarge
+                                        ?.copyWith(
+                                      color: _selectedLocationType == 'pickup'
+                                          ? Colors.white
+                                          : AppTheme.primaryGreen,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -355,11 +371,14 @@ class _MapScreenState extends State<MapScreen> {
                         ),
                         Expanded(
                           child: GestureDetector(
-                            onTap: () => setState(() => _selectedLocationType = 'drop'),
+                            onTap: () =>
+                                setState(() => _selectedLocationType = 'drop'),
                             child: Container(
                               padding: const EdgeInsets.symmetric(vertical: 12),
                               decoration: BoxDecoration(
-                                color: _selectedLocationType == 'drop' ? Colors.red : Colors.transparent,
+                                color: _selectedLocationType == 'drop'
+                                    ? Colors.red
+                                    : Colors.transparent,
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Row(
@@ -368,13 +387,19 @@ class _MapScreenState extends State<MapScreen> {
                                   Icon(
                                     Icons.flag,
                                     size: 18,
-                                    color: _selectedLocationType == 'drop' ? Colors.white : Colors.red,
+                                    color: _selectedLocationType == 'drop'
+                                        ? Colors.white
+                                        : Colors.red,
                                   ),
                                   const SizedBox(width: 6),
                                   Text(
                                     'Drop',
-                                    style: AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
-                                      color: _selectedLocationType == 'drop' ? Colors.white : Colors.red,
+                                    style: AppTheme
+                                        .lightTheme.textTheme.labelLarge
+                                        ?.copyWith(
+                                      color: _selectedLocationType == 'drop'
+                                          ? Colors.white
+                                          : Colors.red,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -453,7 +478,10 @@ class _MapScreenState extends State<MapScreen> {
                     child: SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
-                        onPressed: (_pickupLocation != null && _dropLocation != null) ? _confirmLocation : null,
+                        onPressed:
+                            (_pickupLocation != null && _dropLocation != null)
+                                ? _confirmLocation
+                                : null,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppTheme.primaryGreen,
                           foregroundColor: Colors.white,
@@ -465,7 +493,8 @@ class _MapScreenState extends State<MapScreen> {
                         ),
                         child: Text(
                           'Confirm Location',
-                          style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
+                          style: AppTheme.lightTheme.textTheme.titleMedium
+                              ?.copyWith(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
                           ),
@@ -523,7 +552,9 @@ class _MapScreenState extends State<MapScreen> {
             width: isSelected ? 2 : 1,
           ),
           borderRadius: BorderRadius.circular(12),
-          color: isSelected ? iconColor.withValues(alpha: 0.05) : Colors.transparent,
+          color: isSelected
+              ? iconColor.withValues(alpha: 0.05)
+              : Colors.transparent,
         ),
         child: Row(
           children: [
@@ -551,8 +582,11 @@ class _MapScreenState extends State<MapScreen> {
                   Text(
                     address,
                     style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
-                      color: isSelected ? AppTheme.textPrimary : AppTheme.textSecondary,
-                      fontWeight: isSelected ? FontWeight.w500 : FontWeight.normal,
+                      color: isSelected
+                          ? AppTheme.textPrimary
+                          : AppTheme.textSecondary,
+                      fontWeight:
+                          isSelected ? FontWeight.w500 : FontWeight.normal,
                     ),
                   ),
                 ],

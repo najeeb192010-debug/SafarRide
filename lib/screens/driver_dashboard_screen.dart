@@ -11,7 +11,7 @@ class DriverDashboardScreen extends StatefulWidget {
 class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
   bool _isOnline = false;
   bool _hasActiveRequest = false;
-  
+
   // Mock driver rating data (in real app, this would come from provider)
   final double _driverAverageRating = 4.2;
   final int _driverTotalRatings = 47;
@@ -60,7 +60,7 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
     ),
   ];
 
-  final RideRequest? _activeRequest = RideRequest(
+  final RideRequest _activeRequest = RideRequest(
     pickup: 'Clifton Block 2',
     drop: 'Gulshan-e-Iqbal',
     fare: 450,
@@ -113,7 +113,9 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: _isOnline ? AppTheme.successGreen.withValues(alpha: 0.1) : Colors.grey.shade200,
+        color: _isOnline
+            ? AppTheme.successGreen.withValues(alpha: 0.1)
+            : Colors.grey.shade200,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: _isOnline ? AppTheme.successGreen : Colors.grey.shade400,
@@ -219,7 +221,8 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
   }
 
   Widget _buildRatingCard() {
-    final bool isWarning = _driverAverageRating < 4.0 && _driverAverageRating >= 3.5;
+    final bool isWarning =
+        _driverAverageRating < 4.0 && _driverAverageRating >= 3.5;
     final bool isSuspended = _driverAverageRating < 3.5;
 
     return Container(
@@ -276,7 +279,8 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
                 children: [
                   Text(
                     _driverAverageRating.toStringAsFixed(1),
-                    style: AppTheme.lightTheme.textTheme.headlineMedium?.copyWith(
+                    style:
+                        AppTheme.lightTheme.textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: AppTheme.textPrimary,
                     ),
@@ -287,7 +291,9 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
                       return Icon(
                         index < _driverAverageRating.floor()
                             ? Icons.star
-                            : (index < _driverAverageRating ? Icons.star_half : Icons.star_border),
+                            : (index < _driverAverageRating
+                                ? Icons.star_half
+                                : Icons.star_border),
                         color: Colors.amber,
                         size: 20,
                       );
@@ -318,7 +324,8 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
                 children: [
                   Icon(
                     isWarning ? Icons.warning_amber_rounded : Icons.block,
-                    color: isWarning ? Colors.amber.shade800 : AppTheme.errorRed,
+                    color:
+                        isWarning ? Colors.amber.shade800 : AppTheme.errorRed,
                     size: 22,
                   ),
                   const SizedBox(width: 12),
@@ -328,9 +335,12 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
                       children: [
                         Text(
                           isWarning ? 'Warning' : 'Suspended 1 Day',
-                          style: AppTheme.lightTheme.textTheme.titleSmall?.copyWith(
+                          style: AppTheme.lightTheme.textTheme.titleSmall
+                              ?.copyWith(
                             fontWeight: FontWeight.bold,
-                            color: isWarning ? Colors.amber.shade800 : AppTheme.errorRed,
+                            color: isWarning
+                                ? Colors.amber.shade800
+                                : AppTheme.errorRed,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -338,8 +348,11 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
                           isWarning
                               ? 'Apni rating sudharo, warna Suspended ho jaoge'
                               : 'Kal tak ride nahi milegi',
-                          style: AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
-                            color: isWarning ? Colors.amber.shade800 : AppTheme.errorRed,
+                          style:
+                              AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
+                            color: isWarning
+                                ? Colors.amber.shade800
+                                : AppTheme.errorRed,
                           ),
                         ),
                       ],
@@ -356,7 +369,7 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
 
   Widget _buildRushHourBonusCard() {
     final int totalBonus = _todayRushHourRides * 50;
-    
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -376,7 +389,8 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
                   color: AppTheme.primaryGreen.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(Icons.flash_on, color: AppTheme.primaryGreen, size: 24),
+                child: Icon(Icons.flash_on,
+                    color: AppTheme.primaryGreen, size: 24),
               ),
               const SizedBox(width: 12),
               Text(
@@ -471,16 +485,23 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
   Widget _buildStatsCards() {
     return Row(
       children: [
-        Expanded(child: _buildStatCard('Aaj ki Earning', 'Rs. 2,840', Icons.attach_money, AppTheme.primaryGreen, '+6% Bonus')),
+        Expanded(
+            child: _buildStatCard('Aaj ki Earning', 'Rs. 2,840',
+                Icons.attach_money, AppTheme.primaryGreen, '+6% Bonus')),
         const SizedBox(width: 10),
-        Expanded(child: _buildStatCard('Aaj ki Rides', '7', Icons.directions_car, Colors.blue, 'Completed')),
+        Expanded(
+            child: _buildStatCard('Aaj ki Rides', '7', Icons.directions_car,
+                Colors.blue, 'Completed')),
         const SizedBox(width: 10),
-        Expanded(child: _buildStatCard('Rating', '4.9', Icons.star, AppTheme.accentOrange, 'Excellent')),
+        Expanded(
+            child: _buildStatCard('Rating', '4.9', Icons.star,
+                AppTheme.accentOrange, 'Excellent')),
       ],
     );
   }
 
-  Widget _buildStatCard(String title, String value, IconData icon, Color color, String subtitle) {
+  Widget _buildStatCard(
+      String title, String value, IconData icon, Color color, String subtitle) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -540,8 +561,8 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
   }
 
   Widget _buildActiveRequestCard() {
-    if (!_hasActiveRequest && _activeRequest != null) {
-      return _buildIncomingRequestCard(_activeRequest!);
+    if (!_hasActiveRequest) {
+      return _buildIncomingRequestCard(_activeRequest);
     }
     return const SizedBox.shrink();
   }
@@ -552,7 +573,8 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
       decoration: BoxDecoration(
         color: AppTheme.cardWhite,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.accentOrange.withValues(alpha: 0.3), width: 2),
+        border: Border.all(
+            color: AppTheme.accentOrange.withValues(alpha: 0.3), width: 2),
         boxShadow: [
           BoxShadow(
             color: AppTheme.accentOrange.withValues(alpha: 0.1),
@@ -567,7 +589,8 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: AppTheme.accentOrange,
                   borderRadius: BorderRadius.circular(20),
@@ -587,7 +610,8 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
                   color: AppTheme.accentOrange.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Icon(Icons.timer, color: AppTheme.accentOrange, size: 20),
+                child:
+                    Icon(Icons.timer, color: AppTheme.accentOrange, size: 20),
               ),
             ],
           ),
@@ -613,17 +637,20 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
                   children: [
                     Text(
                       request.passengerName,
-                      style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
+                      style:
+                          AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     Row(
                       children: [
-                        Icon(Icons.star, color: AppTheme.accentOrange, size: 16),
+                        Icon(Icons.star,
+                            color: AppTheme.accentOrange, size: 16),
                         const SizedBox(width: 4),
                         Text(
                           '${request.passengerRating}',
-                          style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+                          style: AppTheme.lightTheme.textTheme.bodyMedium
+                              ?.copyWith(
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -720,7 +747,8 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
     );
   }
 
-  Widget _buildRouteInfo(String label, String address, IconData icon, Color color) {
+  Widget _buildRouteInfo(
+      String label, String address, IconData icon, Color color) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -877,7 +905,8 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
                   color: AppTheme.primaryGreen.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(Icons.history, color: AppTheme.primaryGreen, size: 22),
+                child:
+                    Icon(Icons.history, color: AppTheme.primaryGreen, size: 22),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -886,7 +915,8 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
                   children: [
                     Text(
                       '${ride.pickup} → ${ride.drop}',
-                      style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
+                      style:
+                          AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -900,7 +930,8 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: statusColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(20),
@@ -1030,10 +1061,21 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
 
   String _formatDateTime(DateTime date) {
     final months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec'
     ];
-    final hour = date.hour > 12 ? date.hour - 12 : (date.hour == 0 ? 12 : date.hour);
+    final hour =
+        date.hour > 12 ? date.hour - 12 : (date.hour == 0 ? 12 : date.hour);
     final minute = date.minute.toString().padLeft(2, '0');
     final period = date.hour >= 12 ? 'PM' : 'AM';
     return '${date.day} ${months[date.month - 1]} ${date.year}, $hour:$minute $period';

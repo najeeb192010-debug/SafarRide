@@ -22,7 +22,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       id: '2',
       type: NotificationType.promo,
       title: 'New Promo Code: SAFAR50',
-      message: 'Get 50% off on your next ride! Use code SAFAR50. Max discount Rs. 200.',
+      message:
+          'Get 50% off on your next ride! Use code SAFAR50. Max discount Rs. 200.',
       time: DateTime.now().subtract(const Duration(hours: 5)),
       isRead: false,
     ),
@@ -168,10 +169,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: notification.isRead ? Colors.white : AppTheme.primaryGreen.withValues(alpha: 0.03),
+          color: notification.isRead
+              ? Colors.white
+              : AppTheme.primaryGreen.withValues(alpha: 0.03),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: notification.isRead ? Colors.grey.shade100 : AppTheme.primaryGreen.withValues(alpha: 0.2),
+            color: notification.isRead
+                ? Colors.grey.shade100
+                : AppTheme.primaryGreen.withValues(alpha: 0.2),
             width: notification.isRead ? 1 : 1.5,
           ),
           boxShadow: [
@@ -224,8 +229,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       Expanded(
                         child: Text(
                           notification.title,
-                          style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
-                            fontWeight: notification.isRead ? FontWeight.w500 : FontWeight.bold,
+                          style: AppTheme.lightTheme.textTheme.titleMedium
+                              ?.copyWith(
+                            fontWeight: notification.isRead
+                                ? FontWeight.w500
+                                : FontWeight.bold,
                             color: AppTheme.textPrimary,
                           ),
                         ),
@@ -236,7 +244,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   Text(
                     notification.message,
                     style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
-                      color: notification.isRead ? AppTheme.textSecondary : AppTheme.textPrimary,
+                      color: notification.isRead
+                          ? AppTheme.textSecondary
+                          : AppTheme.textPrimary,
                       height: 1.4,
                     ),
                     maxLines: 2,
@@ -312,14 +322,16 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                             children: [
                               Text(
                                 notification.title,
-                                style: AppTheme.lightTheme.textTheme.titleLarge?.copyWith(
+                                style: AppTheme.lightTheme.textTheme.titleLarge
+                                    ?.copyWith(
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
                               const SizedBox(height: 4),
                               Text(
                                 _formatDateTime(notification.time),
-                                style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+                                style: AppTheme.lightTheme.textTheme.bodyMedium
+                                    ?.copyWith(
                                   color: AppTheme.textSecondary,
                                 ),
                               ),
@@ -328,19 +340,24 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         ),
                         if (!notification.isRead)
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 4),
                             decoration: BoxDecoration(
-                              color: AppTheme.successGreen.withValues(alpha: 0.1),
+                              color:
+                                  AppTheme.successGreen.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.circle, color: AppTheme.successGreen, size: 8),
+                                const Icon(Icons.circle,
+                                    color: AppTheme.successGreen, size: 8),
                                 const SizedBox(width: 4),
                                 Text(
                                   'Unread',
-                                  style: AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
+                                  style: AppTheme
+                                      .lightTheme.textTheme.labelSmall
+                                      ?.copyWith(
                                     color: AppTheme.successGreen,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -361,7 +378,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       ),
                       child: Text(
                         notification.message,
-                        style: AppTheme.lightTheme.textTheme.bodyLarge?.copyWith(
+                        style:
+                            AppTheme.lightTheme.textTheme.bodyLarge?.copyWith(
                           height: 1.5,
                           color: AppTheme.textPrimary,
                         ),
@@ -374,7 +392,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         child: ElevatedButton.icon(
                           onPressed: () {
                             setState(() {
-                              final index = _notifications.indexWhere((n) => n.id == notification.id);
+                              final index = _notifications
+                                  .indexWhere((n) => n.id == notification.id);
                               if (index != -1) {
                                 _notifications[index] = NotificationItem(
                                   id: notification.id,
@@ -430,14 +449,16 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   void _markAllAsRead() {
     setState(() {
-      _notifications = _notifications.map((n) => NotificationItem(
-        id: n.id,
-        type: n.type,
-        title: n.title,
-        message: n.message,
-        time: n.time,
-        isRead: true,
-      )).toList();
+      _notifications = _notifications
+          .map((n) => NotificationItem(
+                id: n.id,
+                type: n.type,
+                title: n.title,
+                message: n.message,
+                time: n.time,
+                isRead: true,
+              ))
+          .toList();
     });
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -496,7 +517,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   String _formatTimeOnly(DateTime date) {
-    final hour = date.hour > 12 ? date.hour - 12 : (date.hour == 0 ? 12 : date.hour);
+    final hour =
+        date.hour > 12 ? date.hour - 12 : (date.hour == 0 ? 12 : date.hour);
     final minute = date.minute.toString().padLeft(2, '0');
     final period = date.hour >= 12 ? 'PM' : 'AM';
     return '$hour:$minute $period';
@@ -504,8 +526,18 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   String _formatDateTime(DateTime date) {
     final months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec'
     ];
     return '${date.day} ${months[date.month - 1]} ${date.year}, ${_formatTimeOnly(date)}';
   }

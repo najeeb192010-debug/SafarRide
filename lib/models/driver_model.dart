@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 class Driver {
   final String id;
   final String name;
@@ -259,7 +260,8 @@ class DriverRating {
     return DriverRating(
       average: (json['average'] ?? 0).toDouble(),
       totalRatings: json['totalRatings'] ?? 0,
-      breakdown: Map<int, int>.from(json['breakdown'] ?? {5: 0, 4: 0, 3: 0, 2: 0, 1: 0}),
+      breakdown: Map<int, int>.from(
+          json['breakdown'] ?? {5: 0, 4: 0, 3: 0, 2: 0, 1: 0}),
     );
   }
 
@@ -323,7 +325,10 @@ class Location {
     final double deltaLon = (other.longitude - longitude) * (3.14159 / 180);
 
     final double a = math.sin(deltaLat / 2) * math.sin(deltaLat / 2) +
-        math.cos(lat1) * math.cos(lat2) * math.sin(deltaLon / 2) * math.sin(deltaLon / 2);
+        math.cos(lat1) *
+            math.cos(lat2) *
+            math.sin(deltaLon / 2) *
+            math.sin(deltaLon / 2);
     final double c = 2 * math.asin(math.sqrt(a));
 
     return earthRadius * c;

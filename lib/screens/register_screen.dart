@@ -29,7 +29,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   void _handleRegister() {
     if (!_formKey.currentState!.validate()) return;
-    
+
     final auth = context.read<AuthProvider>();
     auth.register(
       context,
@@ -61,7 +61,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     children: [
                       Text(
                         'Create Account',
-                        style: AppTheme.lightTheme.textTheme.displaySmall?.copyWith(
+                        style: AppTheme.lightTheme.textTheme.displaySmall
+                            ?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                         textAlign: TextAlign.center,
@@ -69,13 +70,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       const SizedBox(height: 8),
                       Text(
                         'Register to start riding',
-                        style: AppTheme.lightTheme.textTheme.bodyLarge?.copyWith(
+                        style:
+                            AppTheme.lightTheme.textTheme.bodyLarge?.copyWith(
                           color: AppTheme.textSecondary,
                         ),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 32),
-                      
                       TextFormField(
                         controller: _nameController,
                         keyboardType: TextInputType.name,
@@ -94,7 +95,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         },
                       ),
                       const SizedBox(height: 16),
-                      
                       TextFormField(
                         controller: _phoneController,
                         keyboardType: TextInputType.phone,
@@ -115,7 +115,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         },
                       ),
                       const SizedBox(height: 16),
-                      
                       TextFormField(
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,
@@ -134,7 +133,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         },
                       ),
                       const SizedBox(height: 16),
-                      
                       TextFormField(
                         controller: _passwordController,
                         obscureText: true,
@@ -152,20 +150,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           return null;
                         },
                       ),
-                      
                       if (auth.error != null) ...[
                         const SizedBox(height: 16),
                         Text(
                           auth.error!,
-                          style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+                          style: AppTheme.lightTheme.textTheme.bodyMedium
+                              ?.copyWith(
                             color: AppTheme.errorRed,
                           ),
                           textAlign: TextAlign.center,
                         ),
                       ],
-                      
                       const SizedBox(height: 24),
-                      
                       ElevatedButton(
                         onPressed: auth.isLoading ? null : _handleRegister,
                         style: ElevatedButton.styleFrom(
@@ -187,20 +183,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               )
                             : Text(
                                 'Register',
-                                style: AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
+                                style: AppTheme.lightTheme.textTheme.labelLarge
+                                    ?.copyWith(
                                   color: Colors.white,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
                       ),
-                      
                       const SizedBox(height: 16),
-                      
                       TextButton(
-                        onPressed: () => Navigator.pushNamed(context, AppRoutes.login),
+                        onPressed: () =>
+                            Navigator.pushNamed(context, AppRoutes.login),
                         child: Text(
                           'Already have an account? Login',
-                          style: AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
+                          style: AppTheme.lightTheme.textTheme.labelLarge
+                              ?.copyWith(
                             color: AppTheme.primaryGreen,
                             fontWeight: FontWeight.w600,
                           ),

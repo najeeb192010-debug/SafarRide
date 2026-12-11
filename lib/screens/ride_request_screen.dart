@@ -14,7 +14,12 @@ class RideRequestScreen extends StatefulWidget {
 
 class _RideRequestScreenState extends State<RideRequestScreen> {
   String _selectedPayment = 'Cash';
-  final List<String> _paymentMethods = ['Cash', 'JazzCash', 'EasyPaisa', 'Card'];
+  final List<String> _paymentMethods = [
+    'Cash',
+    'JazzCash',
+    'EasyPaisa',
+    'Card'
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +51,8 @@ class _RideRequestScreenState extends State<RideRequestScreen> {
                 const SizedBox(height: 24),
                 _buildRideTypes(rideProvider),
                 const SizedBox(height: 24),
-                _buildFareBreakdown(fareBreakdown, distance, pickupDist, waitingMins, paidKm),
+                _buildFareBreakdown(
+                    fareBreakdown, distance, pickupDist, waitingMins, paidKm),
                 const SizedBox(height: 24),
                 _buildPromoBox(rideProvider),
                 const SizedBox(height: 24),
@@ -62,7 +68,8 @@ class _RideRequestScreenState extends State<RideRequestScreen> {
     );
   }
 
-  Widget _buildRouteInfo(Map<String, dynamic>? pickup, Map<String, dynamic>? drop, double distance, int timeMin) {
+  Widget _buildRouteInfo(Map<String, dynamic>? pickup,
+      Map<String, dynamic>? drop, double distance, int timeMin) {
     return Card(
       elevation: 4,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -86,12 +93,14 @@ class _RideRequestScreenState extends State<RideRequestScreen> {
                               color: AppTheme.primaryGreen,
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(Icons.location_on, color: Colors.white, size: 16),
+                            child: const Icon(Icons.location_on,
+                                color: Colors.white, size: 16),
                           ),
                           const SizedBox(width: 8),
                           Text(
                             'Pickup',
-                            style: AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
+                            style: AppTheme.lightTheme.textTheme.bodySmall
+                                ?.copyWith(
                               color: AppTheme.textSecondary,
                             ),
                           ),
@@ -100,7 +109,8 @@ class _RideRequestScreenState extends State<RideRequestScreen> {
                       const SizedBox(height: 4),
                       Text(
                         pickup?['address'] ?? 'Set pickup location',
-                        style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+                        style:
+                            AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w500,
                         ),
                         maxLines: 2,
@@ -112,7 +122,8 @@ class _RideRequestScreenState extends State<RideRequestScreen> {
                 // Arrow
                 Column(
                   children: [
-                    Icon(Icons.arrow_downward, color: AppTheme.primaryGreen, size: 24),
+                    Icon(Icons.arrow_downward,
+                        color: AppTheme.primaryGreen, size: 24),
                     Container(
                       width: 2,
                       height: 40,
@@ -135,12 +146,14 @@ class _RideRequestScreenState extends State<RideRequestScreen> {
                               color: Colors.red,
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(Icons.flag, color: Colors.white, size: 16),
+                            child: const Icon(Icons.flag,
+                                color: Colors.white, size: 16),
                           ),
                           const SizedBox(width: 8),
                           Text(
                             'Drop',
-                            style: AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
+                            style: AppTheme.lightTheme.textTheme.bodySmall
+                                ?.copyWith(
                               color: AppTheme.textSecondary,
                             ),
                           ),
@@ -149,7 +162,8 @@ class _RideRequestScreenState extends State<RideRequestScreen> {
                       const SizedBox(height: 4),
                       Text(
                         drop?['address'] ?? 'Set drop location',
-                        style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+                        style:
+                            AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w500,
                         ),
                         maxLines: 2,
@@ -222,12 +236,18 @@ class _RideRequestScreenState extends State<RideRequestScreen> {
 
   Widget _buildRideTypes(RideProvider rideProvider) {
     final rideTypes = [
-      RideTypeInfo('Bike', Icons.two_wheeler, 50, 15, 220, '2-4 min', 1, AppTheme.primaryGreen),
-      RideTypeInfo('Mini', Icons.directions_car, 100, 30, 390, '3-5 min', 4, Colors.blue),
-      RideTypeInfo('Economy', Icons.directions_car, 120, 35, 490, '3-5 min', 4, Colors.indigo),
-      RideTypeInfo('Comfort', Icons.directions_car, 150, 45, 650, '4-6 min', 4, Colors.purple),
-      RideTypeInfo('Auto', Icons.local_taxi, 70, 20, 280, '3-5 min', 3, Colors.orange),
-      RideTypeInfo('XL', Icons.directions_bus, 200, 55, 790, '5-8 min', 6, Colors.teal),
+      RideTypeInfo('Bike', Icons.two_wheeler, 50, 15, 220, '2-4 min', 1,
+          AppTheme.primaryGreen),
+      RideTypeInfo('Mini', Icons.directions_car, 100, 30, 390, '3-5 min', 4,
+          Colors.blue),
+      RideTypeInfo('Economy', Icons.directions_car, 120, 35, 490, '3-5 min', 4,
+          Colors.indigo),
+      RideTypeInfo('Comfort', Icons.directions_car, 150, 45, 650, '4-6 min', 4,
+          Colors.purple),
+      RideTypeInfo(
+          'Auto', Icons.local_taxi, 70, 20, 280, '3-5 min', 3, Colors.orange),
+      RideTypeInfo(
+          'XL', Icons.directions_bus, 200, 55, 790, '5-8 min', 6, Colors.teal),
     ];
 
     return Column(
@@ -249,9 +269,10 @@ class _RideRequestScreenState extends State<RideRequestScreen> {
               final type = rideTypes[index];
               final isSelected = rideProvider.selectedVehicleType == type.type;
               final fare = rideProvider.distanceKm > 0
-                  ? rideProvider.calculateFare(promoCode: rideProvider.appliedPromoCode)
+                  ? rideProvider.calculateFare(
+                      promoCode: rideProvider.appliedPromoCode)
                   : type.minimum.toDouble();
-              
+
               return _buildRideTypeCard(type, isSelected, fare, () {
                 rideProvider.selectVehicleType(type.type);
               });
@@ -262,7 +283,8 @@ class _RideRequestScreenState extends State<RideRequestScreen> {
     );
   }
 
-  Widget _buildRideTypeCard(RideTypeInfo type, bool isSelected, double fare, VoidCallback onTap) {
+  Widget _buildRideTypeCard(
+      RideTypeInfo type, bool isSelected, double fare, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -356,7 +378,8 @@ class _RideRequestScreenState extends State<RideRequestScreen> {
     );
   }
 
-  Widget _buildFareBreakdown(FareBreakdown fare, double tripDist, double pickupDist, int waitingMins, double paidKm) {
+  Widget _buildFareBreakdown(FareBreakdown fare, double tripDist,
+      double pickupDist, int waitingMins, double paidKm) {
     final isNight = DateTime.now().hour >= 23 || DateTime.now().hour < 6;
     final hasPickupCharge = pickupDist > 1.0 && pickupDist <= 2.0;
     final hasWaitingCharge = waitingMins > 3;
@@ -371,7 +394,8 @@ class _RideRequestScreenState extends State<RideRequestScreen> {
           children: [
             Row(
               children: [
-                Icon(Icons.receipt_long, color: AppTheme.primaryGreen, size: 24),
+                Icon(Icons.receipt_long,
+                    color: AppTheme.primaryGreen, size: 24),
                 const SizedBox(width: 8),
                 Text(
                   'Fare Breakdown',
@@ -382,7 +406,8 @@ class _RideRequestScreenState extends State<RideRequestScreen> {
                 const Spacer(),
                 if (paidKm > 0 && pickupDist > 1.0)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: AppTheme.primaryGreen.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),
@@ -398,18 +423,37 @@ class _RideRequestScreenState extends State<RideRequestScreen> {
               ],
             ),
             const SizedBox(height: 16),
-            _buildFareRow('Base Fare', 'Rs. ${fare.baseFare.toStringAsFixed(0)}', AppTheme.textPrimary),
+            _buildFareRow(
+                'Base Fare',
+                'Rs. ${fare.baseFare.toStringAsFixed(0)}',
+                AppTheme.textPrimary),
             if (hasPickupCharge)
-              _buildFareRow('Pickup Charge (1-2 KM)', 'Rs. ${fare.pickupCharge.toStringAsFixed(0)}', Colors.orange),
+              _buildFareRow('Pickup Charge (1-2 KM)',
+                  'Rs. ${fare.pickupCharge.toStringAsFixed(0)}', Colors.orange),
             if (hasWaitingCharge)
-              _buildFareRow('Waiting Charge (${waitingMins} min)', 'Rs. ${fare.waitingCharge.toStringAsFixed(0)}', Colors.orange),
+              _buildFareRow(
+                  'Waiting Charge ($waitingMins min)',
+                  'Rs. ${fare.waitingCharge.toStringAsFixed(0)}',
+                  Colors.orange),
             if (isNight)
-              _buildFareRow('Night Surcharge (23:00-06:00)', '+20% = Rs. ${fare.nightSurcharge.toStringAsFixed(0)}', AppTheme.errorRed),
+              _buildFareRow(
+                  'Night Surcharge (23:00-06:00)',
+                  '+20% = Rs. ${fare.nightSurcharge.toStringAsFixed(0)}',
+                  AppTheme.errorRed),
             if (fare.promoDiscount > 0)
-              _buildFareRow('Promo Discount', '- Rs. ${fare.promoDiscount.toStringAsFixed(0)}', AppTheme.successGreen),
+              _buildFareRow(
+                  'Promo Discount',
+                  '- Rs. ${fare.promoDiscount.toStringAsFixed(0)}',
+                  AppTheme.successGreen),
             const Divider(height: 16),
-            _buildFareRow('Subtotal (Before Discount)', 'Rs. ${(fare.baseFare + fare.pickupCharge + fare.waitingCharge + fare.nightSurcharge - fare.promoDiscount).toStringAsFixed(0)}', AppTheme.textPrimary),
-            _buildFareRow('Passenger Discount (-10%)', '- Rs. ${fare.passengerDiscount.toStringAsFixed(0)}', AppTheme.successGreen),
+            _buildFareRow(
+                'Subtotal (Before Discount)',
+                'Rs. ${(fare.baseFare + fare.pickupCharge + fare.waitingCharge + fare.nightSurcharge - fare.promoDiscount).toStringAsFixed(0)}',
+                AppTheme.textPrimary),
+            _buildFareRow(
+                'Passenger Discount (-10%)',
+                '- Rs. ${fare.passengerDiscount.toStringAsFixed(0)}',
+                AppTheme.successGreen),
             const Divider(height: 16),
             _buildFareRow(
               'Passenger Pays',
@@ -441,16 +485,19 @@ class _RideRequestScreenState extends State<RideRequestScreen> {
                   decoration: BoxDecoration(
                     color: AppTheme.primaryGreen.withValues(alpha: 0.05),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppTheme.primaryGreen.withValues(alpha: 0.2)),
+                    border: Border.all(
+                        color: AppTheme.primaryGreen.withValues(alpha: 0.2)),
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.info_outline, color: AppTheme.primaryGreen, size: 20),
+                      Icon(Icons.info_outline,
+                          color: AppTheme.primaryGreen, size: 20),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
                           'Trip: ${tripDist.toStringAsFixed(1)} KM + Pickup: ${(pickupDist - 1.0).toStringAsFixed(1)} KM = Paid: ${paidKm.toStringAsFixed(1)} KM',
-                          style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+                          style: AppTheme.lightTheme.textTheme.bodyMedium
+                              ?.copyWith(
                             color: AppTheme.primaryGreen,
                             fontWeight: FontWeight.w500,
                           ),
@@ -466,7 +513,8 @@ class _RideRequestScreenState extends State<RideRequestScreen> {
     );
   }
 
-  Widget _buildFareRow(String label, String value, Color valueColor, {bool isTotal = false, double fontSize = 16}) {
+  Widget _buildFareRow(String label, String value, Color valueColor,
+      {bool isTotal = false, double fontSize = 16}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
@@ -515,7 +563,8 @@ class _RideRequestScreenState extends State<RideRequestScreen> {
                 const Spacer(),
                 if (rideProvider.appliedPromoCode != null)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: AppTheme.primaryGreen.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),
@@ -538,7 +587,8 @@ class _RideRequestScreenState extends State<RideRequestScreen> {
                     decoration: InputDecoration(
                       labelText: 'Enter Promo Code',
                       hintText: 'SAFAR50, FIRST100...',
-                      prefixIcon: Icon(Icons.discount, color: AppTheme.primaryGreen),
+                      prefixIcon:
+                          Icon(Icons.discount, color: AppTheme.primaryGreen),
                     ),
                     onFieldSubmitted: (value) {
                       if (value.trim().isNotEmpty) {
@@ -564,7 +614,8 @@ class _RideRequestScreenState extends State<RideRequestScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryGreen,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -599,7 +650,8 @@ class _RideRequestScreenState extends State<RideRequestScreen> {
       builder: (context, setState) {
         return Card(
           elevation: 2,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -627,12 +679,17 @@ class _RideRequestScreenState extends State<RideRequestScreen> {
                       onTap: () => setState(() => _selectedPayment = method),
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 20, vertical: 12),
                         decoration: BoxDecoration(
-                          color: isSelected ? AppTheme.primaryGreen.withValues(alpha: 0.1) : Colors.grey.shade50,
+                          color: isSelected
+                              ? AppTheme.primaryGreen.withValues(alpha: 0.1)
+                              : Colors.grey.shade50,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                            color: isSelected ? AppTheme.primaryGreen : Colors.grey.shade300,
+                            color: isSelected
+                                ? AppTheme.primaryGreen
+                                : Colors.grey.shade300,
                             width: isSelected ? 2 : 1,
                           ),
                         ),
@@ -643,15 +700,24 @@ class _RideRequestScreenState extends State<RideRequestScreen> {
                             const SizedBox(width: 8),
                             Text(
                               method,
-                              style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
-                                color: isSelected ? AppTheme.primaryGreen : AppTheme.textPrimary,
-                                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                              style: AppTheme.lightTheme.textTheme.titleMedium
+                                  ?.copyWith(
+                                color: isSelected
+                                    ? AppTheme.primaryGreen
+                                    : AppTheme.textPrimary,
+                                fontWeight: isSelected
+                                    ? FontWeight.w600
+                                    : FontWeight.normal,
                               ),
                             ),
                             const SizedBox(width: 8),
                             Icon(
-                              isSelected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-                              color: isSelected ? AppTheme.primaryGreen : Colors.grey.shade400,
+                              isSelected
+                                  ? Icons.radio_button_checked
+                                  : Icons.radio_button_unchecked,
+                              color: isSelected
+                                  ? AppTheme.primaryGreen
+                                  : Colors.grey.shade400,
                               size: 20,
                             ),
                           ],
@@ -671,7 +737,8 @@ class _RideRequestScreenState extends State<RideRequestScreen> {
   Widget _buildPaymentIcon(String method, bool isSelected) {
     switch (method) {
       case 'Cash':
-        return Icon(Icons.money, color: isSelected ? AppTheme.primaryGreen : Colors.grey, size: 22);
+        return Icon(Icons.money,
+            color: isSelected ? AppTheme.primaryGreen : Colors.grey, size: 22);
       case 'JazzCash':
         return Container(
           width: 22,
@@ -680,7 +747,12 @@ class _RideRequestScreenState extends State<RideRequestScreen> {
             color: isSelected ? AppTheme.primaryGreen : const Color(0xFF0066CC),
             borderRadius: BorderRadius.circular(4),
           ),
-          child: const Center(child: Text('JC', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold))),
+          child: const Center(
+              child: Text('JC',
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold))),
         );
       case 'EasyPaisa':
         return Container(
@@ -690,30 +762,38 @@ class _RideRequestScreenState extends State<RideRequestScreen> {
             color: isSelected ? AppTheme.primaryGreen : const Color(0xFF00A651),
             borderRadius: BorderRadius.circular(4),
           ),
-          child: const Center(child: Text('EP', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold))),
+          child: const Center(
+              child: Text('EP',
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold))),
         );
       case 'Card':
-        return Icon(Icons.credit_card, color: isSelected ? AppTheme.primaryGreen : Colors.grey, size: 22);
+        return Icon(Icons.credit_card,
+            color: isSelected ? AppTheme.primaryGreen : Colors.grey, size: 22);
       default:
-        return Icon(Icons.payment, color: isSelected ? AppTheme.primaryGreen : Colors.grey, size: 22);
+        return Icon(Icons.payment,
+            color: isSelected ? AppTheme.primaryGreen : Colors.grey, size: 22);
     }
   }
 
   Widget _buildConfirmButton(RideProvider rideProvider, FareBreakdown fare) {
-    final canRequest = rideProvider.pickupLocation != null && 
-                       rideProvider.dropLocation != null && 
-                       rideProvider.distanceKm > 0;
+    final canRequest = rideProvider.pickupLocation != null &&
+        rideProvider.dropLocation != null &&
+        rideProvider.distanceKm > 0;
 
     return SizedBox(
       width: double.infinity,
       child: ElevatedButton(
         onPressed: canRequest && !rideProvider.isLoading
             ? () {
-                Navigator.pushNamed(context, AppRoutes.rideTracking, arguments: {
-                  'vehicleType': rideProvider.selectedVehicleType,
-                  'paymentMethod': _selectedPayment,
-                  'fare': fare.passengerPay,
-                });
+                Navigator.pushNamed(context, AppRoutes.rideTracking,
+                    arguments: {
+                      'vehicleType': rideProvider.selectedVehicleType,
+                      'paymentMethod': _selectedPayment,
+                      'fare': fare.passengerPay,
+                    });
               }
             : null,
         style: ElevatedButton.styleFrom(

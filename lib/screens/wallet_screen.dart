@@ -13,7 +13,8 @@ class WalletScreen extends StatefulWidget {
   State<WalletScreen> createState() => _WalletScreenState();
 }
 
-class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMixin {
+class _WalletScreenState extends State<WalletScreen>
+    with TickerProviderStateMixin {
   late AnimationController _balanceController;
   late Animation<double> _balanceAnimation;
   int _selectedTab = 0; // 0 = Passenger Wallet, 1 = Driver Earnings
@@ -78,16 +79,15 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
     final isDriver = _selectedTab == 1;
     final balance = isDriver ? wallet.driverEarnings : wallet.balance;
     final label = isDriver ? 'Total Earnings' : 'Current Balance';
-    final subtitle = isDriver 
-        ? 'Base Fare + 6% Bonus = Total Earnings'
-        : 'Wallet is active';
+    final subtitle =
+        isDriver ? 'Base Fare + 6% Bonus = Total Earnings' : 'Wallet is active';
 
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.all(16),
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        gradient: isDriver 
+        gradient: isDriver
             ? LinearGradient(
                 colors: [AppTheme.primaryGreen, AppTheme.primaryGreenDark],
                 begin: Alignment.topLeft,
@@ -212,7 +212,8 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
     );
   }
 
-  Widget _buildEarningBreakdown(String label, double amount, IconData icon, {bool isTotal = false}) {
+  Widget _buildEarningBreakdown(String label, double amount, IconData icon,
+      {bool isTotal = false}) {
     return Column(
       children: [
         Icon(icon, color: Colors.white.withValues(alpha: 0.9), size: 20),
@@ -308,7 +309,8 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
                     onPressed: () {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text('Code copied: ${referral.referralCode}'),
+                          content:
+                              Text('Code copied: ${referral.referralCode}'),
                           backgroundColor: AppTheme.successGreen,
                         ),
                       );
@@ -325,7 +327,8 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
                         ),
                       );
                     },
-                    icon: const Icon(Icons.share, color: Colors.white, size: 20),
+                    icon:
+                        const Icon(Icons.share, color: Colors.white, size: 20),
                     tooltip: 'Share Code',
                   ),
                 ],
@@ -353,14 +356,16 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
                     children: [
                       Text(
                         'Total Doston ne use kiya',
-                        style: AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
+                        style:
+                            AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
                           color: Colors.white.withValues(alpha: 0.8),
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         '${referral.referralCount}',
-                        style: AppTheme.lightTheme.textTheme.headlineSmall?.copyWith(
+                        style: AppTheme.lightTheme.textTheme.headlineSmall
+                            ?.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
                         ),
@@ -381,14 +386,16 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
                     children: [
                       Text(
                         'Total Referral Earning',
-                        style: AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
+                        style:
+                            AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
                           color: Colors.white.withValues(alpha: 0.8),
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         'Rs. ${NumberFormat('#,##,##0').format(referral.totalReferralEarning)}',
-                        style: AppTheme.lightTheme.textTheme.headlineSmall?.copyWith(
+                        style: AppTheme.lightTheme.textTheme.headlineSmall
+                            ?.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
                         ),
@@ -421,7 +428,9 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
                 duration: const Duration(milliseconds: 200),
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 decoration: BoxDecoration(
-                  color: _selectedTab == 0 ? AppTheme.primaryGreen : Colors.transparent,
+                  color: _selectedTab == 0
+                      ? AppTheme.primaryGreen
+                      : Colors.transparent,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
@@ -430,13 +439,17 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
                     Icon(
                       Icons.person,
                       size: 18,
-                      color: _selectedTab == 0 ? Colors.white : AppTheme.textSecondary,
+                      color: _selectedTab == 0
+                          ? Colors.white
+                          : AppTheme.textSecondary,
                     ),
                     const SizedBox(width: 8),
                     Text(
                       'Passenger',
                       style: AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
-                        color: _selectedTab == 0 ? Colors.white : AppTheme.textSecondary,
+                        color: _selectedTab == 0
+                            ? Colors.white
+                            : AppTheme.textSecondary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -452,7 +465,9 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
                 duration: const Duration(milliseconds: 200),
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 decoration: BoxDecoration(
-                  color: _selectedTab == 1 ? AppTheme.primaryGreen : Colors.transparent,
+                  color: _selectedTab == 1
+                      ? AppTheme.primaryGreen
+                      : Colors.transparent,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
@@ -461,13 +476,17 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
                     Icon(
                       Icons.local_taxi,
                       size: 18,
-                      color: _selectedTab == 1 ? Colors.white : AppTheme.textSecondary,
+                      color: _selectedTab == 1
+                          ? Colors.white
+                          : AppTheme.textSecondary,
                     ),
                     const SizedBox(width: 8),
                     Text(
                       'Driver',
                       style: AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
-                        color: _selectedTab == 1 ? Colors.white : AppTheme.textSecondary,
+                        color: _selectedTab == 1
+                            ? Colors.white
+                            : AppTheme.textSecondary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -509,7 +528,8 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
           const SizedBox(width: 12),
           Expanded(
             child: OutlinedButton.icon(
-              onPressed: () => Navigator.pushNamed(context, AppRoutes.paymentMethods),
+              onPressed: () =>
+                  Navigator.pushNamed(context, AppRoutes.paymentMethods),
               icon: const Icon(Icons.credit_card, size: 20),
               label: const Text('Methods'),
               style: OutlinedButton.styleFrom(
@@ -528,7 +548,9 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
   }
 
   Widget _buildTransactionHeader() {
-    final title = _selectedTab == 0 ? 'Passenger Transactions' : 'Driver Earnings History';
+    final title = _selectedTab == 0
+        ? 'Passenger Transactions'
+        : 'Driver Earnings History';
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
       child: Row(
@@ -636,7 +658,8 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
               icon: const Icon(Icons.add),
               label: const Text('Add Money'),
               style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),
@@ -649,9 +672,13 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
   }
 
   Widget _buildTransactionList(WalletProvider wallet) {
-    final transactions = _selectedTab == 0 
-        ? wallet.transactions.where((t) => t['type'] != 'driver_earning').toList()
-        : wallet.transactions.where((t) => t['type'] == 'driver_earning').toList();
+    final transactions = _selectedTab == 0
+        ? wallet.transactions
+            .where((t) => t['type'] != 'driver_earning')
+            .toList()
+        : wallet.transactions
+            .where((t) => t['type'] == 'driver_earning')
+            .toList();
 
     return ListView.builder(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -664,9 +691,12 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
   }
 
   Widget _buildTransactionCard(Map<String, dynamic> txn) {
-    final isCredit = txn['type'] == 'credit' || txn['type'] == 'driver_earning' || txn['type'] == 'referral_bonus';
+    final isCredit = txn['type'] == 'credit' ||
+        txn['type'] == 'driver_earning' ||
+        txn['type'] == 'referral_bonus';
     final amount = (txn['amount'] as num).toDouble();
-    final date = DateTime.tryParse(txn['date'] as String? ?? '') ?? DateTime.now();
+    final date =
+        DateTime.tryParse(txn['date'] as String? ?? '') ?? DateTime.now();
     final description = txn['description'] as String? ?? '';
     final method = txn['paymentMethod'] as String? ?? 'Wallet';
     final fareBreakdown = txn['fareBreakdown'] as Map<String, dynamic>?;
@@ -700,7 +730,9 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    color: (isCredit ? AppTheme.successGreen : AppTheme.errorRed).withValues(alpha: 0.1),
+                    color:
+                        (isCredit ? AppTheme.successGreen : AppTheme.errorRed)
+                            .withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Icon(
@@ -715,8 +747,11 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        isReferralBonus ? 'Referral Bonus +Rs. ${NumberFormat('#,##,##0').format(amount)}' : description,
-                        style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+                        isReferralBonus
+                            ? 'Referral Bonus +Rs. ${NumberFormat('#,##,##0').format(amount)}'
+                            : description,
+                        style:
+                            AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w500,
                         ),
                         maxLines: 1,
@@ -727,20 +762,24 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
                         children: [
                           Text(
                             _formatDate(date),
-                            style: AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
+                            style: AppTheme.lightTheme.textTheme.bodySmall
+                                ?.copyWith(
                               color: AppTheme.textSecondary,
                             ),
                           ),
                           const SizedBox(width: 12),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 2),
                             decoration: BoxDecoration(
-                              color: _getMethodColor(method).withValues(alpha: 0.1),
+                              color: _getMethodColor(method)
+                                  .withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
                               method,
-                              style: AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
+                              style: AppTheme.lightTheme.textTheme.labelSmall
+                                  ?.copyWith(
                                 color: _getMethodColor(method),
                                 fontWeight: FontWeight.w600,
                               ),
@@ -756,9 +795,12 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
                   children: [
                     Text(
                       '${isCredit ? '+' : '-'}Rs. ${NumberFormat('#,##,##0.00').format(amount)}',
-                      style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
+                      style:
+                          AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
-                        color: isCredit ? AppTheme.successGreen : AppTheme.errorRed,
+                        color: isCredit
+                            ? AppTheme.successGreen
+                            : AppTheme.errorRed,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -782,7 +824,8 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
               const SizedBox(height: 12),
               const Divider(height: 1),
               const SizedBox(height: 12),
-              _buildFareBreakdownPreview(fareBreakdown, isDriverEarning, isCancellation),
+              _buildFareBreakdownPreview(
+                  fareBreakdown, isDriverEarning, isCancellation),
             ],
           ],
         ),
@@ -790,16 +833,17 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
     );
   }
 
-  Widget _buildFareBreakdownPreview(Map<String, dynamic> fare, bool isDriver, bool isCancellation) {
+  Widget _buildFareBreakdownPreview(
+      Map<String, dynamic> fare, bool isDriver, bool isCancellation) {
     final baseFare = (fare['baseFare'] as num?)?.toDouble() ?? 0.0;
     final pickupCharge = (fare['pickupCharge'] as num?)?.toDouble() ?? 0.0;
     final waitingCharge = (fare['waitingCharge'] as num?)?.toDouble() ?? 0.0;
     final nightSurcharge = (fare['nightSurcharge'] as num?)?.toDouble() ?? 0.0;
     final promoDiscount = (fare['promoDiscount'] as num?)?.toDouble() ?? 0.0;
-    final passengerDiscount = (fare['passengerDiscount'] as num?)?.toDouble() ?? 0.0;
+    final passengerDiscount =
+        (fare['passengerDiscount'] as num?)?.toDouble() ?? 0.0;
     final driverBonus = (fare['driverBonus'] as num?)?.toDouble() ?? 0.0;
     final driverEarning = (fare['driverEarning'] as num?)?.toDouble() ?? 0.0;
-    final companyEarning = (fare['companyEarning'] as num?)?.toDouble() ?? 0.0;
     final passengerPay = (fare['passengerPay'] as num?)?.toDouble() ?? 0.0;
 
     if (isCancellation) {
@@ -849,43 +893,73 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
     if (isDriver) {
       return Column(
         children: [
-          _buildDetailLine('Base Fare', 'Rs. ${baseFare.toStringAsFixed(0)}', AppTheme.textPrimary),
+          _buildDetailLine('Base Fare', 'Rs. ${baseFare.toStringAsFixed(0)}',
+              AppTheme.textPrimary),
           if (pickupCharge > 0)
-            _buildDetailLine('Pickup Charge', 'Rs. ${pickupCharge.toStringAsFixed(0)}', Colors.orange),
+            _buildDetailLine('Pickup Charge',
+                'Rs. ${pickupCharge.toStringAsFixed(0)}', Colors.orange),
           if (waitingCharge > 0)
-            _buildDetailLine('Waiting Charge', 'Rs. ${waitingCharge.toStringAsFixed(0)}', Colors.orange),
+            _buildDetailLine('Waiting Charge',
+                'Rs. ${waitingCharge.toStringAsFixed(0)}', Colors.orange),
           if (nightSurcharge > 0)
-            _buildDetailLine('Night Surcharge', 'Rs. ${nightSurcharge.toStringAsFixed(0)}', AppTheme.errorRed),
+            _buildDetailLine('Night Surcharge',
+                'Rs. ${nightSurcharge.toStringAsFixed(0)}', AppTheme.errorRed),
           const Divider(height: 12),
-          _buildDetailLine('Total Base', 'Rs. ${(baseFare + pickupCharge + waitingCharge + nightSurcharge).toStringAsFixed(0)}', AppTheme.textPrimary),
-          _buildDetailLine('Driver Bonus (+6%)', '+ Rs. ${driverBonus.toStringAsFixed(0)}', AppTheme.successGreen),
-          _buildDetailLine('Your Earning', 'Rs. ${driverEarning.toStringAsFixed(0)}', AppTheme.primaryGreen, isTotal: true),
+          _buildDetailLine(
+              'Total Base',
+              'Rs. ${(baseFare + pickupCharge + waitingCharge + nightSurcharge).toStringAsFixed(0)}',
+              AppTheme.textPrimary),
+          _buildDetailLine('Driver Bonus (+6%)',
+              '+ Rs. ${driverBonus.toStringAsFixed(0)}', AppTheme.successGreen),
+          _buildDetailLine('Your Earning',
+              'Rs. ${driverEarning.toStringAsFixed(0)}', AppTheme.primaryGreen,
+              isTotal: true),
         ],
       );
     }
 
     return Column(
       children: [
-        _buildDetailLine('Base Fare', 'Rs. ${baseFare.toStringAsFixed(0)}', AppTheme.textPrimary),
+        _buildDetailLine('Base Fare', 'Rs. ${baseFare.toStringAsFixed(0)}',
+            AppTheme.textPrimary),
         if (pickupCharge > 0)
-          _buildDetailLine('Pickup Charge', 'Rs. ${pickupCharge.toStringAsFixed(0)}', Colors.orange),
+          _buildDetailLine('Pickup Charge',
+              'Rs. ${pickupCharge.toStringAsFixed(0)}', Colors.orange),
         if (waitingCharge > 0)
-          _buildDetailLine('Waiting Charge', 'Rs. ${waitingCharge.toStringAsFixed(0)}', Colors.orange),
+          _buildDetailLine('Waiting Charge',
+              'Rs. ${waitingCharge.toStringAsFixed(0)}', Colors.orange),
         if (nightSurcharge > 0)
-          _buildDetailLine('Night Surcharge', 'Rs. ${nightSurcharge.toStringAsFixed(0)}', AppTheme.errorRed),
+          _buildDetailLine('Night Surcharge',
+              'Rs. ${nightSurcharge.toStringAsFixed(0)}', AppTheme.errorRed),
         if (promoDiscount > 0)
-          _buildDetailLine('Promo Discount', '- Rs. ${promoDiscount.toStringAsFixed(0)}', AppTheme.successGreen),
+          _buildDetailLine(
+              'Promo Discount',
+              '- Rs. ${promoDiscount.toStringAsFixed(0)}',
+              AppTheme.successGreen),
         const Divider(height: 12),
-        _buildDetailLine('Subtotal', 'Rs. ${(baseFare + pickupCharge + waitingCharge + nightSurcharge - promoDiscount).toStringAsFixed(0)}', AppTheme.textPrimary),
-        _buildDetailLine('Passenger Discount (-10%)', '- Rs. ${passengerDiscount.toStringAsFixed(0)}', AppTheme.successGreen),
+        _buildDetailLine(
+            'Subtotal',
+            'Rs. ${(baseFare + pickupCharge + waitingCharge + nightSurcharge - promoDiscount).toStringAsFixed(0)}',
+            AppTheme.textPrimary),
+        _buildDetailLine(
+            'Passenger Discount (-10%)',
+            '- Rs. ${passengerDiscount.toStringAsFixed(0)}',
+            AppTheme.successGreen),
         const Divider(height: 12),
-        _buildDetailLine('You Paid', 'Rs. ${passengerPay.toStringAsFixed(0)}', AppTheme.primaryGreen, isTotal: true),
-        _buildDetailLine('You Saved', 'Rs. ${passengerDiscount.toStringAsFixed(0)} (10%)', AppTheme.successGreen, isTotal: false),
+        _buildDetailLine('You Paid', 'Rs. ${passengerPay.toStringAsFixed(0)}',
+            AppTheme.primaryGreen,
+            isTotal: true),
+        _buildDetailLine(
+            'You Saved',
+            'Rs. ${passengerDiscount.toStringAsFixed(0)} (10%)',
+            AppTheme.successGreen,
+            isTotal: false),
       ],
     );
   }
 
-  Widget _buildDetailLine(String label, String value, Color color, {bool isTotal = false}) {
+  Widget _buildDetailLine(String label, String value, Color color,
+      {bool isTotal = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
@@ -946,7 +1020,8 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
                   children: [
                     Text(
                       'Add Money to Wallet',
-                      style: AppTheme.lightTheme.textTheme.headlineSmall?.copyWith(
+                      style:
+                          AppTheme.lightTheme.textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -984,7 +1059,8 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
                     const SizedBox(height: 20),
                     Text(
                       'Payment Method',
-                      style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
+                      style:
+                          AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -992,18 +1068,25 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
                     Wrap(
                       spacing: 10,
                       runSpacing: 10,
-                      children: ['Card', 'JazzCash', 'EasyPaisa', 'Wallet'].map((method) {
+                      children: ['Card', 'JazzCash', 'EasyPaisa', 'Wallet']
+                          .map((method) {
                         final isSelected = selectedMethod == method;
                         return GestureDetector(
-                          onTap: () => setModalState(() => selectedMethod = method),
+                          onTap: () =>
+                              setModalState(() => selectedMethod = method),
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 200),
-                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 20, vertical: 12),
                             decoration: BoxDecoration(
-                              color: isSelected ? AppTheme.primaryGreen.withValues(alpha: 0.1) : Colors.grey.shade50,
+                              color: isSelected
+                                  ? AppTheme.primaryGreen.withValues(alpha: 0.1)
+                                  : Colors.grey.shade50,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: isSelected ? AppTheme.primaryGreen : Colors.grey.shade300,
+                                color: isSelected
+                                    ? AppTheme.primaryGreen
+                                    : Colors.grey.shade300,
                                 width: isSelected ? 2 : 1,
                               ),
                             ),
@@ -1014,9 +1097,15 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
                                 const SizedBox(width: 8),
                                 Text(
                                   method,
-                                  style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
-                                    color: isSelected ? AppTheme.primaryGreen : AppTheme.textPrimary,
-                                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                                  style: AppTheme
+                                      .lightTheme.textTheme.bodyMedium
+                                      ?.copyWith(
+                                    color: isSelected
+                                        ? AppTheme.primaryGreen
+                                        : AppTheme.textPrimary,
+                                    fontWeight: isSelected
+                                        ? FontWeight.w600
+                                        : FontWeight.normal,
                                   ),
                                 ),
                               ],
@@ -1036,7 +1125,8 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
                             Navigator.pop(context);
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text('Rs. ${amount.toStringAsFixed(0)} added to wallet'),
+                                content: Text(
+                                    'Rs. ${amount.toStringAsFixed(0)} added to wallet'),
                                 backgroundColor: AppTheme.successGreen,
                               ),
                             );
@@ -1044,11 +1134,13 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
                         },
                         style: ElevatedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16)),
                         ),
                         child: Text(
                           'Add Money',
-                          style: AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
+                          style: AppTheme.lightTheme.textTheme.labelLarge
+                              ?.copyWith(
                             color: Colors.white,
                             fontWeight: FontWeight.w600,
                           ),
@@ -1061,7 +1153,8 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
                       children: [
                         Text(
                           'Quick Add: ',
-                          style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+                          style: AppTheme.lightTheme.textTheme.bodyMedium
+                              ?.copyWith(
                             color: AppTheme.textSecondary,
                           ),
                         ),
@@ -1073,12 +1166,15 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
                                 amountController.text = amt.toString();
                               },
                               style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 16, vertical: 10),
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10)),
                               ),
                               child: Text(
                                 'Rs. $amt',
-                                style: AppTheme.lightTheme.textTheme.labelMedium?.copyWith(
+                                style: AppTheme.lightTheme.textTheme.labelMedium
+                                    ?.copyWith(
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -1098,9 +1194,12 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
   }
 
   void _showTransactionDetail(Map<String, dynamic> txn) {
-    final isCredit = txn['type'] == 'credit' || txn['type'] == 'driver_earning' || txn['type'] == 'referral_bonus';
+    final isCredit = txn['type'] == 'credit' ||
+        txn['type'] == 'driver_earning' ||
+        txn['type'] == 'referral_bonus';
     final amount = (txn['amount'] as num).toDouble();
-    final date = DateTime.tryParse(txn['date'] as String? ?? '') ?? DateTime.now();
+    final date =
+        DateTime.tryParse(txn['date'] as String? ?? '') ?? DateTime.now();
     final description = txn['description'] as String? ?? '';
     final method = txn['paymentMethod'] as String? ?? 'Wallet';
     final txnId = txn['id'] as String? ?? '';
@@ -1142,12 +1241,19 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
                           width: 60,
                           height: 60,
                           decoration: BoxDecoration(
-                            color: (isCredit ? AppTheme.successGreen : AppTheme.errorRed).withValues(alpha: 0.1),
+                            color: (isCredit
+                                    ? AppTheme.successGreen
+                                    : AppTheme.errorRed)
+                                .withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: Icon(
-                            isCredit ? Icons.arrow_downward : Icons.arrow_upward,
-                            color: isCredit ? AppTheme.successGreen : AppTheme.errorRed,
+                            isCredit
+                                ? Icons.arrow_downward
+                                : Icons.arrow_upward,
+                            color: isCredit
+                                ? AppTheme.successGreen
+                                : AppTheme.errorRed,
                             size: 28,
                           ),
                         ),
@@ -1156,16 +1262,20 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                        Text(
-                          isReferralBonus ? 'Referral Bonus +Rs. ${NumberFormat('#,##,##0').format(amount)}' : description,
-                          style: AppTheme.lightTheme.textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                              Text(
+                                isReferralBonus
+                                    ? 'Referral Bonus +Rs. ${NumberFormat('#,##,##0').format(amount)}'
+                                    : description,
+                                style: AppTheme.lightTheme.textTheme.titleLarge
+                                    ?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                               const SizedBox(height: 4),
                               Text(
                                 _formatDateTime(date),
-                                style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+                                style: AppTheme.lightTheme.textTheme.bodyMedium
+                                    ?.copyWith(
                                   color: AppTheme.textSecondary,
                                 ),
                               ),
@@ -1174,18 +1284,30 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
                         ),
                         Text(
                           '${isCredit ? '+' : '-'}Rs. ${NumberFormat('#,##,##0.00').format(amount)}',
-                          style: AppTheme.lightTheme.textTheme.headlineSmall?.copyWith(
+                          style: AppTheme.lightTheme.textTheme.headlineSmall
+                              ?.copyWith(
                             fontWeight: FontWeight.bold,
-                            color: isCredit ? AppTheme.successGreen : AppTheme.errorRed,
+                            color: isCredit
+                                ? AppTheme.successGreen
+                                : AppTheme.errorRed,
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 24),
                     _buildDetailRow('Transaction ID', txnId),
-                    _buildDetailRow('Type', isDriverEarning ? 'Driver Earning' : (isReferralBonus ? 'Referral Bonus' : (isCredit ? 'Credit (Added)' : 'Debit (Deducted)'))),
+                    _buildDetailRow(
+                        'Type',
+                        isDriverEarning
+                            ? 'Driver Earning'
+                            : (isReferralBonus
+                                ? 'Referral Bonus'
+                                : (isCredit
+                                    ? 'Credit (Added)'
+                                    : 'Debit (Deducted)'))),
                     _buildDetailRow('Payment Method', method),
-                    _buildDetailRow('Status', 'Completed', color: AppTheme.successGreen),
+                    _buildDetailRow('Status', 'Completed',
+                        color: AppTheme.successGreen),
                     const SizedBox(height: 16),
                     if (fareBreakdown != null) ...[
                       Container(
@@ -1199,12 +1321,14 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
                           children: [
                             Text(
                               'Fare Breakdown',
-                              style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
+                              style: AppTheme.lightTheme.textTheme.titleMedium
+                                  ?.copyWith(
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
                             const SizedBox(height: 12),
-                            _buildFareBreakdownPreview(fareBreakdown, isDriverEarning, isCancellation),
+                            _buildFareBreakdownPreview(
+                                fareBreakdown, isDriverEarning, isCancellation),
                           ],
                         ),
                       ),
@@ -1221,7 +1345,8 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
                         children: [
                           Text(
                             'Details',
-                            style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
+                            style: AppTheme.lightTheme.textTheme.titleMedium
+                                ?.copyWith(
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -1236,7 +1361,8 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
                                         : isCredit
                                             ? 'Money added to your SafarRide wallet via $method'
                                             : 'Amount deducted for: $description',
-                            style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+                            style: AppTheme.lightTheme.textTheme.bodyMedium
+                                ?.copyWith(
                               color: AppTheme.textSecondary,
                             ),
                           ),
@@ -1327,7 +1453,10 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
           child: Center(
             child: Text(
               'JC',
-              style: TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 8,
+                  fontWeight: FontWeight.bold),
             ),
           ),
         );
@@ -1342,7 +1471,10 @@ class _WalletScreenState extends State<WalletScreen> with TickerProviderStateMix
           child: Center(
             child: Text(
               'EP',
-              style: TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 8,
+                  fontWeight: FontWeight.bold),
             ),
           ),
         );

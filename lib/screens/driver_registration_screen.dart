@@ -5,7 +5,8 @@ class DriverRegistrationScreen extends StatefulWidget {
   const DriverRegistrationScreen({super.key});
 
   @override
-  State<DriverRegistrationScreen> createState() => _DriverRegistrationScreenState();
+  State<DriverRegistrationScreen> createState() =>
+      _DriverRegistrationScreenState();
 }
 
 class _DriverRegistrationScreenState extends State<DriverRegistrationScreen> {
@@ -109,7 +110,8 @@ class _DriverRegistrationScreenState extends State<DriverRegistrationScreen> {
         decoration: BoxDecoration(
           color: AppTheme.primaryGreen.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppTheme.primaryGreen.withValues(alpha: 0.3)),
+          border:
+              Border.all(color: AppTheme.primaryGreen.withValues(alpha: 0.3)),
         ),
         child: Column(
           children: [
@@ -134,7 +136,8 @@ class _DriverRegistrationScreenState extends State<DriverRegistrationScreen> {
     });
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Photo selected from ${source == 'camera' ? 'Camera' : 'Gallery'}'),
+        content: Text(
+            'Photo selected from ${source == 'camera' ? 'Camera' : 'Gallery'}'),
         backgroundColor: AppTheme.successGreen,
       ),
     );
@@ -163,7 +166,8 @@ class _DriverRegistrationScreenState extends State<DriverRegistrationScreen> {
                 color: AppTheme.primaryGreen.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(Icons.pending_actions, color: AppTheme.primaryGreen, size: 28),
+              child: Icon(Icons.pending_actions,
+                  color: AppTheme.primaryGreen, size: 28),
             ),
             const SizedBox(width: 12),
             const Text('Submitted!'),
@@ -197,7 +201,8 @@ class _DriverRegistrationScreenState extends State<DriverRegistrationScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.primaryGreen,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8)),
             ),
             child: const Text('OK'),
           ),
@@ -249,7 +254,9 @@ class _DriverRegistrationScreenState extends State<DriverRegistrationScreen> {
                         if (value == null || value.trim().isEmpty) {
                           return 'Please enter phone number';
                         }
-                        if (!value.startsWith('+92') || value.replaceAll(RegExp(r'[^\d]'), '').length < 11) {
+                        if (!value.startsWith('+92') ||
+                            value.replaceAll(RegExp(r'[^\d]'), '').length <
+                                11) {
                           return 'Enter valid Pakistani number (+92...)';
                         }
                         return null;
@@ -266,7 +273,8 @@ class _DriverRegistrationScreenState extends State<DriverRegistrationScreen> {
                         if (value == null || value.trim().isEmpty) {
                           return 'Please enter CNIC';
                         }
-                        if (value.replaceAll(RegExp(r'[^\d]'), '').length != 13) {
+                        if (value.replaceAll(RegExp(r'[^\d]'), '').length !=
+                            13) {
                           return 'Enter valid 13-digit CNIC';
                         }
                         return null;
@@ -294,7 +302,8 @@ class _DriverRegistrationScreenState extends State<DriverRegistrationScreen> {
                       icon: Icons.directions_car,
                       value: _selectedVehicle,
                       items: _vehicleOptions,
-                      onChanged: (value) => setState(() => _selectedVehicle = value),
+                      onChanged: (value) =>
+                          setState(() => _selectedVehicle = value),
                       validator: (value) {
                         if (value == null) {
                           return 'Please select a vehicle';
@@ -459,7 +468,9 @@ class _DriverRegistrationScreenState extends State<DriverRegistrationScreen> {
         hintText: hint,
         prefixIcon: Icon(icon),
       ),
-      items: items.map((item) => DropdownMenuItem(value: item, child: Text(item))).toList(),
+      items: items
+          .map((item) => DropdownMenuItem(value: item, child: Text(item)))
+          .toList(),
       onChanged: onChanged,
       validator: validator,
     );
@@ -476,7 +487,9 @@ class _DriverRegistrationScreenState extends State<DriverRegistrationScreen> {
           color: AppTheme.cardWhite,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: _photoPath != null ? AppTheme.primaryGreen : Colors.grey.shade300,
+            color: _photoPath != null
+                ? AppTheme.primaryGreen
+                : Colors.grey.shade300,
             width: _photoPath != null ? 2 : 1,
             style: _photoPath != null ? BorderStyle.solid : BorderStyle.solid,
           ),
@@ -493,14 +506,20 @@ class _DriverRegistrationScreenState extends State<DriverRegistrationScreen> {
             Icon(
               _photoPath != null ? Icons.check_circle : Icons.cloud_upload,
               size: 48,
-              color: _photoPath != null ? AppTheme.successGreen : AppTheme.primaryGreen,
+              color: _photoPath != null
+                  ? AppTheme.successGreen
+                  : AppTheme.primaryGreen,
             ),
             const SizedBox(height: 12),
             Text(
-              _photoPath != null ? 'Photo Selected: $_photoPath' : 'Tap to Upload Photo',
+              _photoPath != null
+                  ? 'Photo Selected: $_photoPath'
+                  : 'Tap to Upload Photo',
               style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w500,
-                color: _photoPath != null ? AppTheme.successGreen : AppTheme.textPrimary,
+                color: _photoPath != null
+                    ? AppTheme.successGreen
+                    : AppTheme.textPrimary,
               ),
             ),
             const SizedBox(height: 8),

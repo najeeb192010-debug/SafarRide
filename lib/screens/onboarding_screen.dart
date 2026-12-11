@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import '../app_theme.dart';
 import '../routes.dart';
 
@@ -109,7 +108,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         const SizedBox(height: 32),
                         Text(
                           page.title,
-                          style: AppTheme.lightTheme.textTheme.displayMedium?.copyWith(
+                          style: AppTheme.lightTheme.textTheme.displayMedium
+                              ?.copyWith(
                             color: AppTheme.textPrimary,
                             fontWeight: FontWeight.bold,
                           ),
@@ -118,7 +118,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         const SizedBox(height: 16),
                         Text(
                           page.subtext,
-                          style: AppTheme.lightTheme.textTheme.bodyLarge?.copyWith(
+                          style:
+                              AppTheme.lightTheme.textTheme.bodyLarge?.copyWith(
                             color: AppTheme.textSecondary,
                           ),
                           textAlign: TextAlign.center,
@@ -167,7 +168,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         ),
                         child: Text(
                           'Get Started',
-                          style: AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
+                          style: AppTheme.lightTheme.textTheme.labelLarge
+                              ?.copyWith(
                             color: Colors.white,
                             fontWeight: FontWeight.w600,
                           ),
@@ -176,10 +178,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                     const SizedBox(height: 16),
                     TextButton(
-                      onPressed: () => Navigator.pushNamed(context, AppRoutes.register),
+                      onPressed: () =>
+                          Navigator.pushNamed(context, AppRoutes.register),
                       child: Text(
                         'Create Account',
-                        style: AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
+                        style:
+                            AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
                           color: AppTheme.primaryGreen,
                           fontWeight: FontWeight.w600,
                         ),
@@ -200,7 +204,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         ),
                         child: Text(
                           'Next',
-                          style: AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
+                          style: AppTheme.lightTheme.textTheme.labelLarge
+                              ?.copyWith(
                             color: Colors.white,
                             fontWeight: FontWeight.w600,
                           ),
