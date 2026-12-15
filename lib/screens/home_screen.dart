@@ -127,6 +127,14 @@ class _HomeScreenState extends State<HomeScreen> {
           icon: const Icon(Icons.wallet_outlined, color: Colors.white),
           onPressed: () => Navigator.pushNamed(context, AppRoutes.wallet),
         ),
+        IconButton(
+          icon: const Icon(Icons.person_outline, color: Colors.white),
+          onPressed: () => Navigator.pushNamed(context, AppRoutes.profile),
+        ),
+        IconButton(
+          icon: const Icon(Icons.security_outlined, color: Colors.white),
+          onPressed: () => Navigator.pushNamed(context, AppRoutes.safety),
+        ),
       ],
     );
   }
@@ -424,6 +432,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildPromoBox(RideProvider rideProvider) {
+    final promoController = TextEditingController();
     return Card(
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -466,6 +475,7 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 Expanded(
                   child: TextFormField(
+                    controller: promoController,
                     decoration: InputDecoration(
                       labelText: 'Enter Promo Code',
                       hintText: 'SAFAR50, FIRST100...',
@@ -473,8 +483,10 @@ class _HomeScreenState extends State<HomeScreen> {
                           Icon(Icons.discount, color: AppTheme.primaryGreen),
                     ),
                     onFieldSubmitted: (value) {
-                      if (value.trim().isNotEmpty) {
-                        rideProvider.applyPromoCode(value.trim().toUpperCase());
+                      final code = value.trim().toUpperCase();
+                      if (code.isNotEmpty) {
+                        rideProvider.applyPromoCode(code);
+                        promoController.clear();
                       }
                     },
                   ),
@@ -482,18 +494,22 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(width: 8),
                 ElevatedButton(
                   onPressed: () {
-                    // The promo code would be entered in the text field
-                    // For now, show a snackbar with available codes
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          'Available: SAFAR50, FIRST100, KARACHI20, WELCOME30',
-                          style: AppTheme.lightTheme.textTheme.bodyMedium,
+                    final code = promoController.text.trim().toUpperCase();
+                    if (code.isNotEmpty) {
+                      rideProvider.applyPromoCode(code);
+                      promoController.clear();
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            'Enter a promo code first',
+                            style: AppTheme.lightTheme.textTheme.bodyMedium,
+                          ),
+                          backgroundColor: AppTheme.errorRed,
+                          duration: const Duration(seconds: 2),
                         ),
-                        backgroundColor: AppTheme.primaryGreen,
-                        duration: const Duration(seconds: 3),
-                      ),
-                    );
+                      );
+                    }
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryGreen,

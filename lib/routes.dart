@@ -24,6 +24,7 @@ import 'screens/support_screen.dart';
 import 'screens/emergency_contacts_screen.dart';
 import 'screens/driver_registration_screen.dart';
 import 'screens/driver_dashboard_screen.dart';
+import 'screens/splash_screen.dart';
 
 class AppRoutes {
   static const String splash = '/';
@@ -49,7 +50,7 @@ class AppRoutes {
   static const String driverDashboard = '/driver-dashboard';
 
   static Map<String, WidgetBuilder> get routes => {
-        splash: (context) => const _SplashWrapper(),
+        splash: (context) => const SplashScreen(),
         onboarding: (context) => OnboardingScreen(),
         login: (context) => const LoginScreen(),
         register: (context) => const RegisterScreen(),
@@ -73,22 +74,58 @@ class AppRoutes {
       };
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
-    switch (settings.name) {
-      case rideTracking:
-        final args = settings.arguments as Map<String, dynamic>?;
-        return MaterialPageRoute(
-          builder: (context) => RideTrackingScreen(
-            rideId: args?['rideId'],
-            initialArgs: args,
-          ),
-          settings: settings,
-        );
-      default:
-        return MaterialPageRoute(
-          builder: (context) => _NotFoundScreen(),
-          settings: settings,
-        );
+    final String? name = settings.name;
+
+    if (name == null) {
+      return _fallbackRoute(settings);
     }
+
+    switch (name) {
+      case rideTracking:
+        return _buildRideTrackingRoute(settings);
+
+      default:
+        final builder = routes[name];
+        if (builder != null) {
+          return MaterialPageRoute(
+            builder: builder,
+            settings: settings,
+          );
+        }
+        return _fallbackRoute(settings);
+    }
+  }
+
+  static Route<dynamic> _buildRideTrackingRoute(RouteSettings settings) {
+    final args = settings.arguments;
+    String? rideId;
+    Map<String, dynamic>? initialArgs;
+
+    if (args is Map<String, dynamic>) {
+      rideId = args['rideId'] as String?;
+      initialArgs = args;
+    } else if (args is String) {
+      rideId = args;
+      initialArgs = <String, dynamic>{'rideId': args};
+    }
+
+    return MaterialPageRoute(
+      builder: (context) => RideTrackingScreen(
+        rideId: rideId,
+        initialArgs: initialArgs,
+      ),
+      settings: settings,
+    );
+  }
+
+  static Route<dynamic> _fallbackRoute(RouteSettings settings) {
+    return MaterialPageRoute(
+      builder: (context) => _FallbackScreen(
+        requestedRoute: settings.name,
+        routeArgs: settings.arguments,
+      ),
+      settings: settings,
+    );
   }
 
   static List<ChangeNotifierProvider<dynamic>> get providers => [
@@ -99,67 +136,78 @@ class AppRoutes {
       ];
 }
 
-class _SplashWrapper extends StatefulWidget {
-  const _SplashWrapper();
+class _FallbackScreen extends StatelessWidget {
+  final String? requestedRoute;
+  final dynamic routeArgs;
 
-  @override
-  State<_SplashWrapper> createState() => _SplashWrapperState();
-}
-
-class _SplashWrapperState extends State<_SplashWrapper> {
-  bool _didNavigate = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _didNavigate) return;
-      _didNavigate = true;
-      bool isLoggedIn = false;
-      try {
-        isLoggedIn = context.read<AuthProvider>().isLoggedIn;
-      } catch (_) {
-        isLoggedIn = false;
-      }
-      Navigator.pushReplacementNamed(
-        context,
-        isLoggedIn ? AppRoutes.home : AppRoutes.onboarding,
-      );
-    });
-  }
+  const _FallbackScreen({
+    this.requestedRoute,
+    this.routeArgs,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Theme.of(context).primaryColor,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(
-              Icons.directions_car,
-              size: 80,
-              color: Colors.white,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'SafarRide',
-              style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.route_outlined,
+                size: 80,
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
+              ),
+              const SizedBox(height: 24),
+              Text(
+                'Page Not Found',
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'The route "$requestedRoute" does not exist.',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                    ),
+                textAlign: TextAlign.center,
+              ),
+              if (routeArgs != null) ...[
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(8),
                   ),
-            ),
-          ],
+                  child: Text(
+                    'Arguments: $routeArgs',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                          fontFamily: 'monospace',
+                        ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 32),
+              FilledButton.icon(
+                onPressed: () => Navigator.pushNamedAndRemoveUntil(
+                  context,
+                  AppRoutes.splash,
+                  (route) => false,
+                ),
+                icon: const Icon(Icons.home),
+                label: const Text('Go to Home'),
+              ),
+            ],
+          ),
         ),
       ),
     );
-  }
-}
-
-class _NotFoundScreen extends StatelessWidget {
-  const _NotFoundScreen();
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(body: Center(child: Text('Not Found')));
   }
 }
