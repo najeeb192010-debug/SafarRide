@@ -19,6 +19,8 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _obscurePassword = true;
   bool _rememberMe = true;
   bool _isSubmitting = false;
+  bool _isBiometricSubmitting = false;
+  bool _biometricAvailable = false;
 
   @override
   void initState() {
@@ -35,6 +37,20 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
     _loadRememberedPhone();
+    _checkBiometricAvailability(auth);
+  }
+
+  void _checkBiometricAvailability(AuthProvider auth) {
+    if (auth.isBiometricEnabled) {
+      final prefs = SharedPreferences.getInstance();
+      prefs.then((p) {
+        final savedPhone = p.getString('user_phone');
+        final hasToken = p.getString('auth_token') != null;
+        if (mounted && savedPhone != null && hasToken) {
+          setState(() => _biometricAvailable = true);
+        }
+      });
+    }
   }
 
   Future<void> _loadRememberedPhone() async {
@@ -79,6 +95,23 @@ class _LoginScreenState extends State<LoginScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(auth.error!)),
       );
+    }
+  }
+
+  Future<void> _handleBiometricLogin() async {
+    if (_isBiometricSubmitting) return;
+
+    final auth = context.read<AuthProvider>();
+    if (!auth.isBiometricEnabled) return;
+
+    setState(() => _isBiometricSubmitting = true);
+
+    try {
+      await auth.loginWithBiometrics(context);
+    } finally {
+      if (mounted) {
+        setState(() => _isBiometricSubmitting = false);
+      }
     }
   }
 
@@ -363,9 +396,42 @@ class _LoginScreenState extends State<LoginScreen> {
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
-                      ),
-                      const SizedBox(height: 16),
-                      TextButton(
+                       ),
+                       if (_biometricAvailable) ...[
+                         const SizedBox(height: 16),
+                         ElevatedButton.icon(
+                           onPressed: (auth.isLoading || _isSubmitting || _isBiometricSubmitting)
+                               ? null
+                               : _handleBiometricLogin,
+                           icon: _isBiometricSubmitting
+                               ? const SizedBox(
+                                   height: 20,
+                                   width: 20,
+                                   child: CircularProgressIndicator(
+                                     color: Colors.white,
+                                     strokeWidth: 2,
+                                   ),
+                                 )
+                               : const Icon(Icons.fingerprint, size: 20),
+                           label: Text(
+                             _isBiometricSubmitting ? 'Authenticating...' : 'Login with Biometrics',
+                             style: AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
+                               color: Colors.white,
+                               fontWeight: FontWeight.w600,
+                             ),
+                           ),
+                           style: ElevatedButton.styleFrom(
+                             backgroundColor: AppTheme.primaryGreen.withOpacity(0.85),
+                             foregroundColor: Colors.white,
+                             padding: const EdgeInsets.symmetric(vertical: 16),
+                             shape: RoundedRectangleBorder(
+                               borderRadius: BorderRadius.circular(12),
+                             ),
+                           ),
+                         ),
+                       ],
+                       const SizedBox(height: 16),
+                       TextButton(
                         onPressed: () => Navigator.pushNamed(context, AppRoutes.register),
                         child: Text(
                           "Don't have an account? Register",
