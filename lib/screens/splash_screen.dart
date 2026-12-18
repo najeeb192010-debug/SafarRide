@@ -15,16 +15,18 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    _navigateAfterDelay();
+    _navigateAfterInit();
   }
 
-  Future<void> _navigateAfterDelay() async {
-    await Future.delayed(const Duration(seconds: 2));
+  Future<void> _navigateAfterInit() async {
+    final auth = context.read<AuthProvider>();
+    await auth.initializationComplete;
     if (!mounted) return;
 
-    final auth = context.read<AuthProvider>();
     if (auth.isLoggedIn) {
-      Navigator.pushReplacementNamed(context, AppRoutes.home);
+      Navigator.pushReplacementNamed(context, auth.getPostLoginRoute());
+    } else if (auth.hasSeenOnboarding) {
+      Navigator.pushReplacementNamed(context, AppRoutes.login);
     } else {
       Navigator.pushReplacementNamed(context, AppRoutes.onboarding);
     }

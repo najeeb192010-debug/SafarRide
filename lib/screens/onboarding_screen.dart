@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../app_theme.dart';
+import '../providers/auth_provider.dart';
 import '../routes.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -32,6 +34,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    _checkOnboardingStatus();
+  }
+
+  Future<void> _checkOnboardingStatus() async {
+    final auth = context.read<AuthProvider>();
+    await auth.initializationComplete;
+    if (!mounted) return;
+    if (auth.hasSeenOnboarding) {
+      Navigator.pushReplacementNamed(context, AppRoutes.login);
+    }
+  }
+
+  @override
   void dispose() {
     _pageController.dispose();
     super.dispose();
@@ -39,12 +56,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   void _goToLogin() {
     if (!mounted) return;
-    Navigator.pushReplacementNamed(context, AppRoutes.login);
+    _completeOnboardingAndNavigate(AppRoutes.login);
   }
 
   void _goToRegister() {
     if (!mounted) return;
-    Navigator.pushNamed(context, AppRoutes.register);
+    _completeOnboardingAndNavigate(AppRoutes.register);
+  }
+
+  Future<void> _completeOnboardingAndNavigate(String route) async {
+    final auth = context.read<AuthProvider>();
+    await auth.markOnboardingCompleted();
+    if (!mounted) return;
+    Navigator.pushReplacementNamed(context, route);
   }
 
   void _nextPage() {

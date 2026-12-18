@@ -14,6 +14,8 @@ class AuthProvider extends ChangeNotifier {
   String _selectedRole = 'passenger';
   bool _hasSeenOnboarding = false;
   bool _isBiometricEnabled = false;
+  bool _isInitialized = false;
+  late final Future<void> _initializationFuture;
 
   bool get isLoggedIn => _isLoggedIn;
   bool get isLoading => _isLoading;
@@ -25,10 +27,20 @@ class AuthProvider extends ChangeNotifier {
   bool get isDriverMode => _selectedRole == 'driver';
   bool get hasSeenOnboarding => _hasSeenOnboarding;
   bool get isBiometricEnabled => _isBiometricEnabled;
+  bool get isInitialized => _isInitialized;
+  Future<void> get initializationComplete => _initializationFuture;
 
   AuthProvider() {
-    _checkAuthStatus();
-    _loadRoleAndOnboarding();
+    _initializationFuture = _initialize();
+  }
+
+  Future<void> _initialize() async {
+    await Future.wait([
+      _checkAuthStatus(),
+      _loadRoleAndOnboarding(),
+    ]);
+    _isInitialized = true;
+    notifyListeners();
   }
 
   Future<void> _loadRoleAndOnboarding() async {
@@ -41,7 +53,6 @@ class AuthProvider extends ChangeNotifier {
     }
     _hasSeenOnboarding = prefs.getBool('has_seen_onboarding') ?? false;
     _isBiometricEnabled = prefs.getBool('biometric_enabled') ?? false;
-    notifyListeners();
   }
 
   Future<void> _checkAuthStatus() async {
@@ -58,7 +69,6 @@ class AuthProvider extends ChangeNotifier {
         createdAt: DateTime.now(),
       );
     }
-    notifyListeners();
   }
 
   void setLoading(bool value) {

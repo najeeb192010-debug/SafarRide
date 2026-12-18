@@ -18,10 +18,22 @@ class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   bool _obscurePassword = true;
   bool _rememberMe = true;
+  bool _isSubmitting = false;
 
   @override
   void initState() {
     super.initState();
+    _initializeAndCheckAuth();
+  }
+
+  Future<void> _initializeAndCheckAuth() async {
+    final auth = context.read<AuthProvider>();
+    await auth.initializationComplete;
+    if (!mounted) return;
+    if (auth.isLoggedIn) {
+      Navigator.pushReplacementNamed(context, auth.getPostLoginRoute());
+      return;
+    }
     _loadRememberedPhone();
   }
 
@@ -41,7 +53,10 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _handleLogin() async {
+    if (_isSubmitting) return;
     if (!_formKey.currentState!.validate()) return;
+
+    setState(() => _isSubmitting = true);
 
     final auth = context.read<AuthProvider>();
     await auth.login(
@@ -58,6 +73,8 @@ class _LoginScreenState extends State<LoginScreen> {
     }
 
     if (!mounted) return;
+    setState(() => _isSubmitting = false);
+
     if (auth.error != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(auth.error!)),
@@ -321,7 +338,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ],
                       const SizedBox(height: 24),
                       ElevatedButton(
-                        onPressed: auth.isLoading ? null : _handleLogin,
+                        onPressed: (auth.isLoading || _isSubmitting) ? null : _handleLogin,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppTheme.primaryGreen,
                           foregroundColor: Colors.white,
@@ -330,7 +347,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: auth.isLoading
+                        child: (auth.isLoading || _isSubmitting)
                             ? const SizedBox(
                                 height: 20,
                                 width: 20,
