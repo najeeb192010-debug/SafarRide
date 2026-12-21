@@ -13,7 +13,7 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final TextEditingController _phoneController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   bool _obscurePassword = true;
@@ -36,34 +36,27 @@ class _LoginScreenState extends State<LoginScreen> {
       Navigator.pushReplacementNamed(context, auth.getPostLoginRoute());
       return;
     }
-    _loadRememberedPhone();
+    _loadRememberedEmail();
     _checkBiometricAvailability(auth);
   }
 
   void _checkBiometricAvailability(AuthProvider auth) {
-    if (auth.isBiometricEnabled) {
-      final prefs = SharedPreferences.getInstance();
-      prefs.then((p) {
-        final savedPhone = p.getString('user_phone');
-        final hasToken = p.getString('auth_token') != null;
-        if (mounted && savedPhone != null && hasToken) {
-          setState(() => _biometricAvailable = true);
-        }
-      });
+    if (auth.isBiometricEnabled && auth.canCheckBiometrics) {
+      setState(() => _biometricAvailable = true);
     }
   }
 
-  Future<void> _loadRememberedPhone() async {
+  Future<void> _loadRememberedEmail() async {
     final prefs = await SharedPreferences.getInstance();
-    final rememberedPhone = prefs.getString('remembered_phone');
-    if (rememberedPhone != null && rememberedPhone.isNotEmpty) {
-      _phoneController.text = rememberedPhone;
+    final rememberedEmail = prefs.getString('remembered_email');
+    if (rememberedEmail != null && rememberedEmail.isNotEmpty) {
+      _emailController.text = rememberedEmail;
     }
   }
 
   @override
   void dispose() {
-    _phoneController.dispose();
+    _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
@@ -75,25 +68,71 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _isSubmitting = true);
 
     final auth = context.read<AuthProvider>();
-    await auth.login(
+    await auth.signInWithEmailPassword(
       context,
-      phone: _phoneController.text.trim(),
+      email: _emailController.text.trim(),
       password: _passwordController.text,
     );
 
     final prefs = await SharedPreferences.getInstance();
     if (_rememberMe) {
-      await prefs.setString('remembered_phone', _phoneController.text.trim());
+      await prefs.setString('remembered_email', _emailController.text.trim());
     } else {
-      await prefs.remove('remembered_phone');
+      await prefs.remove('remembered_email');
     }
 
     if (!mounted) return;
     setState(() => _isSubmitting = false);
 
     if (auth.error != null) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(auth.error!)),
+        SnackBar(
+          content: Text(auth.error!),
+          backgroundColor: AppTheme.errorRed,
+        ),
+      );
+    }
+  }
+
+  Future<void> _handleGoogleSignIn() async {
+    if (_isSubmitting) return;
+    setState(() => _isSubmitting = true);
+
+    final auth = context.read<AuthProvider>();
+    await auth.signInWithGoogle(context);
+
+    if (!mounted) return;
+    setState(() => _isSubmitting = false);
+
+    if (auth.error != null) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(auth.error!),
+          backgroundColor: AppTheme.errorRed,
+        ),
+      );
+    }
+  }
+
+  Future<void> _handleGoogleSignUp() async {
+    if (_isSubmitting) return;
+    setState(() => _isSubmitting = true);
+
+    final auth = context.read<AuthProvider>();
+    await auth.signUpWithGoogle(context);
+
+    if (!mounted) return;
+    setState(() => _isSubmitting = false);
+
+    if (auth.error != null) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(auth.error!),
+          backgroundColor: AppTheme.errorRed,
+        ),
       );
     }
   }
@@ -102,7 +141,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (_isBiometricSubmitting) return;
 
     final auth = context.read<AuthProvider>();
-    if (!auth.isBiometricEnabled) return;
+    if (!auth.isBiometricEnabled || !auth.canCheckBiometrics) return;
 
     setState(() => _isBiometricSubmitting = true);
 
@@ -113,136 +152,389 @@ class _LoginScreenState extends State<LoginScreen> {
         setState(() => _isBiometricSubmitting = false);
       }
     }
+
+    if (!mounted) return;
+    if (auth.error != null) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(auth.error!),
+          backgroundColor: AppTheme.errorRed,
+        ),
+      );
+    }
   }
 
-  Future<void> _showForgotPasswordDialog() async {
-    final phoneCtrl = TextEditingController(text: _phoneController.text.trim());
-    final otpCtrl = TextEditingController();
-    final newPassCtrl = TextEditingController();
-    final confirmPassCtrl = TextEditingController();
+  Future<void> _showForgotPasswordSheet() async {
+    final emailCtrl = TextEditingController(text: _emailController.text.trim());
+    final smsPhoneCtrl = TextEditingController();
+    final whatsappPhoneCtrl = TextEditingController();
 
-    String? errorText;
-    bool otpVerified = false;
-    bool isSubmitting = false;
+    final auth = context.read<AuthProvider>();
+    int selectedTabIndex = 0;
+    bool isResetting = false;
 
-    await showDialog<void>(
+    await showModalBottomSheet<void>(
       context: context,
-      barrierDismissible: !isSubmitting,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
       builder: (dialogContext) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
-            Future<void> handleVerifyOrReset() async {
-              final phone = phoneCtrl.text.trim();
-              final otp = otpCtrl.text.trim();
+            Future<void> handleReset() async {
+              final email = emailCtrl.text.trim();
+              final smsPhone = smsPhoneCtrl.text.trim();
+              final whatsappPhone = whatsappPhoneCtrl.text.trim();
 
-              if (phone.length < 10) {
-                setDialogState(() => errorText = 'Enter valid phone number');
-                return;
-              }
-              if (!otpVerified) {
-                if (otp != '1234') {
-                  setDialogState(() => errorText = 'Invalid OTP. Use 1234');
+              setDialogState(() => isResetting = true);
+
+              if (selectedTabIndex == 0) {
+                if (email.isEmpty || !email.contains('@')) {
+                  setDialogState(() {
+                    isResetting = false;
+                  });
+                  ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Enter a valid email address.'),
+                      backgroundColor: AppTheme.errorRed,
+                    ),
+                  );
                   return;
                 }
-                setDialogState(() {
-                  errorText = null;
-                  otpVerified = true;
-                });
-                return;
-              }
-              final newPass = newPassCtrl.text;
-              final confirmPass = confirmPassCtrl.text;
-              if (newPass.length < 6) {
-                setDialogState(() => errorText = 'Password must be at least 6 characters');
-                return;
-              }
-              if (newPass != confirmPass) {
-                setDialogState(() => errorText = 'Passwords do not match');
-                return;
-              }
-              setDialogState(() {
-                errorText = null;
-                isSubmitting = true;
-              });
-              await context.read<AuthProvider>().resetPassword(
-                    context,
-                    phone: phone,
-                    newPassword: newPass,
+                await auth.resetPasswordEmail(email);
+                if (!dialogContext.mounted) return;
+                setDialogState(() => isResetting = false);
+                if (auth.error != null) {
+                  ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(auth.error!),
+                      backgroundColor: AppTheme.errorRed,
+                    ),
                   );
-              if (!dialogContext.mounted) return;
-              Navigator.of(dialogContext).pop();
+                } else {
+                  ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Password reset email sent. Check your inbox.',
+                      ),
+                      backgroundColor: AppTheme.successGreen,
+                    ),
+                  );
+                  Navigator.of(dialogContext).pop();
+                }
+              } else if (selectedTabIndex == 1) {
+                if (!_smsOtpEnabled(auth)) {
+                  ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'SMS OTP is not configured. Use email reset instead.',
+                      ),
+                      backgroundColor: AppTheme.errorRed,
+                    ),
+                  );
+                  setDialogState(() => isResetting = false);
+                  return;
+                }
+                if (smsPhone.length < 10) {
+                  setDialogState(() {
+                    isResetting = false;
+                  });
+                  ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Enter a valid phone number.'),
+                      backgroundColor: AppTheme.errorRed,
+                    ),
+                  );
+                  return;
+                }
+                await auth.sendSmsOtp('+92 $smsPhone');
+                if (!dialogContext.mounted) return;
+                setDialogState(() => isResetting = false);
+                if (auth.error != null) {
+                  ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(auth.error!),
+                      backgroundColor: AppTheme.errorRed,
+                    ),
+                  );
+                }
+              } else {
+                if (!_whatsappOtpEnabled(auth)) {
+                  ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'WhatsApp OTP is not configured. Use email reset instead.',
+                      ),
+                      backgroundColor: AppTheme.errorRed,
+                    ),
+                  );
+                  setDialogState(() => isResetting = false);
+                  return;
+                }
+                if (whatsappPhone.length < 10) {
+                  setDialogState(() {
+                    isResetting = false;
+                  });
+                  ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Enter a valid phone number.'),
+                      backgroundColor: AppTheme.errorRed,
+                    ),
+                  );
+                  return;
+                }
+                await auth.sendWhatsAppOtp('+92 $whatsappPhone');
+                if (!dialogContext.mounted) return;
+                setDialogState(() => isResetting = false);
+                if (auth.error != null) {
+                  ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(auth.error!),
+                      backgroundColor: AppTheme.errorRed,
+                    ),
+                  );
+                }
+              }
             }
 
-            return AlertDialog(
-              title: const Text('Forgot Password'),
-              content: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    TextField(
-                      controller: phoneCtrl,
-                      keyboardType: TextInputType.phone,
-                      enabled: !otpVerified && !isSubmitting,
-                      decoration: const InputDecoration(
-                        labelText: 'Phone Number',
-                        prefixText: '+92 ',
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: otpCtrl,
-                      keyboardType: TextInputType.number,
-                      enabled: !otpVerified && !isSubmitting,
-                      decoration: const InputDecoration(
-                        labelText: 'OTP Code',
-                        hintText: '1234',
-                      ),
-                    ),
-                    if (otpVerified) ...[
-                      const SizedBox(height: 12),
-                      TextField(
-                        controller: newPassCtrl,
-                        obscureText: true,
-                        enabled: !isSubmitting,
-                        decoration: const InputDecoration(labelText: 'New Password'),
-                      ),
-                      const SizedBox(height: 12),
-                      TextField(
-                        controller: confirmPassCtrl,
-                        obscureText: true,
-                        enabled: !isSubmitting,
-                        decoration: const InputDecoration(labelText: 'Confirm Password'),
-                      ),
-                    ],
-                    if (errorText != null) ...[
-                      const SizedBox(height: 10),
-                      Text(errorText!, style: TextStyle(color: AppTheme.errorRed)),
-                    ],
-                  ],
-                ),
+            return Container(
+              height: MediaQuery.of(context).size.height * 0.65,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
               ),
-              actions: [
-                TextButton(
-                  onPressed: isSubmitting ? null : () => Navigator.of(dialogContext).pop(),
-                  child: const Text('Cancel'),
-                ),
-                ElevatedButton(
-                  onPressed: isSubmitting ? null : handleVerifyOrReset,
-                  child: Text(otpVerified ? 'Reset Password' : 'Verify OTP'),
-                ),
-              ],
+              child: Column(
+                children: [
+                  Container(
+                    margin: const EdgeInsets.only(top: 12),
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade300,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Forgot Password',
+                          style: AppTheme.lightTheme.textTheme.headlineSmall
+                              ?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Choose how to reset your password',
+                          style: AppTheme.lightTheme.textTheme.bodyMedium
+                              ?.copyWith(
+                            color: AppTheme.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        SegmentedButton<int>(
+                          selected: {selectedTabIndex},
+                          onSelectionChanged: isResetting
+                              ? null
+                              : (Set<int> tabs) {
+                                  setDialogState(() => selectedTabIndex = tabs.first);
+                                },
+                          segments: const [
+                            ButtonSegment<int>(
+                              value: 0,
+                              label: Text('Email'),
+                              icon: Icon(Icons.email, size: 18),
+                            ),
+                            ButtonSegment<int>(
+                              value: 1,
+                              label: Text('SMS'),
+                              icon: Icon(Icons.sms, size: 18),
+                            ),
+                            ButtonSegment<int>(
+                              value: 2,
+                              label: Text('WhatsApp'),
+                              icon: Icon(Icons.message, size: 18),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 20),
+                        if (selectedTabIndex == 0) ...[
+                          TextField(
+                            controller: emailCtrl,
+                            keyboardType: TextInputType.emailAddress,
+                            enabled: !isResetting,
+                            decoration: const InputDecoration(
+                              labelText: 'Email Address',
+                              hintText: 'you@example.com',
+                              prefixIcon: Icon(Icons.email),
+                            ),
+                          ),
+                        ] else if (selectedTabIndex == 1) ...[
+                          Text(
+                            'SMS OTP reset',
+                            style: AppTheme.lightTheme.textTheme.titleMedium
+                                ?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          if (!_smsOtpEnabled(auth))
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: AppTheme.errorRed.withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.info_outline,
+                                    color: AppTheme.errorRed,
+                                    size: 18,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      'SMS OTP is not configured by the admin. '
+                                      'Please use email reset or contact support.',
+                                      style: AppTheme.lightTheme.textTheme
+                                          .bodySmall
+                                          ?.copyWith(
+                                        color: AppTheme.errorRed,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            )
+                          else ...[
+                            TextField(
+                              controller: smsPhoneCtrl,
+                              keyboardType: TextInputType.phone,
+                              enabled: !isResetting,
+                              decoration: const InputDecoration(
+                                labelText: 'Phone Number',
+                                hintText: '300 1234567',
+                                prefixText: '+92 ',
+                                prefixIcon: Icon(Icons.phone),
+                              ),
+                            ),
+                          ],
+                        ] else ...[
+                          Text(
+                            'WhatsApp OTP reset',
+                            style: AppTheme.lightTheme.textTheme.titleMedium
+                                ?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          if (!_whatsappOtpEnabled(auth))
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: AppTheme.errorRed.withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.info_outline,
+                                    color: AppTheme.errorRed,
+                                    size: 18,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      'WhatsApp OTP is not configured by the '
+                                      'admin. Please use email reset or contact '
+                                      'support.',
+                                      style:
+                                          AppTheme.lightTheme.textTheme.bodySmall
+                                              ?.copyWith(
+                                        color: AppTheme.errorRed,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            )
+                          else ...[
+                            TextField(
+                              controller: whatsappPhoneCtrl,
+                              keyboardType: TextInputType.phone,
+                              enabled: !isResetting,
+                              decoration: const InputDecoration(
+                                labelText: 'Phone Number',
+                                hintText: '300 1234567',
+                                prefixText: '+92 ',
+                                prefixIcon: Icon(Icons.message),
+                              ),
+                            ),
+                          ],
+                        ],
+                        const SizedBox(height: 24),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton(
+                            onPressed: isResetting ? null : handleReset,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppTheme.primaryGreen,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: isResetting
+                                ? const SizedBox(
+                                    height: 20,
+                                    width: 20,
+                                    child: CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Text(
+                                    'Send Reset',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             );
           },
         );
       },
     );
 
-    phoneCtrl.dispose();
-    otpCtrl.dispose();
-    newPassCtrl.dispose();
-    confirmPassCtrl.dispose();
+    emailCtrl.dispose();
+    smsPhoneCtrl.dispose();
+    whatsappPhoneCtrl.dispose();
   }
 
+  bool _smsOtpEnabled(AuthProvider auth) => auth.smsOtpEnabled;
+  bool _whatsappOtpEnabled(AuthProvider auth) => auth.whatsappOtpEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -263,7 +555,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 24),
                       Text(
                         'Welcome Back',
-                        style: AppTheme.lightTheme.textTheme.displaySmall?.copyWith(
+                        style: AppTheme.lightTheme.textTheme.displaySmall
+                            ?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                         textAlign: TextAlign.center,
@@ -271,27 +564,27 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 8),
                       Text(
                         'Login to continue your ride',
-                        style: AppTheme.lightTheme.textTheme.bodyLarge?.copyWith(
+                        style: AppTheme.lightTheme.textTheme.bodyLarge
+                            ?.copyWith(
                           color: AppTheme.textSecondary,
                         ),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 32),
                       TextFormField(
-                        controller: _phoneController,
-                        keyboardType: TextInputType.phone,
+                        controller: _emailController,
+                        keyboardType: TextInputType.emailAddress,
                         decoration: InputDecoration(
-                          labelText: 'Phone Number',
-                          hintText: '300 1234567',
-                          prefixText: '+92 ',
-                          prefixStyle: AppTheme.lightTheme.textTheme.bodyLarge,
+                          labelText: 'Email Address',
+                          hintText: 'you@example.com',
+                          prefixIcon: const Icon(Icons.email),
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return 'Please enter phone number';
+                            return 'Please enter your email';
                           }
-                          if (value.trim().length < 10) {
-                            return 'Enter valid phone number';
+                          if (!value.contains('@') || !value.contains('.')) {
+                            return 'Enter a valid email';
                           }
                           return null;
                         },
@@ -325,117 +618,194 @@ class _LoginScreenState extends State<LoginScreen> {
                           }
                           return null;
                         },
-                       ),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: auth.isLoading ? null : _showForgotPasswordDialog,
-                    child: Text(
-                      'Forgot Password?',
-                      style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
-                        color: AppTheme.primaryGreen,
-                        fontWeight: FontWeight.w600,
                       ),
-                    ),
-                  ),
-                ),
-                       const SizedBox(height: 12),
-                       Row(
-                         children: [
-                           Checkbox(
-                             value: _rememberMe,
-                             onChanged: (value) {
-                               setState(() {
-                                 _rememberMe = value ?? true;
-                               });
-                             },
-                             activeColor: AppTheme.primaryGreen,
-                           ),
-                           Text(
-                             'Remember Me',
-                             style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
-                               color: AppTheme.textSecondary,
-                             ),
-                           ),
-                         ],
-                       ),
-                       if (auth.error != null) ...[
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed:
+                              (auth.isLoading || _isSubmitting)
+                                  ? null
+                                  : _showForgotPasswordSheet,
+                          child: Text(
+                            'Forgot Password?',
+                            style: AppTheme.lightTheme.textTheme.bodyMedium
+                                ?.copyWith(
+                              color: AppTheme.primaryGreen,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Checkbox(
+                            value: _rememberMe,
+                            onChanged: (value) {
+                              setState(() {
+                                _rememberMe = value ?? true;
+                              });
+                            },
+                            activeColor: AppTheme.primaryGreen,
+                          ),
+                          Text(
+                            'Remember Me',
+                            style: AppTheme.lightTheme.textTheme.bodyMedium
+                                ?.copyWith(
+                              color: AppTheme.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (auth.error != null) ...[
                         const SizedBox(height: 16),
                         Text(
                           auth.error!,
-                          style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+                          style: AppTheme.lightTheme.textTheme.bodyMedium
+                              ?.copyWith(
                             color: AppTheme.errorRed,
                           ),
                           textAlign: TextAlign.center,
                         ),
                       ],
                       const SizedBox(height: 24),
-                      ElevatedButton(
-                        onPressed: (auth.isLoading || _isSubmitting) ? null : _handleLogin,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.primaryGreen,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          onPressed:
+                              (auth.isLoading || _isSubmitting)
+                                  ? null
+                                  : _handleGoogleSignIn,
+                          icon: const Icon(Icons.login, size: 20),
+                          label: const Text('Sign In with Google'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppTheme.primaryGreen,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
                           ),
                         ),
-                        child: (auth.isLoading || _isSubmitting)
-                            ? const SizedBox(
-                                height: 20,
-                                width: 20,
-                                child: CircularProgressIndicator(
-                                  color: Colors.white,
-                                  strokeWidth: 2,
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed:
+                              (auth.isLoading || _isSubmitting)
+                                  ? null
+                                  : _handleGoogleSignUp,
+                          icon: const Icon(
+                            Icons.person_add,
+                            size: 20,
+                          ),
+                          label: const Text('Create Account with Google'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppTheme.primaryGreen,
+                            side: BorderSide(color: AppTheme.primaryGreen),
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      Text(
+                        'Or sign in with email',
+                        style: AppTheme.lightTheme.textTheme.bodySmall
+                            ?.copyWith(
+                          color: AppTheme.textSecondary,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 16),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed:
+                              (auth.isLoading || _isSubmitting)
+                                  ? null
+                                  : _handleLogin,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppTheme.primaryGreen,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: (auth.isLoading || _isSubmitting)
+                              ? const SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : Text(
+                                  'Login',
+                                  style: AppTheme.lightTheme.textTheme
+                                      .labelLarge
+                                      ?.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
-                              )
-                            : Text(
-                                'Login',
-                                style: AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                        ),
+                      ),
+                      if (_biometricAvailable) ...[
+                        const SizedBox(height: 16),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            onPressed: (auth.isLoading ||
+                                    _isSubmitting ||
+                                    _isBiometricSubmitting)
+                                ? null
+                                : _handleBiometricLogin,
+                            icon: _isBiometricSubmitting
+                                ? const SizedBox(
+                                    height: 20,
+                                    width: 20,
+                                    child: CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Icon(Icons.fingerprint, size: 20),
+                            label: Text(
+                              _isBiometricSubmitting
+                                  ? 'Authenticating...'
+                                  : 'Login with Fingerprint',
+                              style: AppTheme.lightTheme.textTheme.labelLarge
+                                  ?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
                               ),
-                       ),
-                       if (_biometricAvailable) ...[
-                         const SizedBox(height: 16),
-                         ElevatedButton.icon(
-                           onPressed: (auth.isLoading || _isSubmitting || _isBiometricSubmitting)
-                               ? null
-                               : _handleBiometricLogin,
-                           icon: _isBiometricSubmitting
-                               ? const SizedBox(
-                                   height: 20,
-                                   width: 20,
-                                   child: CircularProgressIndicator(
-                                     color: Colors.white,
-                                     strokeWidth: 2,
-                                   ),
-                                 )
-                               : const Icon(Icons.fingerprint, size: 20),
-                           label: Text(
-                             _isBiometricSubmitting ? 'Authenticating...' : 'Login with Biometrics',
-                             style: AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
-                               color: Colors.white,
-                               fontWeight: FontWeight.w600,
-                             ),
-                           ),
-                           style: ElevatedButton.styleFrom(
-                             backgroundColor: AppTheme.primaryGreen.withOpacity(0.85),
-                             foregroundColor: Colors.white,
-                             padding: const EdgeInsets.symmetric(vertical: 16),
-                             shape: RoundedRectangleBorder(
-                               borderRadius: BorderRadius.circular(12),
-                             ),
-                           ),
-                         ),
-                       ],
-                       const SizedBox(height: 16),
-                       TextButton(
-                        onPressed: () => Navigator.pushNamed(context, AppRoutes.register),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor:
+                                  AppTheme.primaryGreen.withOpacity(0.85),
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 16),
+                      TextButton(
+                        onPressed: () =>
+                            Navigator.pushNamed(context, AppRoutes.register),
                         child: Text(
                           "Don't have an account? Register",
-                          style: AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
+                          style: AppTheme.lightTheme.textTheme.labelLarge
+                              ?.copyWith(
                             color: AppTheme.primaryGreen,
                             fontWeight: FontWeight.w600,
                           ),
@@ -443,10 +813,12 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 8),
                       TextButton(
-                        onPressed: () => Navigator.pushNamed(context, AppRoutes.phoneVerification),
+                        onPressed: () =>
+                            Navigator.pushNamed(context, AppRoutes.phoneVerification),
                         child: Text(
-                          'Login with OTP (OTP: 1234)',
-                          style: AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
+                          'Login with OTP',
+                          style: AppTheme.lightTheme.textTheme.labelLarge
+                              ?.copyWith(
                             color: AppTheme.primaryGreen,
                             fontWeight: FontWeight.w600,
                           ),

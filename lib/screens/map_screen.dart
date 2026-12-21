@@ -5,7 +5,9 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 import '../app_theme.dart';
+import '../models/trip_quote.dart';
 import '../providers/ride_provider.dart';
+import '../providers/ride_quote_provider.dart';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key});
@@ -266,6 +268,7 @@ class _MapScreenState extends State<MapScreen> {
     }
 
     final rideProvider = context.read<RideProvider>();
+    final quoteProvider = context.read<RideQuoteProvider>();
     rideProvider.setPickupLocation({
       'latitude': _pickupLocation!.latitude,
       'longitude': _pickupLocation!.longitude,
@@ -277,6 +280,30 @@ class _MapScreenState extends State<MapScreen> {
       'address': _dropAddress,
     });
     rideProvider.setDistanceKm(_distanceKm);
+
+    // Update shared TripQuote and clear stale totals until recalculated
+    quoteProvider.setQuote(
+      TripQuote(
+        quoteId: 'Q_${DateTime.now().millisecondsSinceEpoch}',
+        pickupLabel: _pickupAddress,
+        destinationLabel: _dropAddress,
+        pickupLatLng: _pickupLocation!,
+        destinationLatLng: _dropLocation!,
+        distanceKm: _distanceKm,
+        durationMin: _estimatedTimeMin.toDouble(),
+        vehicleTier: rideProvider.selectedVehicleType,
+        surgeMultiplier: 1.0,
+        baseFare: 0.0,
+        perKmRate: 0.0,
+        perMinRate: 0.0,
+        bookingFee: 0.0,
+        discountAmount: 0.0,
+        minimumFare: 0.0,
+        subtotalFare: 0.0,
+        totalFare: 0.0,
+        currency: 'PKR',
+      ),
+    );
 
     Navigator.pop(context, {
       'pickup': {
@@ -301,9 +328,21 @@ class _MapScreenState extends State<MapScreen> {
         title: const Text('Select Location'),
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.close),
+          icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text(
+              'Back to Search',
+              style: TextStyle(
+                color: AppTheme.primaryGreen,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
       ),
       body: Stack(
         children: [

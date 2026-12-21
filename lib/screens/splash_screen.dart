@@ -25,10 +25,8 @@ class _SplashScreenState extends State<SplashScreen> {
 
     if (auth.isLoggedIn) {
       Navigator.pushReplacementNamed(context, auth.getPostLoginRoute());
-    } else if (auth.hasSeenOnboarding) {
-      Navigator.pushReplacementNamed(context, AppRoutes.login);
     } else {
-      Navigator.pushReplacementNamed(context, AppRoutes.onboarding);
+      Navigator.pushReplacementNamed(context, AppRoutes.roleSelection);
     }
   }
 

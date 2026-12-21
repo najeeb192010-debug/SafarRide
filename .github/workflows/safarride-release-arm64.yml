@@ -1,0 +1,124 @@
+name: SafarRide Release ARM64 APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  release-arm64:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter stable
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Cache Gradle wrapper and caches
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
+      - name: Cache Dart pub-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.pub-cache
+          key: ${{ runner.os }}-pub-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-
+
+      - name: Pre-build connectivity check (fail fast on Maven/dl.google.com)
+        run: |
+          set -e
+          echo "Checking connectivity to dl.google.com..."
+          if ! curl -fsS --max-time 15 https://dl.google.com/dl/android/maven2/com/android/tools/annotations/31.1.1/annotations-31.1.1.jar.pom > /dev/null 2>&1; then
+            echo "::error::Maven/dl.google.com is unreachable. CI cannot download Android build artifacts."
+            echo "::error::Verify network egress or configure a Maven mirror before retrying."
+            exit 1
+          fi
+          echo "Connectivity OK: dl.google.com reachable."
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze project
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run test suite
+        run: flutter test
+
+      - name: Fail fast if release signing secrets are missing
+        run: |
+          set -e
+          if [ -z "${{ secrets.KEYSTORE_BASE64 }}" ] || [ -z "${{ secrets.STORE_PASSWORD }}" ] || [ -z "${{ secrets.KEY_ALIAS }}" ] || [ -z "${{ secrets.KEY_PASSWORD }}" ]; then
+            echo "::error::Missing release signing secrets. Configure KEYSTORE_BASE64, STORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD in GitHub Secrets."
+            echo "::error::CI will not silently fall back to debug signing."
+            exit 1
+          fi
+          echo "Release signing secrets present."
+
+      - name: Decode release keystore
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > android/app/release-keystore.jks
+          chmod 600 android/app/release-keystore.jks
+          echo "Keystore written to android/app/release-keystore.jks"
+
+      - name: Build release APK (split-per-abi)
+        run: flutter build apk --split-per-abi --release
+
+      - name: Verify arm64-v8a artifact, size, and SHA-256
+        id: verify
+        run: |
+          APK_PATH="build/app/outputs/flutter-apk/app-arm64-v8a-release.apk"
+          if [ ! -f "$APK_PATH" ]; then
+            echo "::error::Expected arm64-v8a APK not found at $APK_PATH"
+            exit 1
+          fi
+          SIZE_BYTES=$(stat -c%s "$APK_PATH")
+          SHA256=$(sha256sum "$APK_PATH" | awk '{print $1}')
+          echo "apk_path=$APK_PATH" >> $GITHUB_OUTPUT
+          echo "size_bytes=$SIZE_BYTES" >> $GITHUB_OUTPUT
+          echo "sha256=$SHA256" >> $GITHUB_OUTPUT
+          echo "Artifact: $APK_PATH"
+          echo "Size: $SIZE_BYTES bytes"
+          echo "SHA-256: $SHA256"
+
+      - name: Upload arm64-v8a APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: safarride-arm64-v8a-release-apk
+          path: ${{ steps.verify.outputs.apk_path }}
+          retention-days: 30
+
+      - name: Job summary
+        run: |
+          echo "## SafarRide Release ARM64 Build" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Artifact | Size | SHA-256 |" >> $GITHUB_STEP_SUMMARY
+          echo "|----------|------|---------|" >> $GITHUB_STEP_SUMMARY
+          echo "| \`app-arm64-v8a-release.apk\` | ${{ steps.verify.outputs.size_bytes }} bytes | \`${{ steps.verify.outputs.sha256 }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Uploaded as artifact: \`safarride-arm64-v8a-release-apk\`" >> $GITHUB_STEP_SUMMARY
+
+      - name: Clean up keystore and temp files
+        if: always()
+        run: |
+          rm -f android/app/release-keystore.jks
+          echo "Keystore and temp files cleaned up."

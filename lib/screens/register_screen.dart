@@ -17,6 +17,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
+  bool _isSubmitting = false;
+  String _selectedRole = 'Passenger';
 
   @override
   void dispose() {
@@ -27,18 +29,61 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  void _handleRegister() {
+  String _normalizePhone(String raw) {
+    String digits = raw.replaceAll(RegExp(r'[\s\-+]+'), '');
+    if (digits.startsWith('92')) {
+      digits = digits.substring(2);
+    }
+    if (digits.startsWith('0')) {
+      digits = digits.substring(1);
+    }
+    return digits;
+  }
+
+  String _errorMessage(Object e) {
+    final message = e.toString();
+    if (message.isEmpty) {
+      return 'Registration failed. Please try again.';
+    }
+    return message;
+  }
+
+  Future<void> _handleRegister() async {
+    if (_isSubmitting) return;
     if (!_formKey.currentState!.validate()) return;
 
+    final name = _nameController.text.trim();
+    final normalizedName = name.replaceAll(RegExp(r'\s+'), ' ');
+    final email = _emailController.text.trim().toLowerCase();
+    final phone = _normalizePhone(_phoneController.text);
+    final password = _passwordController.text;
+
+    setState(() => _isSubmitting = true);
     final auth = context.read<AuthProvider>();
-    auth.register(
-      context,
-      name: _nameController.text.trim(),
-      phone: '+92 ${_phoneController.text.trim()}',
-      email: _emailController.text.trim(),
-      password: _passwordController.text,
-    );
-    Navigator.pushNamed(context, AppRoutes.phoneVerification);
+    try {
+      await auth.register(
+        context,
+        name: normalizedName,
+        phone: '+92 $phone',
+        email: email,
+        password: password,
+      );
+      if (!mounted) return;
+      Navigator.pushNamed(context, AppRoutes.phoneVerification);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(_errorMessage(e)),
+          backgroundColor: AppTheme.errorRed,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+      }
+    }
   }
 
   @override
@@ -86,11 +131,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           hintText: 'Enter your full name',
                         ),
                         validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
+                          final name = (value ?? '').trim();
+                          if (name.isEmpty) {
                             return 'Please enter your name';
                           }
-                          if (value.trim().length < 2) {
+                          if (name.length < 2) {
                             return 'Name must be at least 2 characters';
+                          }
+                          if (RegExp(r'^\d+$').hasMatch(name)) {
+                            return 'Name cannot be digits only';
                           }
                           return null;
                         },
@@ -106,10 +155,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           prefixStyle: AppTheme.lightTheme.textTheme.bodyLarge,
                         ),
                         validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
+                          final raw = (value ?? '').trim();
+                          if (raw.isEmpty) {
                             return 'Please enter phone number';
                           }
-                          if (value.trim().length < 10) {
+                          final digits = _normalizePhone(raw);
+                          if (!RegExp(r'^\d+$').hasMatch(digits)) {
+                            return 'Enter valid phone number';
+                          }
+                          if (digits.length < 10 || digits.length > 15) {
                             return 'Enter valid phone number';
                           }
                           return null;
@@ -124,10 +178,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           hintText: 'you@example.com',
                         ),
                         validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
+                          final email = (value ?? '').trim();
+                          if (email.isEmpty) {
                             return 'Please enter email';
                           }
-                          if (!value.contains('@') || !value.contains('.')) {
+                          if (email.contains(' ')) {
+                            return 'Enter valid email';
+                          }
+                          final emailRegex = RegExp(
+                            r'^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$',
+                          );
+                          if (!emailRegex.hasMatch(email)) {
+                            return 'Enter valid email';
+                          }
+                          final localPart = email.split('@').first;
+                          if (localPart.startsWith('.') ||
+                              localPart.endsWith('.')) {
                             return 'Enter valid email';
                           }
                           return null;
@@ -162,9 +228,30 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           textAlign: TextAlign.center,
                         ),
                       ],
+                      const SizedBox(height: 16),
+                      SegmentedButton<String>(
+                        onSelectionChanged: (auth.isLoading || _isSubmitting)
+                            ? null
+                            : (Set<String> roles) {
+                                setState(() {
+                                  _selectedRole = roles.first;
+                                });
+                              },
+                        selected: {_selectedRole},
+                        segments: const [
+                          ButtonSegment<String>(
+                            value: 'Passenger',
+                            label: Text('Passenger'),
+                          ),
+                          ButtonSegment<String>(
+                            value: 'Driver',
+                            label: Text('Driver'),
+                          ),
+                        ],
+                      ),
                       const SizedBox(height: 24),
                       ElevatedButton(
-                        onPressed: auth.isLoading ? null : _handleRegister,
+                        onPressed: (auth.isLoading || _isSubmitting) ? null : _handleRegister,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppTheme.primaryGreen,
                           foregroundColor: Colors.white,
@@ -173,7 +260,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: auth.isLoading
+                        child: (auth.isLoading || _isSubmitting)
                             ? const SizedBox(
                                 height: 20,
                                 width: 20,

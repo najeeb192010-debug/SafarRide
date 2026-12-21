@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import '../app_theme.dart';
 import '../providers/auth_provider.dart';
 import '../providers/ride_provider.dart';
-import '../providers/wallet_provider.dart';
 import '../routes.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -84,6 +83,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundLight,
       appBar: _buildAppBar(),
+      drawer: _buildDrawer(),
       body: _selectedIndex == 0
           ? _buildHomeTab()
           : _selectedIndex == 1
@@ -95,20 +95,23 @@ class _HomeScreenState extends State<HomeScreen> {
 
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
-      title: Consumer2<AuthProvider, WalletProvider>(
-        builder: (context, auth, wallet, _) {
+      title: Consumer<AuthProvider>(
+        builder: (context, auth, _) {
+          final name = auth.user?.name.isNotEmpty == true
+              ? auth.user!.name
+              : 'najeeb';
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'SafarRide',
+                'Hello, $name',
                 style: AppTheme.lightTheme.textTheme.titleLarge?.copyWith(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               Text(
-                'Rs. ${wallet.balance.toStringAsFixed(2)}',
+                'Where to?',
                 style: AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
                   color: Colors.white.withValues(alpha: 0.9),
                 ),
@@ -117,23 +120,21 @@ class _HomeScreenState extends State<HomeScreen> {
           );
         },
       ),
-      actions: [
-        IconButton(
-          icon: const Icon(Icons.notifications_outlined, color: Colors.white),
-          onPressed: () =>
-              Navigator.pushNamed(context, AppRoutes.notifications),
+      leading: Builder(
+        builder: (context) => IconButton(
+          icon: const Icon(Icons.menu, color: Colors.white),
+          onPressed: () => Scaffold.of(context).openDrawer(),
         ),
+      ),
+      actions: [
         IconButton(
           icon: const Icon(Icons.wallet_outlined, color: Colors.white),
           onPressed: () => Navigator.pushNamed(context, AppRoutes.wallet),
         ),
         IconButton(
-          icon: const Icon(Icons.person_outline, color: Colors.white),
-          onPressed: () => Navigator.pushNamed(context, AppRoutes.profile),
-        ),
-        IconButton(
-          icon: const Icon(Icons.security_outlined, color: Colors.white),
-          onPressed: () => Navigator.pushNamed(context, AppRoutes.safety),
+          icon: const Icon(Icons.notifications_outlined, color: Colors.white),
+          onPressed: () =>
+              Navigator.pushNamed(context, AppRoutes.notifications),
         ),
       ],
     );
@@ -142,8 +143,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _safeSection(String name, Widget Function() builder) {
     try {
       return builder();
-    } catch (e, st) {
-      debugPrint('[$name] error: $e\n$st');
+    } catch (e) {
       return Card(
         color: Colors.red.shade50,
         child: Padding(
@@ -157,6 +157,118 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Widget _buildDrawer() {
+    return Drawer(
+      child: Consumer<AuthProvider>(
+        builder: (context, auth, _) {
+          final user = auth.user;
+          final name = user?.name.isNotEmpty == true ? user!.name : 'najeeb';
+          final phone = user?.phone.isNotEmpty == true
+              ? user!.phone
+              : '03152254565';
+          return ListView(
+            padding: EdgeInsets.zero,
+            children: [
+              DrawerHeader(
+                decoration: BoxDecoration(
+                  gradient: AppTheme.primaryGradient,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    CircleAvatar(
+                      radius: 32,
+                      backgroundColor: Colors.white.withValues(alpha: 0.2),
+                      child: Text(
+                        name.isNotEmpty ? name[0].toUpperCase() : 'N',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      name,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      phone,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.9),
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              _buildDrawerItem(Icons.person, 'Profile', AppRoutes.profile),
+              _buildDrawerItem(Icons.history, 'Ride History', AppRoutes.rideHistory),
+              _buildDrawerItem(Icons.share, 'Invite & Earn Cash', null,
+                  onTap: () {
+                    Navigator.pop(context);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Invite Friends & Earn Cash coming soon')),
+                    );
+                  }),
+              _buildDrawerItem(Icons.lock, 'Change Password', null,
+                  onTap: () {
+                    Navigator.pop(context);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Change Password coming soon')),
+                    );
+                  }),
+              const Divider(),
+              _buildDrawerItem(Icons.logout, 'Sign Out', null,
+                  iconColor: AppTheme.errorRed,
+                  titleColor: AppTheme.errorRed,
+                  onTap: () {
+                    Navigator.pop(context);
+                    if (!auth.isLoading) {
+                      auth.logout(context);
+                    }
+                  }),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildDrawerItem(
+    IconData icon,
+    String title,
+    String? route, {
+    Color? iconColor,
+    Color? titleColor,
+    VoidCallback? onTap,
+  }) {
+    return ListTile(
+      leading: Icon(icon, color: iconColor ?? AppTheme.primaryGreen),
+      title: Text(
+        title,
+        style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
+          color: titleColor ?? AppTheme.textPrimary,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      trailing: const Icon(Icons.chevron_right, size: 18),
+      onTap: onTap ??
+          (route != null
+              ? () {
+                  Navigator.pop(context);
+                  Navigator.pushNamed(context, route);
+                }
+              : null),
+    );
+  }
+
   Widget _buildHomeTab() {
     return Consumer<RideProvider>(
       builder: (context, rideProvider, _) {
@@ -165,7 +277,13 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _safeSection('WhereToGo', () => _buildWhereToGoBox(rideProvider)),
+              _buildWhereToGoSearch(),
+              const SizedBox(height: 20),
+              _buildQuickOptions(),
+              const SizedBox(height: 20),
+              _buildInviteCard(),
+              const SizedBox(height: 20),
+              _buildBookRideCta(rideProvider),
               const SizedBox(height: 24),
               _safeSection('RideTypes', () => _buildRideTypes(rideProvider)),
               const SizedBox(height: 24),
@@ -180,123 +298,259 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildWhereToGoBox(RideProvider rideProvider) {
-    return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+  Widget _buildWhereToGoSearch() {
+    return Consumer<AuthProvider>(
+      builder: (context, auth, _) {
+        final name = auth.user?.name.isNotEmpty == true
+            ? auth.user!.name
+            : 'najeeb';
+        return Card(
+          elevation: 2,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.location_on, color: AppTheme.primaryGreen, size: 24),
-                const SizedBox(width: 8),
-                Text(
-                  'Kahan Jana Hai?',
-                  style: AppTheme.lightTheme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Hello, $name',
+                            style: AppTheme.lightTheme.textTheme.titleMedium
+                                ?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Where are you headed today?',
+                            style: AppTheme.lightTheme.textTheme.bodySmall
+                                ?.copyWith(
+                              color: AppTheme.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppTheme.primaryGreen.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(
+                        Icons.directions_car,
+                        color: AppTheme.primaryGreen,
+                        size: 24,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.05),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: TextField(
+                    decoration: InputDecoration(
+                      hintText: 'Enter destination',
+                      hintStyle: AppTheme.lightTheme.textTheme.bodyMedium
+                          ?.copyWith(
+                        color: AppTheme.textSecondary,
+                      ),
+                      prefixIcon: Icon(
+                        Icons.search,
+                        color: AppTheme.primaryGreen,
+                      ),
+                      suffixIcon: const Icon(
+                        Icons.chevron_right,
+                        color: AppTheme.textSecondary,
+                      ),
+                      border: InputBorder.none,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
+                    ),
+                    onTap: () => Navigator.pushNamed(
+                      context,
+                      AppRoutes.destination,
+                    ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
-            _buildLocationBox(
-              label: 'Pickup Location',
-              hint: 'Set pickup location',
-              icon: Icons.location_on,
-              iconColor: AppTheme.primaryGreen,
-              onTap: () =>
-                  Navigator.pushNamed(context, AppRoutes.map).then((result) {
-                if (result != null && result is Map<String, dynamic>) {
-                  rideProvider.setPickupLocation(result);
-                }
-              }),
-              currentLocation: rideProvider.pickupLocation,
-            ),
-            const SizedBox(height: 12),
-            _buildLocationBox(
-              label: 'Drop Location',
-              hint: 'Set drop location',
-              icon: Icons.flag,
-              iconColor: Colors.red,
-              onTap: () =>
-                  Navigator.pushNamed(context, AppRoutes.map).then((result) {
-                if (result != null && result is Map<String, dynamic>) {
-                  rideProvider.setDropLocation(result);
-                }
-              }),
-              currentLocation: rideProvider.dropLocation,
-            ),
-          ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildQuickOptions() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Quick Options',
+          style: AppTheme.lightTheme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
         ),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 80,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            children: [
+              _buildQuickOptionChip(Icons.home, 'Home'),
+              const SizedBox(width: 12),
+              _buildQuickOptionChip(Icons.work, 'Work'),
+              const SizedBox(width: 12),
+              _buildQuickOptionChip(Icons.access_time, 'Recent'),
+              const SizedBox(width: 12),
+              _buildQuickOptionChip(Icons.bookmark, 'Saved'),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildQuickOptionChip(IconData icon, String label) {
+    return Container(
+      width: 70,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: AppTheme.primaryGreen.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, color: AppTheme.primaryGreen, size: 20),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            label,
+            style: AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+              fontSize: 12,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildLocationBox({
-    required String label,
-    required String hint,
-    required IconData icon,
-    required Color iconColor,
-    required VoidCallback onTap,
-    Map<String, dynamic>? currentLocation,
-  }) {
-    final hasLocation = currentLocation != null &&
-        currentLocation['address']?.isNotEmpty == true;
+  Widget _buildInviteCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: AppTheme.accentGradient,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.2),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Icon(
+              Icons.share,
+              color: Colors.white,
+              size: 24,
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Invite Friends & Earn Cash',
+                  style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Get Rs. 100 for every friend who rides',
+                  style: AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
+                    color: Colors.white.withValues(alpha: 0.9),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Icon(
+            Icons.chevron_right,
+            color: Colors.white,
+          ),
+        ],
+      ),
+    );
+  }
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          border: Border.all(color: Colors.grey.shade300),
-          borderRadius: BorderRadius.circular(12),
-          color: hasLocation
-              ? AppTheme.primaryGreen.withValues(alpha: 0.05)
-              : Colors.transparent,
+  Widget _buildBookRideCta(RideProvider rideProvider) {
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton(
+        onPressed: rideProvider.isLoading
+            ? null
+            : () => Navigator.pushNamed(context, AppRoutes.rideRequest),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppTheme.primaryGreen,
+          foregroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: iconColor.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8),
+        child: rideProvider.isLoading
+            ? const SizedBox(
+                height: 20,
+                width: 20,
+                child: CircularProgressIndicator(
+                  color: Colors.white,
+                  strokeWidth: 2,
+                ),
+              )
+            : const Text(
+                'Book a Ride',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
-              child: Icon(icon, color: iconColor, size: 20),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
-                      color: AppTheme.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    hasLocation ? currentLocation['address']! : hint,
-                    style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
-                      color: hasLocation
-                          ? AppTheme.textPrimary
-                          : AppTheme.textSecondary,
-                      fontWeight:
-                          hasLocation ? FontWeight.w500 : FontWeight.normal,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Icon(Icons.chevron_right, color: AppTheme.textSecondary),
-          ],
-        ),
       ),
     );
   }

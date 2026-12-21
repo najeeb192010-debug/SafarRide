@@ -5,6 +5,7 @@ import 'app_theme.dart';
 import 'routes.dart';
 import 'providers/auth_provider.dart';
 import 'providers/ride_provider.dart';
+import 'providers/ride_quote_provider.dart';
 import 'providers/wallet_provider.dart';
 import 'providers/safety_provider.dart';
 
@@ -36,6 +37,7 @@ class SafarRideApp extends StatelessWidget {
       providers: <SingleChildWidget>[
         ChangeNotifierProvider<AuthProvider>(create: (_) => AuthProvider()),
         ChangeNotifierProvider<RideProvider>(create: (_) => RideProvider()),
+        ChangeNotifierProvider<RideQuoteProvider>(create: (_) => RideQuoteProvider()),
         ChangeNotifierProvider<WalletProvider>(create: (_) => WalletProvider()),
         ChangeNotifierProvider<SafetyProvider>(create: (_) => SafetyProvider()),
       ],

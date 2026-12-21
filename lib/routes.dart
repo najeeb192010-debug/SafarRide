@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'providers/auth_provider.dart';
 import 'providers/ride_provider.dart';
+import 'providers/ride_quote_provider.dart';
 import 'providers/wallet_provider.dart';
 import 'providers/safety_provider.dart';
 import 'screens/onboarding_screen.dart';
@@ -22,9 +23,14 @@ import 'screens/settings_screen.dart';
 import 'screens/notifications_screen.dart';
 import 'screens/support_screen.dart';
 import 'screens/emergency_contacts_screen.dart';
+import 'screens/destination_screen.dart';
 import 'screens/driver_registration_screen.dart';
 import 'screens/driver_dashboard_screen.dart';
+import 'screens/role_selection_screen.dart';
+import 'screens/route_preview_screen.dart';
+import 'screens/scanning_screen.dart';
 import 'screens/splash_screen.dart';
+import 'screens/vehicle_selection_screen.dart';
 
 class AppRoutes {
   static const String splash = '/';
@@ -48,6 +54,12 @@ class AppRoutes {
   static const String support = '/support';
   static const String driverRegistration = '/driver-registration';
   static const String driverDashboard = '/driver-dashboard';
+  static const String destination = '/destination';
+  static const String vehicleSelection = '/vehicle-selection';
+  static const String routePreview = '/route-preview';
+  static const String scanning = '/scanning';
+  static const String roleSelection = '/role-selection';
+  static const String driverRegister = '/driver-register';
 
   static Map<String, WidgetBuilder> get routes => {
         splash: (context) => const SplashScreen(),
@@ -71,6 +83,12 @@ class AppRoutes {
         emergencyContacts: (context) => const EmergencyContactsScreen(),
         driverRegistration: (context) => const DriverRegistrationScreen(),
         driverDashboard: (context) => const DriverDashboardScreen(),
+        destination: (context) => const DestinationScreen(),
+        vehicleSelection: (context) => const VehicleSelectionScreen(),
+        routePreview: (context) => const RoutePreviewScreen(),
+        scanning: (context) => const ScanningScreen(),
+        roleSelection: (context) => const RoleSelectionScreen(),
+        driverRegister: (context) => const DriverRegistrationScreen(),
       };
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
@@ -131,6 +149,7 @@ class AppRoutes {
   static List<ChangeNotifierProvider<dynamic>> get providers => [
         ChangeNotifierProvider<AuthProvider>(create: (_) => AuthProvider()),
         ChangeNotifierProvider<RideProvider>(create: (_) => RideProvider()),
+        ChangeNotifierProvider<RideQuoteProvider>(create: (_) => RideQuoteProvider()),
         ChangeNotifierProvider<WalletProvider>(create: (_) => WalletProvider()),
         ChangeNotifierProvider<SafetyProvider>(create: (_) => SafetyProvider()),
       ];
