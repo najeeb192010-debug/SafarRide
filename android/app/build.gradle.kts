@@ -20,7 +20,7 @@ var releaseKeyPassword = envKeyPassword.orEmpty()
 val keyPropsFile = rootProject.file("key.properties")
 if (keyPropsFile.exists() && releaseStorePassword.isEmpty()) {
     val props = java.util.Properties()
-    java.io.FileInputStream(keyPropsFile).use { props.load(it) }
+    java.io.FileInputStream(keyPropsFile).use<java.io.FileInputStream, Unit> { stream -> props.load(stream) }
     releaseStorePassword = props.getProperty("storePassword", releaseStorePassword)
     releaseKeyAlias = props.getProperty("keyAlias", releaseKeyAlias)
     releaseKeyPassword = props.getProperty("keyPassword", releaseKeyPassword)
