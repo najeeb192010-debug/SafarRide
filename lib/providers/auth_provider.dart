@@ -275,6 +275,7 @@ class AuthProvider extends ChangeNotifier {
           if (isNewUser) {
             await markOnboardingCompleted();
           }
+          // ignore: use_build_context_synchronously
           Navigator.pushReplacementNamed(context, getPostLoginRoute());
         }
       } on firebase_auth.FirebaseAuthException catch (e) {
