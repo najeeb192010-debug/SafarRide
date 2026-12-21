@@ -1,3 +1,6 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -19,8 +22,10 @@ var releaseKeyPassword = envKeyPassword.orEmpty()
 // resolves to `android/key.properties` (local dev only, never committed).
 val keyPropsFile = rootProject.file("key.properties")
 if (keyPropsFile.exists() && releaseStorePassword.isEmpty()) {
-    val props = java.util.Properties()
-    java.io.FileInputStream(keyPropsFile).use<java.io.FileInputStream, Unit> { stream -> props.load(stream) }
+    val props = Properties()
+    FileInputStream(keyPropsFile).use { stream ->
+        props.load(stream)
+    }
     releaseStorePassword = props.getProperty("storePassword", releaseStorePassword)
     releaseKeyAlias = props.getProperty("keyAlias", releaseKeyAlias)
     releaseKeyPassword = props.getProperty("keyPassword", releaseKeyPassword)
