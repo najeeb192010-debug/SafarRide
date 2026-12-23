@@ -33,7 +33,7 @@ if (keyPropsFile.exists() && releaseStorePassword.isEmpty()) {
 
 android {
     namespace = "com.example.safarride"
-    compileSdk = 37
+    compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
