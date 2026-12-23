@@ -44,16 +44,17 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pub-
 
-      - name: Pre-build connectivity check (fail fast on Maven/dl.google.com)
+      - name: Pre-build connectivity check (warn on Maven/dl.google.com)
         run: |
-          set -e
+          set -u
           echo "Checking connectivity to dl.google.com..."
-          if ! curl -fsS --max-time 15 https://dl.google.com/dl/android/maven2/com/android/tools/annotations/31.1.1/annotations-31.1.1.jar.pom > /dev/null 2>&1; then
-            echo "::error::Maven/dl.google.com is unreachable. CI cannot download Android build artifacts."
-            echo "::error::Verify network egress or configure a Maven mirror before retrying."
-            exit 1
+          if ! curl -fsSL --retry 2 --retry-delay 2 --max-time 20 \
+            https://dl.google.com/dl/android/maven2/com/android/tools/annotations/31.7.1/annotations-31.7.1.jar.pom > /dev/null 2>&1; then
+            echo "::warning::Maven/dl.google.com check timed out or was blocked; letting Gradle/Flutter handle artifact resolution."
+          else
+            echo "Connectivity OK. dl.google.com reachable."
           fi
-          echo "Connectivity OK: dl.google.com reachable."
+          
 
       - name: Install dependencies
         run: flutter pub get
