@@ -23,10 +23,17 @@ tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
 
-subprojects {
-    plugins.withId("com.android.library") {
-        extensions.configure<com.android.build.gradle.LibraryExtension> {
-            compileSdk = 36
+gradle.projectsEvaluated {
+    subprojects {
+        val androidExt = extensions.findByName("android")
+        if (androidExt != null) {
+            runCatching {
+                val method = androidExt.javaClass.getMethod("compileSdk", Int::class.javaPrimitiveType)
+                method.invoke(androidExt, 36)
+            }.recoverCatching {
+                val method = androidExt.javaClass.getMethod("setCompileSdkVersion", Int::class.javaPrimitiveType)
+                method.invoke(androidExt, 36)
+            }
         }
     }
 }
