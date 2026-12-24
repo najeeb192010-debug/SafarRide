@@ -296,7 +296,7 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> signUpWithGoogle(BuildContext context) async {
     if (_firebaseAuth == null) {
-      _setError('Authentication service is not available.');
+      _setError('Auth error [' + e.code + ']: ' + (e.message ?? 'Authentication service is not available.'));
       return;
     }
     _setLoading(true);
@@ -359,7 +359,7 @@ class AuthProvider extends ChangeNotifier {
     required String password,
   }) async {
     if (_firebaseAuth == null) {
-      _setError('Authentication service is not available.');
+      _setError('Auth error [' + e.code + ']: ' + (e.message ?? 'Authentication service is not available.'));
       return;
     }
     _setLoading(true);
@@ -407,7 +407,7 @@ class AuthProvider extends ChangeNotifier {
     required String phone,
   }) async {
     if (_firebaseAuth == null) {
-      _setError('Authentication service is not available.');
+      _setError('Auth error [' + e.code + ']: ' + (e.message ?? 'Authentication service is not available.'));
       return;
     }
     _setLoading(true);
@@ -462,7 +462,7 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> resetPasswordEmail(String email) async {
     if (_firebaseAuth == null) {
-      _setError('Authentication service is not available.');
+      _setError('Auth error [' + e.code + ']: ' + (e.message ?? 'Authentication service is not available.'));
       return;
     }
     _setLoading(true);
@@ -487,7 +487,7 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> sendSmsOtp(String phone) async {
     if (_firebaseAuth == null) {
-      _setError('Authentication service is not available.');
+      _setError('Auth error [' + e.code + ']: ' + (e.message ?? 'Authentication service is not available.'));
       return;
     }
     if (!_smsOtpEnabled) {
@@ -636,7 +636,7 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> logout(BuildContext context) async {
     if (_firebaseAuth == null) {
-      _setError('Authentication service is not available.');
+      _setError('Auth error [' + e.code + ']: ' + (e.message ?? 'Authentication service is not available.'));
       return;
     }
     _setLoading(true);
