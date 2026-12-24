@@ -19,7 +19,7 @@ dependencies:
   latlong2: ^0.10.1
   google_sign_in: ^6.2.1
   local_auth: ^2.3.0
-  flutter_secure_storage: ^8.0.0
+  flutter_secure_storage: ^11.0.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

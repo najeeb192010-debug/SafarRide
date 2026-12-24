@@ -22,18 +22,3 @@ subprojects {
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
-
-gradle.projectsEvaluated {
-    subprojects {
-        val androidExt = extensions.findByName("android")
-        if (androidExt != null) {
-            runCatching {
-                val method = androidExt.javaClass.getMethod("compileSdk", Int::class.javaPrimitiveType)
-                method.invoke(androidExt, 36)
-            }.recoverCatching {
-                val method = androidExt.javaClass.getMethod("setCompileSdkVersion", Int::class.javaPrimitiveType)
-                method.invoke(androidExt, 36)
-            }
-        }
-    }
-}
