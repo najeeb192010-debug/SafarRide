@@ -82,7 +82,13 @@ jobs:
           echo "Keystore written to android/app/release-keystore.jks"
 
       - name: Build release APK (split-per-abi)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: flutter build apk --split-per-abi --release
+        
 
       - name: Verify arm64-v8a artifact, size, and SHA-256
         id: verify
