@@ -31,6 +31,17 @@ jobs:
       - name: Analyze project
         run: flutter analyze
 
+      - name: Restore google-services.json
+        env:
+          GOOGLE_SERVICES_JSON_B64: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
+        run: |
+          if [ -z "$GOOGLE_SERVICES_JSON_B64" ]; then
+            echo "::error::Missing GOOGLE_SERVICES_JSON_B64 secret"
+            exit 1
+          fi
+          mkdir -p android/app
+          printf '%s' "$GOOGLE_SERVICES_JSON_B64" | tr -d '[:space:]' | base64 -d > android/app/google-services.json
+          ls -lh android/app/google-services.json
       - name: Build Debug APK
         run: flutter build apk --debug
 
