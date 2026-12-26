@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../app_theme.dart';
+import '../models/dispatch_candidate.dart';
+import '../models/ride_model.dart';
+import '../providers/ride_provider.dart';
 
 class DriverDashboardScreen extends StatefulWidget {
   const DriverDashboardScreen({super.key});
@@ -9,9 +13,6 @@ class DriverDashboardScreen extends StatefulWidget {
 }
 
 class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
-  bool _isOnline = false;
-  bool _hasActiveRequest = false;
-
   // Mock driver rating data (in real app, this would come from provider)
   final double _driverAverageRating = 4.2;
   final int _driverTotalRatings = 47;
@@ -60,84 +61,110 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
     ),
   ];
 
-  final RideRequest _activeRequest = RideRequest(
-    pickup: 'Clifton Block 2',
-    drop: 'Gulshan-e-Iqbal',
-    fare: 450,
-    distance: 12.5,
-    passengerName: 'Ahmed Khan',
-    passengerRating: 4.8,
-  );
-
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppTheme.backgroundLight,
-      appBar: AppBar(
-        title: const Text('Driver Dashboard'),
-        centerTitle: true,
-        elevation: 0,
-        actions: [
-          _buildOnlineSwitch(),
-          const SizedBox(width: 16),
-        ],
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildStatusBanner(),
-            const SizedBox(height: 20),
-            _buildRatingCard(),
-            const SizedBox(height: 16),
-            _buildRushHourBonusCard(),
-            const SizedBox(height: 20),
-            _buildStatsCards(),
-            const SizedBox(height: 20),
-            if (_isOnline) ...[
-              _buildActiveRequestCard(),
-              const SizedBox(height: 20),
+    return Consumer<RideProvider>(
+      builder: (context, rideProvider, _) {
+        final isOnline = rideProvider.driverStatus != DriverStatus.offline;
+        final hasActiveRequest =
+            rideProvider.driverStatus == DriverStatus.incoming;
+        final isAccepting = rideProvider.isAccepting;
+        final isCompletingHandoff = rideProvider.isCompletingHandoff;
+        final isCompletingTrip = rideProvider.isCompletingTrip;
+        final candidate = rideProvider.currentDispatchCandidate;
+        final isChained = candidate?.isChainedFromDropoff ?? false;
+        final pickupEta = candidate?.pickupEtaMinutes ?? 0.0;
+
+        return Scaffold(
+          backgroundColor: AppTheme.backgroundLight,
+          appBar: AppBar(
+            title: const Text('Driver Dashboard'),
+            centerTitle: true,
+            elevation: 0,
+            actions: [
+              _buildOnlineSwitch(rideProvider, isOnline),
+              const SizedBox(width: 16),
             ],
-            _buildHistorySection(),
-            const SizedBox(height: 20),
-            _buildNoteSection(),
-            const SizedBox(height: 24),
-          ],
-        ),
-      ),
+          ),
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildStatusBanner(rideProvider, isOnline),
+                const SizedBox(height: 20),
+                _buildRatingCard(),
+                const SizedBox(height: 16),
+                _buildRushHourBonusCard(),
+                const SizedBox(height: 20),
+                _buildStatsCards(),
+                const SizedBox(height: 20),
+                if (isOnline) ...[
+                  if (hasActiveRequest) ...[
+                    _buildIncomingRequestCard(
+                      rideProvider,
+                      candidate!,
+                      isAccepting,
+                      isChained,
+                      pickupEta,
+                    ),
+                    const SizedBox(height: 20),
+                  ],
+                  if (rideProvider.driverStatus == DriverStatus.active) ...[
+                    _buildActiveTripCard(
+                        rideProvider, isCompletingHandoff, isCompletingTrip),
+                    const SizedBox(height: 20),
+                  ],
+                ],
+                _buildHistorySection(),
+                const SizedBox(height: 20),
+                _buildNoteSection(),
+                const SizedBox(height: 24),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
-  Widget _buildOnlineSwitch() {
+  Widget _buildOnlineSwitch(RideProvider rideProvider, bool isOnline) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: _isOnline
+        color: isOnline
             ? AppTheme.successGreen.withValues(alpha: 0.1)
             : Colors.grey.shade200,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: _isOnline ? AppTheme.successGreen : Colors.grey.shade400,
+          color: isOnline ? AppTheme.successGreen : Colors.grey.shade400,
         ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            _isOnline ? Icons.circle : Icons.circle_outlined,
+            isOnline ? Icons.circle : Icons.circle_outlined,
             size: 10,
-            color: _isOnline ? AppTheme.successGreen : Colors.grey.shade500,
+            color: isOnline ? AppTheme.successGreen : Colors.grey.shade500,
           ),
           const SizedBox(width: 8),
           GestureDetector(
-            onTap: () => setState(() => _isOnline = !_isOnline),
+            onTap: () {
+              if (rideProvider.driverStatus == DriverStatus.active ||
+                  rideProvider.driverStatus == DriverStatus.incoming) {
+                return;
+              }
+              rideProvider.setDriverStatus(
+                isOnline ? DriverStatus.offline : DriverStatus.online,
+              );
+            },
             child: Text(
-              _isOnline ? 'Online' : 'Offline',
+              isOnline ? 'Online' : 'Offline',
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: _isOnline ? AppTheme.successGreen : Colors.grey.shade600,
+                color: isOnline ? AppTheme.successGreen : Colors.grey.shade600,
               ),
             ),
           ),
@@ -145,8 +172,16 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
           Transform.scale(
             scale: 0.7,
             child: Switch(
-              value: _isOnline,
-              onChanged: (value) => setState(() => _isOnline = value),
+              value: isOnline,
+              onChanged: (value) {
+                if (rideProvider.driverStatus == DriverStatus.active ||
+                    rideProvider.driverStatus == DriverStatus.incoming) {
+                  return;
+                }
+                rideProvider.setDriverStatus(
+                  value ? DriverStatus.online : DriverStatus.offline,
+                );
+              },
               activeColor: AppTheme.successGreen,
               activeTrackColor: AppTheme.successGreen.withValues(alpha: 0.3),
               inactiveThumbColor: Colors.grey.shade400,
@@ -159,18 +194,35 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
     );
   }
 
-  Widget _buildStatusBanner() {
+  Widget _buildStatusBanner(RideProvider rideProvider, bool isOnline) {
+    final statusText = switch (rideProvider.driverStatus) {
+      DriverStatus.offline => 'You are Offline',
+      DriverStatus.online => 'You are Online',
+      DriverStatus.incoming => 'Incoming Ride Request',
+      DriverStatus.active => 'Trip Active',
+      DriverStatus.completed => 'Trip Completed',
+      DriverStatus.cancelled => 'Trip Cancelled',
+    };
+    final statusSubtitle = switch (rideProvider.driverStatus) {
+      DriverStatus.offline => 'Go online to receive rides',
+      DriverStatus.online => 'Rides will come to you',
+      DriverStatus.incoming => 'A passenger needs a ride',
+      DriverStatus.active => 'Drive to pickup and drop-off',
+      DriverStatus.completed => 'Ride completed successfully',
+      DriverStatus.cancelled => 'Ride was cancelled',
+    };
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: _isOnline
-            ? AppTheme.primaryGradient
-            : LinearGradient(
+        gradient: rideProvider.driverStatus == DriverStatus.offline
+            ? LinearGradient(
                 colors: [Colors.grey.shade400, Colors.grey.shade500],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-              ),
+              )
+            : AppTheme.primaryGradient,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -185,7 +237,9 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
-                  _isOnline ? Icons.directions_car : Icons.pause_circle,
+                  rideProvider.driverStatus == DriverStatus.offline
+                      ? Icons.pause_circle
+                      : Icons.directions_car,
                   color: Colors.white,
                   size: 28,
                 ),
@@ -196,16 +250,14 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      _isOnline ? 'You are Online' : 'You are Offline',
+                      statusText,
                       style: AppTheme.lightTheme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
                       ),
                     ),
                     Text(
-                      _isOnline
-                          ? 'Rides will come to you'
-                          : 'Go online to receive rides',
+                      statusSubtitle,
                       style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
                         color: Colors.white.withValues(alpha: 0.9),
                       ),
@@ -560,14 +612,13 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
     );
   }
 
-  Widget _buildActiveRequestCard() {
-    if (!_hasActiveRequest) {
-      return _buildIncomingRequestCard(_activeRequest);
-    }
-    return const SizedBox.shrink();
-  }
-
-  Widget _buildIncomingRequestCard(RideRequest request) {
+  Widget _buildIncomingRequestCard(
+    RideProvider rideProvider,
+    DispatchCandidate candidate,
+    bool isAccepting,
+    bool isChained,
+    double pickupEta,
+  ) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -622,7 +673,7 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
                 radius: 24,
                 backgroundColor: AppTheme.primaryGreen.withValues(alpha: 0.1),
                 child: Text(
-                  request.passengerName[0],
+                  'P',
                   style: TextStyle(
                     color: AppTheme.primaryGreen,
                     fontWeight: FontWeight.bold,
@@ -636,7 +687,7 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      request.passengerName,
+                      'Passenger',
                       style:
                           AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600,
@@ -648,7 +699,7 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
                             color: AppTheme.accentOrange, size: 16),
                         const SizedBox(width: 4),
                         Text(
-                          '${request.passengerRating}',
+                          '4.8',
                           style: AppTheme.lightTheme.textTheme.bodyMedium
                               ?.copyWith(
                             fontWeight: FontWeight.w500,
@@ -664,14 +715,14 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
           const SizedBox(height: 16),
           _buildRouteInfo(
             'Pickup',
-            request.pickup,
+            'Current Location',
             Icons.location_on,
             AppTheme.primaryGreen,
           ),
           const SizedBox(height: 8),
           _buildRouteInfo(
             'Drop',
-            request.drop,
+            'Destination',
             Icons.flag,
             AppTheme.errorRed,
           ),
@@ -682,7 +733,7 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
                 child: _buildInfoChip(
                   icon: Icons.attach_money,
                   label: 'Fare',
-                  value: 'Rs. ${request.fare}',
+                  value: 'Rs. ${(candidate.distanceKm * 15).toInt()}',
                   color: AppTheme.successGreen,
                 ),
               ),
@@ -691,18 +742,68 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
                 child: _buildInfoChip(
                   icon: Icons.straighten,
                   label: 'Distance',
-                  value: '${request.distance} km',
+                  value: '${candidate.distanceKm.toStringAsFixed(1)} km',
                   color: Colors.blue,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
+          // Handoff readiness indicator for chained drop-off
+          if (isChained) ...[
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppTheme.primaryGreen.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: AppTheme.primaryGreen.withValues(alpha: 0.3),
+                ),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.directions,
+                    color: AppTheme.primaryGreen,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Completing nearby drop',
+                          style: AppTheme.lightTheme.textTheme.bodyMedium
+                              ?.copyWith(
+                            color: AppTheme.primaryGreen,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Estimated handoff: ~${pickupEta.toInt()} min',
+                          style:
+                              AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
+                            color: AppTheme.primaryGreen.withValues(alpha: 0.8),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
           Row(
             children: [
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: _rejectRequest,
+                  onPressed:
+                      isAccepting ? null : () => _rejectRequest(rideProvider),
                   icon: const Icon(Icons.close, size: 20),
                   label: const Text('Reject'),
                   style: OutlinedButton.styleFrom(
@@ -722,9 +823,21 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: ElevatedButton.icon(
-                  onPressed: _acceptRequest,
-                  icon: const Icon(Icons.check, size: 20),
-                  label: const Text('Accept'),
+                  onPressed:
+                      isAccepting ? null : () => _acceptRequest(rideProvider),
+                  icon: isAccepting
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : const Icon(Icons.check, size: 20),
+                  label: isAccepting
+                      ? const Text('Accepting...')
+                      : const Text('Accept'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryGreen,
                     foregroundColor: Colors.white,
@@ -742,6 +855,172 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
               ),
             ],
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActiveTripCard(
+    RideProvider rideProvider,
+    bool isCompletingHandoff,
+    bool isCompletingTrip,
+  ) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppTheme.cardWhite,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+            color: AppTheme.primaryGreen.withValues(alpha: 0.3), width: 2),
+        boxShadow: [
+          BoxShadow(
+            color: AppTheme.primaryGreen.withValues(alpha: 0.1),
+            blurRadius: 15,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppTheme.primaryGreen,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  'ACTIVE TRIP',
+                  style: AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              const Spacer(),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'Drive to pickup and drop-off',
+            style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+              color: AppTheme.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: isCompletingTrip || isCompletingHandoff
+                      ? null
+                      : () => _completeTrip(rideProvider),
+                  icon: const Icon(Icons.check_circle, size: 20),
+                  label: const Text('Complete Trip'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppTheme.primaryGreen,
+                    side: BorderSide(color: AppTheme.primaryGreen, width: 2),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    textStyle: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ElevatedButton.icon(
+                  onPressed: isCompletingTrip || isCompletingHandoff
+                      ? null
+                      : () => _cancelTrip(rideProvider),
+                  icon: const Icon(Icons.cancel, size: 20),
+                  label: const Text('Cancel'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.errorRed,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    textStyle: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    elevation: 2,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (isCompletingHandoff) ...[
+            const SizedBox(height: 16),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppTheme.primaryGreen.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Row(
+                children: [
+                  SizedBox(
+                    height: 20,
+                    width: 20,
+                    child: CircularProgressIndicator(
+                      color: AppTheme.primaryGreen,
+                      strokeWidth: 2,
+                    ),
+                  ),
+                  SizedBox(width: 12),
+                  Text(
+                    'Completing handoff...',
+                    style: TextStyle(
+                      color: AppTheme.primaryGreen,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          if (isCompletingTrip) ...[
+            const SizedBox(height: 16),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppTheme.primaryGreen.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Row(
+                children: [
+                  SizedBox(
+                    height: 20,
+                    width: 20,
+                    child: CircularProgressIndicator(
+                      color: AppTheme.primaryGreen,
+                      strokeWidth: 2,
+                    ),
+                  ),
+                  SizedBox(width: 12),
+                  Text(
+                    'Completing trip...',
+                    style: TextStyle(
+                      color: AppTheme.primaryGreen,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -878,6 +1157,11 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
         statusColor = Colors.blue;
         statusIcon = Icons.directions_car;
         statusText = 'In Progress';
+        break;
+      default:
+        statusColor = Colors.grey;
+        statusIcon = Icons.help;
+        statusText = 'Unknown';
         break;
     }
 
@@ -1059,6 +1343,22 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
     );
   }
 
+  void _acceptRequest(RideProvider rideProvider) {
+    rideProvider.acceptDispatch();
+  }
+
+  void _rejectRequest(RideProvider rideProvider) {
+    rideProvider.rejectDispatch();
+  }
+
+  void _completeTrip(RideProvider rideProvider) {
+    rideProvider.completeTrip();
+  }
+
+  void _cancelTrip(RideProvider rideProvider) {
+    rideProvider.cancelTrip();
+  }
+
   String _formatDateTime(DateTime date) {
     final months = [
       'Jan',
@@ -1080,45 +1380,6 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
     final period = date.hour >= 12 ? 'PM' : 'AM';
     return '${date.day} ${months[date.month - 1]} ${date.year}, $hour:$minute $period';
   }
-
-  void _acceptRequest() {
-    setState(() {
-      _hasActiveRequest = true;
-    });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text('Ride accepted! Navigating to pickup...'),
-        backgroundColor: AppTheme.successGreen,
-      ),
-    );
-  }
-
-  void _rejectRequest() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text('Ride rejected'),
-        backgroundColor: AppTheme.errorRed,
-      ),
-    );
-  }
-}
-
-class RideRequest {
-  final String pickup;
-  final String drop;
-  final int fare;
-  final double distance;
-  final String passengerName;
-  final double passengerRating;
-
-  RideRequest({
-    required this.pickup,
-    required this.drop,
-    required this.fare,
-    required this.distance,
-    required this.passengerName,
-    required this.passengerRating,
-  });
 }
 
 class RideHistoryItem {
@@ -1137,10 +1398,4 @@ class RideHistoryItem {
     required this.status,
     required this.time,
   });
-}
-
-enum RideStatus {
-  completed,
-  cancelled,
-  inProgress,
 }

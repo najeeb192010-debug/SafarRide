@@ -38,7 +38,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
     setState(() => _isSubmitting = false);
 
     if (role == 'driver') {
-      Navigator.pushReplacementNamed(context, AppRoutes.driverRegister);
+      Navigator.pushReplacementNamed(context, AppRoutes.driverLogin);
     } else {
       Navigator.pushReplacementNamed(context, AppRoutes.login);
     }

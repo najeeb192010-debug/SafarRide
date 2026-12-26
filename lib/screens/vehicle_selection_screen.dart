@@ -15,6 +15,7 @@ class VehicleSelectionScreen extends StatefulWidget {
 
 class _VehicleSelectionScreenState extends State<VehicleSelectionScreen> {
   String _selectedVehicle = 'Bike';
+  bool _isLoading = false;
 
   final List<Map<String, dynamic>> _vehicles = const [
     {
@@ -25,6 +26,8 @@ class _VehicleSelectionScreenState extends State<VehicleSelectionScreen> {
       'perKm': 15,
       'color': AppTheme.primaryGreen,
       'seats': 1,
+      'maxWeightKg': 10.0,
+      'maxDimensionCm': 50.0,
     },
     {
       'type': 'Rickshaw',
@@ -34,6 +37,8 @@ class _VehicleSelectionScreenState extends State<VehicleSelectionScreen> {
       'perKm': 20,
       'color': Colors.orange,
       'seats': 3,
+      'maxWeightKg': 15.0,
+      'maxDimensionCm': 60.0,
     },
     {
       'type': 'Economy',
@@ -43,6 +48,8 @@ class _VehicleSelectionScreenState extends State<VehicleSelectionScreen> {
       'perKm': 35,
       'color': Colors.indigo,
       'seats': 4,
+      'maxWeightKg': 20.0,
+      'maxDimensionCm': 70.0,
     },
     {
       'type': 'Comfort AC',
@@ -52,6 +59,8 @@ class _VehicleSelectionScreenState extends State<VehicleSelectionScreen> {
       'perKm': 45,
       'color': Colors.purple,
       'seats': 4,
+      'maxWeightKg': 25.0,
+      'maxDimensionCm': 75.0,
     },
     {
       'type': 'Premium',
@@ -61,6 +70,8 @@ class _VehicleSelectionScreenState extends State<VehicleSelectionScreen> {
       'perKm': 55,
       'color': Colors.deepPurple,
       'seats': 4,
+      'maxWeightKg': 30.0,
+      'maxDimensionCm': 80.0,
     },
     {
       'type': 'Van',
@@ -70,6 +81,8 @@ class _VehicleSelectionScreenState extends State<VehicleSelectionScreen> {
       'perKm': 60,
       'color': Colors.teal,
       'seats': 6,
+      'maxWeightKg': 50.0,
+      'maxDimensionCm': 100.0,
     },
   ];
 
@@ -102,8 +115,7 @@ class _VehicleSelectionScreenState extends State<VehicleSelectionScreen> {
           ),
           body: Column(
             children: [
-              if (quote != null && isSurging)
-                _buildSurgeBanner(surge),
+              if (quote != null && isSurging) _buildSurgeBanner(surge),
               Expanded(
                 child: ListView.builder(
                   padding: const EdgeInsets.all(16),
@@ -119,9 +131,35 @@ class _VehicleSelectionScreenState extends State<VehicleSelectionScreen> {
                       vehicle: vehicle,
                       isSelected: isSelected,
                       fare: fare,
-                      onTap: () {
-                        setState(() => _selectedVehicle = vehicle['type'] as String);
-                        rideProvider.selectVehicleType(vehicle['type'] as String);
+                      compatible: rideProvider
+                          .isVehicleCompatible(vehicle['type'] as String),
+                      onTap: () async {
+                        if (_isLoading) return;
+                        if (!rideProvider
+                            .isVehicleCompatible(vehicle['type'] as String)) {
+                          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                '${vehicle['type']} cannot carry this parcel (max weight: ${vehicle['maxWeightKg']} kg, max dimension: ${vehicle['maxDimensionCm']} cm)',
+                                style: AppTheme.lightTheme.textTheme.bodyMedium,
+                              ),
+                              backgroundColor: AppTheme.errorRed,
+                              duration: const Duration(seconds: 3),
+                              behavior: SnackBarBehavior.floating,
+                            ),
+                          );
+                          return;
+                        }
+                        setState(() {
+                          _isLoading = true;
+                          _selectedVehicle = vehicle['type'] as String;
+                        });
+                        rideProvider
+                            .selectVehicleType(vehicle['type'] as String);
+                        await rideProvider.recalculateQuote();
+                        if (!mounted) return;
+                        setState(() => _isLoading = false);
                       },
                     );
                   },
@@ -175,11 +213,14 @@ class _VehicleSelectionScreenState extends State<VehicleSelectionScreen> {
     required Map<String, dynamic> vehicle,
     required bool isSelected,
     required double fare,
+    required bool compatible,
     required VoidCallback onTap,
   }) {
     final color = vehicle['color'] as Color;
+    final maxWeight = vehicle['maxWeightKg'] as double;
+    final maxDimension = vehicle['maxDimensionCm'] as double;
     return GestureDetector(
-      onTap: onTap,
+      onTap: compatible ? onTap : null,
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
@@ -243,10 +284,13 @@ class _VehicleSelectionScreenState extends State<VehicleSelectionScreen> {
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
-                            isSelected ? 'SELECTED' : '${vehicle['seats']} seats',
+                            isSelected
+                                ? 'SELECTED'
+                                : '${vehicle['seats']} seats',
                             style: AppTheme.lightTheme.textTheme.labelSmall
                                 ?.copyWith(
-                              color: isSelected ? color : AppTheme.textSecondary,
+                              color:
+                                  isSelected ? color : AppTheme.textSecondary,
                               fontWeight: FontWeight.w600,
                               fontSize: 10,
                             ),
@@ -280,12 +324,24 @@ class _VehicleSelectionScreenState extends State<VehicleSelectionScreen> {
                         ),
                       ],
                     ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Max: ${maxWeight.toStringAsFixed(0)} kg · ${maxDimension.toStringAsFixed(0)} cm',
+                      style: AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
+                        color: AppTheme.textSecondary,
+                        fontSize: 10,
+                      ),
+                    ),
                   ],
                 ),
               ),
               Icon(
-                isSelected ? Icons.check_circle : Icons.chevron_right,
-                color: isSelected ? color : AppTheme.textSecondary,
+                isSelected
+                    ? Icons.check_circle
+                    : (compatible ? Icons.chevron_right : Icons.block),
+                color: isSelected
+                    ? color
+                    : (compatible ? AppTheme.textSecondary : AppTheme.errorRed),
               ),
             ],
           ),
@@ -302,7 +358,8 @@ class _VehicleSelectionScreenState extends State<VehicleSelectionScreen> {
     final quote = quoteProvider.quote;
     final canPreview = quote != null && quote.distanceKm > 0;
     final fare = canPreview
-        ? _computeFare(_vehicles.firstWhere((v) => v['type'] == _selectedVehicle), quote)
+        ? _computeFare(
+            _vehicles.firstWhere((v) => v['type'] == _selectedVehicle), quote)
         : 0.0;
 
     return Container(
@@ -331,13 +388,13 @@ class _VehicleSelectionScreenState extends State<VehicleSelectionScreen> {
                         'vehicle': _selectedVehicle,
                         'fare': fare,
                         'quote': quote,
+                        'waypoints': rideProvider.waypoints,
                       },
                     )
                 : null,
             style: ElevatedButton.styleFrom(
-              backgroundColor: canPreview
-                  ? AppTheme.primaryGreen
-                  : Colors.grey.shade300,
+              backgroundColor:
+                  canPreview ? AppTheme.primaryGreen : Colors.grey.shade300,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(

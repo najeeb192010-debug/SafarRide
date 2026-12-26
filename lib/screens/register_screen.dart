@@ -251,7 +251,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                       const SizedBox(height: 24),
                       ElevatedButton(
-                        onPressed: (auth.isLoading || _isSubmitting) ? null : _handleRegister,
+                        onPressed: (auth.isLoading || _isSubmitting)
+                            ? null
+                            : _handleRegister,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppTheme.primaryGreen,
                           foregroundColor: Colors.white,

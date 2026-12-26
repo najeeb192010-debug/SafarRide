@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -35,6 +36,11 @@ class _MapScreenState extends State<MapScreen> {
   final List<Marker> _markers = [];
   final List<Polyline> _polylines = [];
 
+  // Location & ETA guards
+  Timer? _etaCountdownTimer;
+  DateTime? _lastLocationUpdate; // Duplicate-event deduplication
+  static const Duration _etaTickInterval = Duration(seconds: 1);
+
   @override
   void initState() {
     super.initState();
@@ -47,16 +53,19 @@ class _MapScreenState extends State<MapScreen> {
     final rideProvider = context.read<RideProvider>();
     if (rideProvider.pickupLocation != null) {
       _pickupLocation = LatLng(
-        (rideProvider.pickupLocation!['latitude'] as num?)?.toDouble() ?? 24.8607,
-        (rideProvider.pickupLocation!['longitude'] as num?)?.toDouble() ?? 67.0011,
+        (rideProvider.pickupLocation!['latitude'] as num?)?.toDouble() ??
+            24.8607,
+        (rideProvider.pickupLocation!['longitude'] as num?)?.toDouble() ??
+            67.0011,
       );
-      _pickupAddress =
-          rideProvider.pickupLocation!['address']?.toString() ?? 'Pickup Location';
+      _pickupAddress = rideProvider.pickupLocation!['address']?.toString() ??
+          'Pickup Location';
     }
     if (rideProvider.dropLocation != null) {
       _dropLocation = LatLng(
         (rideProvider.dropLocation!['latitude'] as num?)?.toDouble() ?? 24.8607,
-        (rideProvider.dropLocation!['longitude'] as num?)?.toDouble() ?? 67.0011,
+        (rideProvider.dropLocation!['longitude'] as num?)?.toDouble() ??
+            67.0011,
       );
       _dropAddress =
           rideProvider.dropLocation!['address']?.toString() ?? 'Drop Location';
@@ -122,6 +131,15 @@ class _MapScreenState extends State<MapScreen> {
   void _calculateRoute() {
     _polylines.clear();
     if (_pickupLocation != null && _dropLocation != null) {
+      if (!_isValidCoordinate(
+              _pickupLocation!.latitude, _pickupLocation!.longitude) ||
+          !_isValidCoordinate(
+              _dropLocation!.latitude, _dropLocation!.longitude)) {
+        _distanceKm = 0.0;
+        _estimatedTimeMin = 0;
+        _fare = 0.0;
+        return;
+      }
       _polylines.add(
         Polyline(
           points: [_pickupLocation!, _dropLocation!],
@@ -133,7 +151,9 @@ class _MapScreenState extends State<MapScreen> {
       _distanceKm = _calculateDistance(_pickupLocation!, _dropLocation!);
       _estimatedTimeMin = (_distanceKm * 2.5).ceil();
       final rideProvider = context.read<RideProvider>();
-      _fare = rideProvider.calculateFare(promoCode: rideProvider.appliedPromoCode);
+      _fare =
+          rideProvider.calculateFare(promoCode: rideProvider.appliedPromoCode);
+      _startEtaCountdown();
     } else {
       _distanceKm = 0.0;
       _estimatedTimeMin = 0;
@@ -159,19 +179,14 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   void _onMapTap(LatLng position) {
-    setState(() {
-      if (_selectedLocationType == 'pickup') {
-        _pickupLocation = position;
-        _pickupAddress =
-            'Lat: ${position.latitude.toStringAsFixed(4)}, Lng: ${position.longitude.toStringAsFixed(4)}';
-      } else {
-        _dropLocation = position;
-        _dropAddress =
-            'Lat: ${position.latitude.toStringAsFixed(4)}, Lng: ${position.longitude.toStringAsFixed(4)}';
-      }
-      _updateMarkers();
-      _calculateRoute();
-    });
+    if (_selectedLocationType == 'pickup') {
+      _setPickupLocationSafe(position,
+          'Lat: ${position.latitude.toStringAsFixed(4)}, Lng: ${position.longitude.toStringAsFixed(4)}');
+    } else {
+      _setDropLocationSafe(position,
+          'Lat: ${position.latitude.toStringAsFixed(4)}, Lng: ${position.longitude.toStringAsFixed(4)}');
+    }
+    _startEtaCountdown();
   }
 
   void _zoomBy(double delta) {
@@ -181,7 +196,8 @@ class _MapScreenState extends State<MapScreen> {
     _mapController.move(center, nextZoom);
   }
 
-  Future<void> _fetchAndCenterCurrentLocation({bool moveMap = true, bool showMessages = true}) async {
+  Future<void> _fetchAndCenterCurrentLocation(
+      {bool moveMap = true, bool showMessages = true}) async {
     if (_isLocating) return;
     if (mounted) {
       setState(() => _isLocating = true);
@@ -192,7 +208,8 @@ class _MapScreenState extends State<MapScreen> {
       if (!serviceEnabled) {
         if (mounted && showMessages) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Please turn on GPS / Location Services')),
+            const SnackBar(
+                content: Text('Please turn on GPS / Location Services')),
           );
         }
         return;
@@ -203,10 +220,13 @@ class _MapScreenState extends State<MapScreen> {
         permission = await Geolocator.requestPermission();
       }
 
-      if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
         if (mounted && showMessages) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Location permission is required to center map on your position')),
+            const SnackBar(
+                content: Text(
+                    'Location permission is required to center map on your position')),
           );
         }
         return;
@@ -219,13 +239,27 @@ class _MapScreenState extends State<MapScreen> {
             accuracy: LocationAccuracy.high,
             timeLimit: Duration(seconds: 10),
           ),
-        );
+        ).timeout(const Duration(seconds: 10), onTimeout: () {
+          throw TimeoutException('Location request timed out');
+        });
       } catch (_) {
         position = await Geolocator.getLastKnownPosition();
       }
 
       if (position != null && mounted) {
         final liveLatLng = LatLng(position.latitude, position.longitude);
+        if (!_isValidCoordinate(liveLatLng.latitude, liveLatLng.longitude)) {
+          if (mounted && showMessages) {
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Invalid GPS location received'),
+                backgroundColor: AppTheme.errorRed,
+              ),
+            );
+          }
+          return;
+        }
         setState(() {
           _currentLocation = liveLatLng;
           if (_pickupLocation == null) {
@@ -320,6 +354,102 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   @override
+  void dispose() {
+    _etaCountdownTimer?.cancel();
+    super.dispose();
+  }
+
+  // ---- Location & ETA Guards ----
+
+  /// Validates that coordinates are finite and within valid geographic bounds.
+  bool _isValidCoordinate(double lat, double lng) {
+    return lat.isFinite &&
+        lng.isFinite &&
+        lat >= -90 &&
+        lat <= 90 &&
+        lng >= -180 &&
+        lng <= 180 &&
+        !(lat == 0.0 && lng == 0.0); // Reject null island default
+  }
+
+  /// Duplicate-event deduplication: ignores updates older than the last seen.
+  bool _isStaleOrDuplicate(DateTime timestamp) {
+    if (_lastLocationUpdate == null) return false;
+    return timestamp.isBefore(_lastLocationUpdate!) ||
+        timestamp.isAtSameMomentAs(_lastLocationUpdate!);
+  }
+
+  void _recordLocationUpdate(DateTime timestamp) {
+    _lastLocationUpdate = timestamp;
+  }
+
+  /// Starts ETA countdown for the route.
+  void _startEtaCountdown() {
+    _etaCountdownTimer?.cancel();
+    if (_estimatedTimeMin <= 0) return;
+    _etaCountdownTimer = Timer.periodic(_etaTickInterval, (_) {
+      if (!mounted) return;
+      setState(() {
+        if (_estimatedTimeMin > 0) {
+          _estimatedTimeMin--;
+        } else {
+          _etaCountdownTimer?.cancel();
+        }
+      });
+    });
+  }
+
+  /// Safely updates pickup location with coordinate validation and deduplication.
+  void _setPickupLocationSafe(LatLng position, String address) {
+    if (!_isValidCoordinate(position.latitude, position.longitude)) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Invalid pickup coordinates'),
+            backgroundColor: AppTheme.errorRed,
+          ),
+        );
+      }
+      return;
+    }
+    final now = DateTime.now();
+    if (_isStaleOrDuplicate(now)) return;
+    _recordLocationUpdate(now);
+    setState(() {
+      _pickupLocation = position;
+      _pickupAddress = address;
+    });
+    _updateMarkers();
+    _calculateRoute();
+  }
+
+  /// Safely updates drop location with coordinate validation and deduplication.
+  void _setDropLocationSafe(LatLng position, String address) {
+    if (!_isValidCoordinate(position.latitude, position.longitude)) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Invalid drop coordinates'),
+            backgroundColor: AppTheme.errorRed,
+          ),
+        );
+      }
+      return;
+    }
+    final now = DateTime.now();
+    if (_isStaleOrDuplicate(now)) return;
+    _recordLocationUpdate(now);
+    setState(() {
+      _dropLocation = position;
+      _dropAddress = address;
+    });
+    _updateMarkers();
+    _calculateRoute();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final initialCenter = _pickupLocation ?? _currentLocation;
 
@@ -357,7 +487,8 @@ class _MapScreenState extends State<MapScreen> {
                     SizedBox(height: 16),
                     Text(
                       'Map Loading...',
-                      style: TextStyle(fontSize: 16, color: AppTheme.textSecondary),
+                      style: TextStyle(
+                          fontSize: 16, color: AppTheme.textSecondary),
                     ),
                   ],
                 ),
@@ -414,7 +545,8 @@ class _MapScreenState extends State<MapScreen> {
               padding: const EdgeInsets.only(bottom: 16),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(24)),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.1),
@@ -446,8 +578,8 @@ class _MapScreenState extends State<MapScreen> {
                       children: [
                         Expanded(
                           child: GestureDetector(
-                            onTap: () =>
-                                setState(() => _selectedLocationType = 'pickup'),
+                            onTap: () => setState(
+                                () => _selectedLocationType = 'pickup'),
                             child: Container(
                               padding: const EdgeInsets.symmetric(vertical: 12),
                               decoration: BoxDecoration(
@@ -469,7 +601,8 @@ class _MapScreenState extends State<MapScreen> {
                                   const SizedBox(width: 6),
                                   Text(
                                     'Pickup',
-                                    style: AppTheme.lightTheme.textTheme.labelLarge
+                                    style: AppTheme
+                                        .lightTheme.textTheme.labelLarge
                                         ?.copyWith(
                                       color: _selectedLocationType == 'pickup'
                                           ? Colors.white
@@ -507,7 +640,8 @@ class _MapScreenState extends State<MapScreen> {
                                   const SizedBox(width: 6),
                                   Text(
                                     'Drop',
-                                    style: AppTheme.lightTheme.textTheme.labelLarge
+                                    style: AppTheme
+                                        .lightTheme.textTheme.labelLarge
                                         ?.copyWith(
                                       color: _selectedLocationType == 'drop'
                                           ? Colors.white
@@ -546,13 +680,15 @@ class _MapScreenState extends State<MapScreen> {
                         children: [
                           Text(
                             'Distance: ${_distanceKm.toStringAsFixed(1)} km (~$_estimatedTimeMin min)',
-                            style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+                            style: AppTheme.lightTheme.textTheme.bodyMedium
+                                ?.copyWith(
                               color: AppTheme.textSecondary,
                             ),
                           ),
                           Text(
                             'PKR ${_fare.toStringAsFixed(0)}',
-                            style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
+                            style: AppTheme.lightTheme.textTheme.titleMedium
+                                ?.copyWith(
                               color: AppTheme.primaryGreen,
                               fontWeight: FontWeight.bold,
                             ),

@@ -7,9 +7,14 @@ class WalletProvider extends ChangeNotifier {
   final double _driverEarnings = 0.0;
   final double _driverBaseFare = 0.0;
   List<Map<String, dynamic>> _transactions = [];
+  final Set<String> _processedTransactionIds = {};
   bool _isLoading = false;
   String? _error;
   List<Map<String, dynamic>> _paymentMethods = [];
+
+  static bool _isValidAmount(double amount) {
+    return amount.isFinite && amount > 0;
+  }
 
   double get balance => _balance;
   double get driverBonus => _driverBonus;
@@ -101,10 +106,16 @@ class WalletProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> addMoney(double amount, {String? paymentMethodId}) async {
-    if (amount <= 0) {
+  Future<void> addMoney(double amount,
+      {String? paymentMethodId, String? idempotencyKey}) async {
+    if (!_isValidAmount(amount)) {
       setError('Invalid amount');
       return;
+    }
+
+    if (idempotencyKey != null &&
+        _processedTransactionIds.contains(idempotencyKey)) {
+      return; // Idempotent: already processed
     }
 
     setLoading(true);
@@ -126,6 +137,10 @@ class WalletProvider extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setDouble('wallet_balance', _balance);
 
+      if (idempotencyKey != null) {
+        _processedTransactionIds.add(idempotencyKey);
+      }
+
       notifyListeners();
     } catch (e) {
       setError('Failed to add money: $e');
@@ -134,11 +149,20 @@ class WalletProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> deductMoney(double amount, {required String description}) async {
-    if (amount <= 0) return false;
+  Future<bool> deductMoney(double amount,
+      {required String description, String? idempotencyKey}) async {
+    if (!_isValidAmount(amount)) {
+      setError('Invalid amount');
+      return false;
+    }
     if (_balance < amount) {
       setError('Insufficient balance');
       return false;
+    }
+
+    if (idempotencyKey != null &&
+        _processedTransactionIds.contains(idempotencyKey)) {
+      return true; // Idempotent: already processed
     }
 
     setLoading(true);
@@ -159,6 +183,10 @@ class WalletProvider extends ChangeNotifier {
 
       final prefs = await SharedPreferences.getInstance();
       await prefs.setDouble('wallet_balance', _balance);
+
+      if (idempotencyKey != null) {
+        _processedTransactionIds.add(idempotencyKey);
+      }
 
       notifyListeners();
       return true;
@@ -236,5 +264,84 @@ class WalletProvider extends ChangeNotifier {
     } catch (e) {
       return _paymentMethods.isNotEmpty ? _paymentMethods.first : null;
     }
+  }
+
+  // ---- Refund & Ledger ----
+
+  /// Refunds an amount back to the wallet (e.g., after ride cancellation).
+  /// Returns true if the refund was successful.
+  Future<bool> refundWallet({
+    required double amount,
+    required String description,
+    required String rideId,
+    String? idempotencyKey,
+  }) async {
+    if (!_isValidAmount(amount)) {
+      setError('Invalid refund amount');
+      return false;
+    }
+
+    if (idempotencyKey != null &&
+        _processedTransactionIds.contains(idempotencyKey)) {
+      return true; // Idempotent: already processed
+    }
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      await Future.delayed(Duration(milliseconds: 500));
+
+      _balance += amount;
+      final transaction = {
+        'id': 'txn_${DateTime.now().millisecondsSinceEpoch}',
+        'type': 'credit',
+        'amount': amount,
+        'description': description,
+        'rideId': rideId,
+        'date': DateTime.now().toIso8601String(),
+        'paymentMethod': 'wallet',
+      };
+      _transactions.insert(0, transaction);
+
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setDouble('wallet_balance', _balance);
+
+      if (idempotencyKey != null) {
+        _processedTransactionIds.add(idempotencyKey);
+      }
+
+      notifyListeners();
+      return true;
+    } catch (e) {
+      setError('Refund failed: $e');
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  /// Adds a ledger entry for tracking refunds, cancellations, and adjustments.
+  void addLedgerEntry({
+    required String id,
+    required String rideId,
+    required double amount,
+    required String type,
+    required String method,
+    required String description,
+    String? referenceId,
+  }) {
+    final entry = {
+      'id': id,
+      'rideId': rideId,
+      'amount': amount.clamp(0.0, double.infinity),
+      'type': type,
+      'method': method,
+      'date': DateTime.now().toIso8601String(),
+      'description': description,
+      if (referenceId != null) 'referenceId': referenceId,
+    };
+    _transactions.insert(0, entry);
+    notifyListeners();
   }
 }

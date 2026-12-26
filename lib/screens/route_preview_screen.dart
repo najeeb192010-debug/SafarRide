@@ -28,18 +28,34 @@ class _RoutePreviewScreenState extends State<RoutePreviewScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final args = ModalRoute.of(context)?.settings.arguments as Map<dynamic, dynamic>?;
+    final args =
+        ModalRoute.of(context)?.settings.arguments as Map<dynamic, dynamic>?;
     final String vehicleType = (args?['vehicle'] ?? 'Bike').toString();
     final double fare = (args?['fare'] ?? 0.0) as double;
     final TripQuote? quote = args?['quote'] as TripQuote?;
+    final List<dynamic>? waypointsRaw = args?['waypoints'] as List<dynamic>?;
 
     final distance = quote != null ? quote.distanceKm : 0.0;
     final duration = quote != null ? quote.durationMin : 0.0;
     final pickupLabel = quote != null ? quote.pickupLabel : 'Pickup';
-    final destinationLabel = quote != null ? quote.destinationLabel : 'Destination';
-    final pickupLatLng = quote != null ? quote.pickupLatLng : const LatLng(24.8607, 67.0011);
-    final dropLatLng = quote != null ? quote.destinationLatLng : const LatLng(24.9125, 67.0732);
+    final destinationLabel =
+        quote != null ? quote.destinationLabel : 'Destination';
+    final pickupLatLng =
+        quote != null ? quote.pickupLatLng : const LatLng(24.8607, 67.0011);
+    final dropLatLng = quote != null
+        ? quote.destinationLatLng
+        : const LatLng(24.9125, 67.0732);
     final surge = quote != null ? quote.surgeMultiplier : 1.0;
+
+    final List<LatLng> waypoints = _parseWaypoints(waypointsRaw);
+    final List<LatLng> routePoints = <LatLng>[
+      if (pickupLatLng.latitude != 0.0 || pickupLatLng.longitude != 0.0)
+        pickupLatLng,
+      ...waypoints.where((w) => w.latitude != 0.0 || w.longitude != 0.0),
+      if (dropLatLng.latitude != 0.0 || dropLatLng.longitude != 0.0) dropLatLng,
+    ];
+
+    if (!mounted) return const SizedBox.shrink();
 
     return Scaffold(
       backgroundColor: AppTheme.backgroundLight,
@@ -60,25 +76,29 @@ class _RoutePreviewScreenState extends State<RoutePreviewScreen> {
                   Container(
                     color: AppTheme.backgroundLight,
                     child: const Center(
-                      child: CircularProgressIndicator(color: AppTheme.primaryGreen),
+                      child: CircularProgressIndicator(
+                          color: AppTheme.primaryGreen),
                     ),
                   )
                 else
                   FlutterMap(
                     mapController: _mapController,
                     options: MapOptions(
-                      initialCenter: pickupLatLng,
+                      initialCenter: routePoints.isNotEmpty
+                          ? routePoints.first
+                          : const LatLng(24.8607, 67.0011),
                       initialZoom: 14,
                     ),
                     children: [
                       TileLayer(
-                        urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                        urlTemplate:
+                            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                         userAgentPackageName: 'com.safarride.app',
                       ),
                       PolylineLayer(
                         polylines: [
                           Polyline(
-                            points: [pickupLatLng, dropLatLng],
+                            points: routePoints,
                             strokeWidth: 4,
                             color: AppTheme.primaryGreen,
                           ),
@@ -86,26 +106,43 @@ class _RoutePreviewScreenState extends State<RoutePreviewScreen> {
                       ),
                       MarkerLayer(
                         markers: [
-                          Marker(
-                            point: pickupLatLng,
-                            width: 40,
-                            height: 40,
-                            child: const Icon(
-                              Icons.location_on,
-                              color: AppTheme.primaryGreen,
-                              size: 38,
+                          if (pickupLatLng.latitude != 0.0 ||
+                              pickupLatLng.longitude != 0.0)
+                            Marker(
+                              point: pickupLatLng,
+                              width: 40,
+                              height: 40,
+                              child: const Icon(
+                                Icons.location_on,
+                                color: AppTheme.primaryGreen,
+                                size: 38,
+                              ),
                             ),
-                          ),
-                          Marker(
-                            point: dropLatLng,
-                            width: 40,
-                            height: 40,
-                            child: const Icon(
-                              Icons.flag,
-                              color: Colors.red,
-                              size: 38,
+                          ...waypoints
+                              .where((w) =>
+                                  w.latitude != 0.0 || w.longitude != 0.0)
+                              .map((w) => Marker(
+                                    point: w,
+                                    width: 32,
+                                    height: 32,
+                                    child: const Icon(
+                                      Icons.location_city,
+                                      color: Colors.orange,
+                                      size: 30,
+                                    ),
+                                  )),
+                          if (dropLatLng.latitude != 0.0 ||
+                              dropLatLng.longitude != 0.0)
+                            Marker(
+                              point: dropLatLng,
+                              width: 40,
+                              height: 40,
+                              child: const Icon(
+                                Icons.flag,
+                                color: Colors.red,
+                                size: 38,
+                              ),
                             ),
-                          ),
                         ],
                       ),
                     ],
@@ -131,11 +168,25 @@ class _RoutePreviewScreenState extends State<RoutePreviewScreen> {
               ],
             ),
           ),
-          _buildRouteSummary(vehicleType, fare, distance, duration, pickupLabel, destinationLabel, surge),
+          _buildRouteSummary(vehicleType, fare, distance, duration, pickupLabel,
+              destinationLabel, surge),
           _buildConfirmRideCta(fare),
         ],
       ),
     );
+  }
+
+  List<LatLng> _parseWaypoints(List<dynamic>? waypointsRaw) {
+    if (waypointsRaw == null) return <LatLng>[];
+    return waypointsRaw
+        .whereType<Map<String, dynamic>>()
+        .map((w) {
+          final lat = (w['latitude'] ?? 0.0).toDouble();
+          final lng = (w['longitude'] ?? 0.0).toDouble();
+          return LatLng(lat, lng);
+        })
+        .where((w) => w.latitude != 0.0 || w.longitude != 0.0)
+        .toList();
   }
 
   Widget _buildRouteSummary(
@@ -243,7 +294,8 @@ class _RoutePreviewScreenState extends State<RoutePreviewScreen> {
               ),
               if (surge > 1.0)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
                     color: AppTheme.errorRed.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(6),

@@ -25,6 +25,7 @@ import 'screens/support_screen.dart';
 import 'screens/emergency_contacts_screen.dart';
 import 'screens/destination_screen.dart';
 import 'screens/driver_registration_screen.dart';
+import 'screens/driver_login_screen.dart';
 import 'screens/driver_dashboard_screen.dart';
 import 'screens/role_selection_screen.dart';
 import 'screens/route_preview_screen.dart';
@@ -53,6 +54,7 @@ class AppRoutes {
   static const String notifications = '/notifications';
   static const String support = '/support';
   static const String driverRegistration = '/driver-registration';
+  static const String driverLogin = '/driver-login';
   static const String driverDashboard = '/driver-dashboard';
   static const String destination = '/destination';
   static const String vehicleSelection = '/vehicle-selection';
@@ -82,6 +84,7 @@ class AppRoutes {
         support: (context) => const SupportScreen(),
         emergencyContacts: (context) => const EmergencyContactsScreen(),
         driverRegistration: (context) => const DriverRegistrationScreen(),
+        driverLogin: (context) => const DriverLoginScreen(),
         driverDashboard: (context) => const DriverDashboardScreen(),
         destination: (context) => const DestinationScreen(),
         vehicleSelection: (context) => const VehicleSelectionScreen(),
@@ -149,7 +152,8 @@ class AppRoutes {
   static List<ChangeNotifierProvider<dynamic>> get providers => [
         ChangeNotifierProvider<AuthProvider>(create: (_) => AuthProvider()),
         ChangeNotifierProvider<RideProvider>(create: (_) => RideProvider()),
-        ChangeNotifierProvider<RideQuoteProvider>(create: (_) => RideQuoteProvider()),
+        ChangeNotifierProvider<RideQuoteProvider>(
+            create: (_) => RideQuoteProvider()),
         ChangeNotifierProvider<WalletProvider>(create: (_) => WalletProvider()),
         ChangeNotifierProvider<SafetyProvider>(create: (_) => SafetyProvider()),
       ];
@@ -177,7 +181,10 @@ class _FallbackScreen extends StatelessWidget {
               Icon(
                 Icons.route_outlined,
                 size: 80,
-                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
+                color: Theme.of(context)
+                    .colorScheme
+                    .primary
+                    .withValues(alpha: 0.5),
               ),
               const SizedBox(height: 24),
               Text(
@@ -191,7 +198,10 @@ class _FallbackScreen extends StatelessWidget {
               Text(
                 'The route "$requestedRoute" does not exist.',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                      color: Theme.of(context)
+                          .colorScheme
+                          .onSurface
+                          .withValues(alpha: 0.7),
                     ),
                 textAlign: TextAlign.center,
               ),
@@ -200,13 +210,17 @@ class _FallbackScreen extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                    color:
+                        Theme.of(context).colorScheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
                     'Arguments: $routeArgs',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurface
+                              .withValues(alpha: 0.6),
                           fontFamily: 'monospace',
                         ),
                     textAlign: TextAlign.center,

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -7,12 +8,16 @@ class SafetyProvider extends ChangeNotifier {
   List<Map<String, dynamic>> _emergencyContacts = [];
   bool _isSharingTrip = false;
   Map<String, dynamic>? _currentTripShare;
+  int _sosRetryCount = 0;
+  static const int _maxSosRetries = 3;
+  static const Duration _sosTimeout = Duration(seconds: 10);
 
   bool get isLoading => _isLoading;
   String? get error => _error;
   List<Map<String, dynamic>> get emergencyContacts => _emergencyContacts;
   bool get isSharingTrip => _isSharingTrip;
   Map<String, dynamic>? get currentTripShare => _currentTripShare;
+  int get sosRetryCount => _sosRetryCount;
 
   SafetyProvider() {
     _loadEmergencyContacts();
@@ -55,14 +60,23 @@ class SafetyProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void clearError() {
+    _error = null;
+    notifyListeners();
+  }
+
+  /// Trigger SOS with timeout and retry handling.
+  /// Each call attempt is wrapped in [_sosTimeout]; on failure, retries up to
+  /// [_maxSosRetries] times before surfacing a non-blocking error banner.
   Future<void> triggerSOS(BuildContext context) async {
     setLoading(true);
     setError(null);
+    _sosRetryCount = 0;
 
     try {
       for (var contact in _emergencyContacts) {
         if (contact['isPrimary'] == true) {
-          await _makeCall(contact['phone']);
+          await _makeCallWithRetry(contact['phone']);
           await Future.delayed(Duration(milliseconds: 500));
         }
       }
@@ -71,25 +85,95 @@ class SafetyProvider extends ChangeNotifier {
       _sendSOSAlert(context);
 
       if (context.mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('SOS triggered! Emergency contacts notified.'),
+            content: const Row(
+              children: [
+                Icon(Icons.check_circle, color: Colors.white),
+                SizedBox(width: 12),
+                Text('SOS triggered! Emergency contacts notified.'),
+              ],
+            ),
             backgroundColor: Colors.red,
             duration: Duration(seconds: 5),
+            behavior: SnackBarBehavior.floating,
           ),
         );
       }
+    } on TimeoutException catch (_) {
+      setError('SOS timed out. Please check your connection and try again.');
+      _surfaceErrorBanner(context, 'SOS timed out. Retry?');
     } catch (e) {
       setError('Failed to trigger SOS: $e');
+      _surfaceErrorBanner(context, 'SOS failed. Tap to retry.');
     } finally {
       setLoading(false);
     }
   }
 
-  Future<void> _makeCall(String phone) async {
+  /// Non-blocking error surface: shows a SnackBar with a retry action.
+  /// Does not block the calling flow; user can tap to retry or dismiss.
+  void _surfaceErrorBanner(BuildContext context, String message) {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            const Icon(Icons.error_outline, color: Colors.white),
+            const SizedBox(width: 12),
+            Expanded(child: Text(message)),
+          ],
+        ),
+        backgroundColor: Colors.red,
+        duration: Duration(seconds: 4),
+        behavior: SnackBarBehavior.floating,
+        action: SnackBarAction(
+          label: 'Retry',
+          textColor: Colors.white,
+          onPressed: () {
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          },
+        ),
+      ),
+    );
+  }
+
+  Future<void> _makeCallWithRetry(String phone) async {
+    Exception? lastError;
+    for (int attempt = 0; attempt <= _maxSosRetries; attempt++) {
+      _sosRetryCount = attempt;
+      try {
+        await _makeCallWithTimeout(phone);
+        return; // Success
+      } on TimeoutException catch (e) {
+        lastError = e;
+        if (attempt < _maxSosRetries) {
+          await Future.delayed(Duration(seconds: 1));
+        }
+      } catch (e) {
+        lastError = e as Exception;
+        if (attempt < _maxSosRetries) {
+          await Future.delayed(Duration(seconds: 1));
+        }
+      }
+    }
+    throw lastError ??
+        Exception('Call failed after ${_maxSosRetries + 1} attempts');
+  }
+
+  Future<void> _makeCallWithTimeout(String phone) async {
     final uri = Uri.parse('tel:$phone');
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri);
+    try {
+      final canLaunch = await canLaunchUrl(uri).timeout(_sosTimeout);
+      if (canLaunch) {
+        await launchUrl(uri).timeout(_sosTimeout);
+      } else {
+        throw Exception('Cannot launch phone dialer');
+      }
+    } on TimeoutException {
+      rethrow;
     }
   }
 
@@ -105,9 +189,10 @@ class SafetyProvider extends ChangeNotifier {
     }
 
     setLoading(true);
+    setError(null);
 
     try {
-      await Future.delayed(Duration(milliseconds: 500));
+      await Future.delayed(Duration(milliseconds: 500)).timeout(_sosTimeout);
 
       _isSharingTrip = true;
       _currentTripShare = {
@@ -120,13 +205,17 @@ class SafetyProvider extends ChangeNotifier {
       notifyListeners();
 
       if (context.mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Trip sharing started with emergency contacts'),
             backgroundColor: Colors.green,
+            behavior: SnackBarBehavior.floating,
           ),
         );
       }
+    } on TimeoutException {
+      setError('Trip sharing timed out. Please try again.');
     } catch (e) {
       setError('Failed to share trip: $e');
     } finally {

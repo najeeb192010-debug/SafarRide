@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../app_theme.dart';
@@ -69,6 +70,17 @@ class _RideTrackingScreenState extends State<RideTrackingScreen>
   late AnimationController _progressController;
   late Animation<double> _pulseAnimation;
   bool _liveLocationEnabled = true; // Safety: Live location share switch
+  bool _isVerifyingOtp = false; // OTP verification loading guard
+
+  // Live tracking & dispatch polling state
+  Timer? _etaCountdownTimer;
+  Timer? _dispatchPollTimer;
+  DateTime? _lastLocationUpdate; // Duplicate-event deduplication
+  bool _isReconnecting = false;
+  int _retryCount = 0;
+  static const int _maxRetries = 3;
+  static const Duration _retryDelay = Duration(seconds: 2);
+  static const Duration _etaTickInterval = Duration(seconds: 1);
 
   @override
   void initState() {
@@ -88,15 +100,140 @@ class _RideTrackingScreenState extends State<RideTrackingScreen>
     );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       final rideProvider = context.read<RideProvider>();
       if (widget.initialArgs != null && rideProvider.currentRide == null) {
         _initializeFromArgs(rideProvider);
       }
+      _startDispatchPoll(rideProvider);
+      _startEtaCountdown(rideProvider);
       _progressController.forward();
     });
   }
 
-  void _initializeFromArgs(RideProvider rideProvider) {
+  @override
+  void dispose() {
+    _etaCountdownTimer?.cancel();
+    _dispatchPollTimer?.cancel();
+    _pulseController.dispose();
+    _progressController.dispose();
+    super.dispose();
+  }
+
+  // ---- Location & ETA Guards ----
+
+  /// Duplicate-event deduplication: ignores updates older than the last seen.
+  bool _isStaleOrDuplicate(DateTime timestamp) {
+    if (_lastLocationUpdate == null) return false;
+    return timestamp.isBefore(_lastLocationUpdate!) ||
+        timestamp.isAtSameMomentAs(_lastLocationUpdate!);
+  }
+
+  void _recordLocationUpdate(DateTime timestamp) {
+    _lastLocationUpdate = timestamp;
+  }
+
+  /// Starts polling for dispatch/location updates with retry resilience.
+  void _startDispatchPoll(RideProvider rideProvider) {
+    _dispatchPollTimer?.cancel();
+    _dispatchPollTimer = Timer.periodic(const Duration(seconds: 5), (_) async {
+      if (!mounted || _isReconnecting) return;
+      _pollDispatchUpdate(rideProvider);
+    });
+  }
+
+  Future<void> _pollDispatchUpdate(RideProvider rideProvider) async {
+    if (_isReconnecting) return;
+    _isReconnecting = true;
+
+    try {
+      // Simulate a network-poll for driver location updates.
+      // In production this would be a real stream/subscription.
+      await Future.delayed(const Duration(milliseconds: 800));
+      if (!mounted) return;
+
+      // Deduplicate: if no meaningful state change, skip UI rebuild.
+      // Emit a lightweight location nudge for chain candidates to keep ETA fresh.
+      if (rideProvider.driverStatus == DriverStatus.active &&
+          rideProvider.currentDispatchCandidate != null &&
+          rideProvider.currentDispatchCandidate!.isChainedFromDropoff) {
+        final candidate = rideProvider.currentDispatchCandidate!;
+        final now = DateTime.now();
+        if (!_isStaleOrDuplicate(now)) {
+          _recordLocationUpdate(now);
+          // Reduce remaining dropoff minutes as time passes (simulated progress).
+          final remaining = (candidate.remainingDropoffMinutes - 1)
+              .clamp(0.0, double.infinity);
+          rideProvider.setDispatchCandidate(candidate.copyWith(
+            remainingDropoffMinutes: remaining,
+            pickupEtaMinutes:
+                (candidate.pickupEtaMinutes - 1).clamp(0.0, double.infinity),
+          ));
+        }
+      }
+
+      _retryCount = 0; // Reset retry count on successful poll.
+    } catch (e) {
+      _retryCount++;
+      if (!mounted) return;
+      if (_retryCount <= _maxRetries) {
+        // Non-blocking retry feedback instead of crashing.
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Dispatch poll failed (retry $_retryCount/$_maxRetries)',
+              style: const TextStyle(color: Colors.white),
+            ),
+            backgroundColor: AppTheme.errorRed,
+            duration: const Duration(seconds: 2),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+        await Future.delayed(_retryDelay);
+        if (mounted) _pollDispatchUpdate(rideProvider);
+      } else {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text(
+              'Dispatch sync temporarily unavailable. Ride state preserved.',
+              style: TextStyle(color: Colors.white),
+            ),
+            backgroundColor: AppTheme.errorRed,
+            duration: const Duration(seconds: 4),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } finally {
+      _isReconnecting = false;
+    }
+  }
+
+  /// Starts a countdown timer for the pickup ETA.
+  void _startEtaCountdown(RideProvider rideProvider) {
+    _etaCountdownTimer?.cancel();
+    _etaCountdownTimer = Timer.periodic(_etaTickInterval, (_) {
+      if (!mounted) return;
+      final candidate = rideProvider.currentDispatchCandidate;
+      if (candidate == null || candidate.pickupEtaMinutes <= 0) {
+        _etaCountdownTimer?.cancel();
+        return;
+      }
+      final newEta = (candidate.pickupEtaMinutes - 1 / 60).clamp(
+        0.0,
+        double.infinity,
+      ); // Decrement by 1 second (1/60 minute).
+      if (newEta != candidate.pickupEtaMinutes) {
+        rideProvider.setDispatchCandidate(candidate.copyWith(
+          pickupEtaMinutes: newEta,
+        ));
+      }
+    });
+  }
+
+  Future<void> _initializeFromArgs(RideProvider rideProvider) async {
     final args = widget.initialArgs!;
     final vehicleType = args['vehicleType'] as String? ?? 'Bike';
     final paymentMethod = args['paymentMethod'] as String? ?? 'Cash';
@@ -105,7 +242,9 @@ class _RideTrackingScreenState extends State<RideTrackingScreen>
     rideProvider.selectVehicleType(vehicleType);
     rideProvider.setLoading(true);
 
-    Future.delayed(const Duration(seconds: 2), () {
+    try {
+      await Future.delayed(const Duration(seconds: 2));
+      if (!mounted) return;
       final rule = RideProvider.fareRules[vehicleType] ??
           RideProvider.fareRules['Bike']!;
       rideProvider.currentRide = Ride(
@@ -132,7 +271,11 @@ class _RideTrackingScreenState extends State<RideTrackingScreen>
       );
       rideProvider.setLoading(false);
       rideProvider.simulateDriverAssignment();
-    });
+    } catch (e) {
+      if (!mounted) return;
+      rideProvider.setError('Failed to initialize ride: $e');
+      rideProvider.setLoading(false);
+    }
   }
 
   PaymentMethod _getPaymentMethod(String method) {
@@ -148,13 +291,6 @@ class _RideTrackingScreenState extends State<RideTrackingScreen>
       default:
         return PaymentMethod.cash;
     }
-  }
-
-  @override
-  void dispose() {
-    _pulseController.dispose();
-    _progressController.dispose();
-    super.dispose();
   }
 
   @override
@@ -647,18 +783,44 @@ class _RideTrackingScreenState extends State<RideTrackingScreen>
   }
 
   Widget _buildETABadge(Ride ride) {
+    final rideProvider = context.read<RideProvider>();
+    final candidate = rideProvider.currentDispatchCandidate;
+    final etaMinutes = candidate?.pickupEtaMinutes ?? 0.0;
+    final isChained = candidate?.isChainedFromDropoff ?? false;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Text(
-        '~3 min',
-        style: AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
-          color: AppTheme.primaryGreen,
-          fontWeight: FontWeight.bold,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (isChained) ...[
+            const Icon(
+              Icons.directions,
+              color: AppTheme.primaryGreen,
+              size: 16,
+            ),
+            const SizedBox(width: 6),
+          ],
+          Icon(
+            Icons.access_time,
+            color: AppTheme.primaryGreen,
+            size: 16,
+          ),
+          const SizedBox(width: 6),
+          Text(
+            isChained
+                ? 'Handoff ~${etaMinutes.toInt()} min'
+                : 'ETA ~${etaMinutes.toInt()} min',
+            style: AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
+              color: AppTheme.primaryGreen,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1741,24 +1903,71 @@ class _RideTrackingScreenState extends State<RideTrackingScreen>
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: () async {
-                    final otp = readOtp();
-                    if (otp.length == 4) {
-                      await rideProvider.verifyRideOtp(otp);
-                    }
-                  },
+                  onPressed: _isVerifyingOtp
+                      ? null
+                      : () async {
+                          final otp = readOtp();
+                          if (otp.length != 4) {
+                            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Please enter 4-digit OTP'),
+                                backgroundColor: AppTheme.errorRed,
+                              ),
+                            );
+                            return;
+                          }
+                          setState(() => _isVerifyingOtp = true);
+                          try {
+                            await rideProvider.verifyRideOtp(otp);
+                            if (!mounted) return;
+                            if (rideProvider.error == null) {
+                              ScaffoldMessenger.of(context)
+                                  .hideCurrentSnackBar();
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('OTP verified. Trip started.'),
+                                  backgroundColor: AppTheme.successGreen,
+                                ),
+                              );
+                            }
+                          } catch (e) {
+                            if (!mounted) return;
+                            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('OTP verification failed: $e'),
+                                backgroundColor: AppTheme.errorRed,
+                              ),
+                            );
+                          } finally {
+                            if (mounted) {
+                              setState(() => _isVerifyingOtp = false);
+                            }
+                          }
+                        },
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16)),
                   ),
-                  child: Text(
-                    'Verify & Start Trip',
-                    style: AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  child: _isVerifyingOtp
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : Text(
+                          'Verify & Start Trip',
+                          style: AppTheme.lightTheme.textTheme.labelLarge
+                              ?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                 ),
               ),
               const SizedBox(height: 12),

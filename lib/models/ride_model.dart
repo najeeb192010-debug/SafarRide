@@ -499,3 +499,266 @@ class Location {
     };
   }
 }
+
+/// A locked fare snapshot taken at trip confirmation.
+/// Once locked, post-confirmation promo edits cannot mutate these totals.
+class FareLock {
+  final String lockId;
+  final String rideId;
+  final double baseFare;
+  final double distanceFare;
+  final double timeFare;
+  final double demandMultiplier;
+  final double promoDiscount;
+  final double subtotal;
+  final double total;
+  final String currency;
+  final String vehicleTier;
+  final bool isLocked;
+  final DateTime lockedAt;
+
+  FareLock({
+    required this.lockId,
+    required this.rideId,
+    required this.baseFare,
+    required this.distanceFare,
+    required this.timeFare,
+    required this.demandMultiplier,
+    required this.promoDiscount,
+    required this.subtotal,
+    required this.total,
+    this.currency = 'PKR',
+    this.vehicleTier = 'Bike',
+    this.isLocked = true,
+    required this.lockedAt,
+  });
+
+  factory FareLock.fromJson(Map<String, dynamic> json) {
+    return FareLock(
+      lockId: json['lockId'] ?? '',
+      rideId: json['rideId'] ?? '',
+      baseFare: (json['baseFare'] ?? 0).toDouble(),
+      distanceFare: (json['distanceFare'] ?? 0).toDouble(),
+      timeFare: (json['timeFare'] ?? 0).toDouble(),
+      demandMultiplier: (json['demandMultiplier'] ?? 1.0).toDouble(),
+      promoDiscount: (json['promoDiscount'] ?? 0).toDouble(),
+      subtotal: (json['subtotal'] ?? 0).toDouble(),
+      total: (json['total'] ?? 0).toDouble(),
+      currency: json['currency'] ?? 'PKR',
+      vehicleTier: json['vehicleTier'] ?? 'Bike',
+      isLocked: json['isLocked'] ?? true,
+      lockedAt: DateTime.tryParse(json['lockedAt'] ?? '') ?? DateTime.now(),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'lockId': lockId,
+      'rideId': rideId,
+      'baseFare': baseFare,
+      'distanceFare': distanceFare,
+      'timeFare': timeFare,
+      'demandMultiplier': demandMultiplier,
+      'promoDiscount': promoDiscount,
+      'subtotal': subtotal,
+      'total': total,
+      'currency': currency,
+      'vehicleTier': vehicleTier,
+      'isLocked': isLocked,
+      'lockedAt': lockedAt.toIso8601String(),
+    };
+  }
+
+  FareLock copyWith({
+    String? lockId,
+    String? rideId,
+    double? baseFare,
+    double? distanceFare,
+    double? timeFare,
+    double? demandMultiplier,
+    double? promoDiscount,
+    double? subtotal,
+    double? total,
+    String? currency,
+    String? vehicleTier,
+    bool? isLocked,
+    DateTime? lockedAt,
+  }) {
+    return FareLock(
+      lockId: lockId ?? this.lockId,
+      rideId: rideId ?? this.rideId,
+      baseFare: baseFare ?? this.baseFare,
+      distanceFare: distanceFare ?? this.distanceFare,
+      timeFare: timeFare ?? this.timeFare,
+      demandMultiplier: demandMultiplier ?? this.demandMultiplier,
+      promoDiscount: promoDiscount ?? this.promoDiscount,
+      subtotal: subtotal ?? this.subtotal,
+      total: total ?? this.total,
+      currency: currency ?? this.currency,
+      vehicleTier: vehicleTier ?? this.vehicleTier,
+      isLocked: isLocked ?? this.isLocked,
+      lockedAt: lockedAt ?? this.lockedAt,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is FareLock &&
+        other.lockId == lockId &&
+        other.rideId == rideId &&
+        other.baseFare == baseFare &&
+        other.distanceFare == distanceFare &&
+        other.timeFare == timeFare &&
+        other.demandMultiplier == demandMultiplier &&
+        other.promoDiscount == promoDiscount &&
+        other.subtotal == subtotal &&
+        other.total == total &&
+        other.currency == currency &&
+        other.vehicleTier == vehicleTier &&
+        other.isLocked == isLocked &&
+        other.lockedAt == lockedAt;
+  }
+
+  @override
+  int get hashCode {
+    return lockId.hashCode ^
+        rideId.hashCode ^
+        baseFare.hashCode ^
+        distanceFare.hashCode ^
+        timeFare.hashCode ^
+        demandMultiplier.hashCode ^
+        promoDiscount.hashCode ^
+        subtotal.hashCode ^
+        total.hashCode ^
+        currency.hashCode ^
+        vehicleTier.hashCode ^
+        isLocked.hashCode ^
+        lockedAt.hashCode;
+  }
+
+  /// Reconciles a FareLock to guarantee no negative or NaN amounts.
+  /// Returns a new FareLock with all amounts clamped to >= 0.
+  FareLock reconcile() {
+    final safeBase = baseFare.isNaN || baseFare < 0 ? 0.0 : baseFare;
+    final safeDistance =
+        distanceFare.isNaN || distanceFare < 0 ? 0.0 : distanceFare;
+    final safeTime = timeFare.isNaN || timeFare < 0 ? 0.0 : timeFare;
+    final safeDemand = demandMultiplier.isNaN || demandMultiplier < 1.0
+        ? 1.0
+        : demandMultiplier;
+    final safePromo =
+        promoDiscount.isNaN || promoDiscount < 0 ? 0.0 : promoDiscount;
+    final safeSubtotal = subtotal.isNaN || subtotal < 0 ? 0.0 : subtotal;
+    final safeTotal = total.isNaN || total < 0 ? 0.0 : total;
+
+    return FareLock(
+      lockId: lockId,
+      rideId: rideId,
+      baseFare: safeBase,
+      distanceFare: safeDistance,
+      timeFare: safeTime,
+      demandMultiplier: safeDemand,
+      promoDiscount: safePromo.clamp(0.0, safeSubtotal),
+      subtotal: safeSubtotal,
+      total: safeTotal.clamp(0.0, double.infinity),
+      currency: currency,
+      vehicleTier: vehicleTier,
+      isLocked: isLocked,
+      lockedAt: lockedAt,
+    );
+  }
+}
+
+/// A ledger entry for cancellation/refund tracking.
+class LedgerEntry {
+  final String id;
+  final String rideId;
+  final double amount;
+  final LedgerType type;
+  final PaymentMethod method;
+  final DateTime date;
+  final String description;
+  final String? referenceId;
+
+  LedgerEntry({
+    required this.id,
+    required this.rideId,
+    required this.amount,
+    required this.type,
+    required this.method,
+    required this.date,
+    required this.description,
+    this.referenceId,
+  });
+
+  factory LedgerEntry.fromJson(Map<String, dynamic> json) {
+    return LedgerEntry(
+      id: json['id'] ?? '',
+      rideId: json['rideId'] ?? '',
+      amount: (json['amount'] ?? 0).toDouble(),
+      type: LedgerType.values.firstWhere(
+        (e) => e.name == json['type'],
+        orElse: () => LedgerType.refund,
+      ),
+      method: PaymentMethod.values.firstWhere(
+        (e) => e.name == json['method'],
+        orElse: () => PaymentMethod.cash,
+      ),
+      date: DateTime.tryParse(json['date'] ?? '') ?? DateTime.now(),
+      description: json['description'] ?? '',
+      referenceId: json['referenceId'],
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'rideId': rideId,
+      'amount': amount,
+      'type': type.name,
+      'method': method.name,
+      'date': date.toIso8601String(),
+      'description': description,
+      'referenceId': referenceId,
+    };
+  }
+
+  LedgerEntry copyWith({
+    String? id,
+    String? rideId,
+    double? amount,
+    LedgerType? type,
+    PaymentMethod? method,
+    DateTime? date,
+    String? description,
+    String? referenceId,
+  }) {
+    return LedgerEntry(
+      id: id ?? this.id,
+      rideId: rideId ?? this.rideId,
+      amount: amount ?? this.amount,
+      type: type ?? this.type,
+      method: method ?? this.method,
+      date: date ?? this.date,
+      description: description ?? this.description,
+      referenceId: referenceId ?? this.referenceId,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is LedgerEntry && other.id == id;
+  }
+
+  @override
+  int get hashCode => id.hashCode;
+}
+
+enum LedgerType {
+  refund,
+  cancellationFee,
+  payment,
+  adjustment,
+}

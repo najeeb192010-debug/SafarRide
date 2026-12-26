@@ -21,6 +21,21 @@ class _RideRequestScreenState extends State<RideRequestScreen> {
     'Card'
   ];
 
+  // Parcel declaration state
+  final TextEditingController _weightController = TextEditingController();
+  final TextEditingController _lengthController = TextEditingController();
+  final TextEditingController _widthController = TextEditingController();
+  final TextEditingController _heightController = TextEditingController();
+
+  @override
+  void dispose() {
+    _weightController.dispose();
+    _lengthController.dispose();
+    _widthController.dispose();
+    _heightController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -55,6 +70,8 @@ class _RideRequestScreenState extends State<RideRequestScreen> {
                     fareBreakdown, distance, pickupDist, waitingMins, paidKm),
                 const SizedBox(height: 24),
                 _buildPromoBox(rideProvider),
+                const SizedBox(height: 24),
+                _buildParcelDeclaration(rideProvider),
                 const SizedBox(height: 24),
                 _buildPaymentMethods(),
                 const SizedBox(height: 24),
@@ -781,7 +798,8 @@ class _RideRequestScreenState extends State<RideRequestScreen> {
   Widget _buildConfirmButton(RideProvider rideProvider, FareBreakdown fare) {
     final canRequest = rideProvider.pickupLocation != null &&
         rideProvider.dropLocation != null &&
-        rideProvider.distanceKm > 0;
+        rideProvider.distanceKm > 0 &&
+        _parcelValid(rideProvider);
 
     return SizedBox(
       width: double.infinity,
@@ -838,6 +856,258 @@ class _RideRequestScreenState extends State<RideRequestScreen> {
       ),
     );
   }
+
+  Widget _buildParcelDeclaration(RideProvider rideProvider) {
+    final tierOptions = RideProvider.parcelTierRules.entries.toList();
+    final selectedTier = rideProvider.parcelTier ?? tierOptions.first.key;
+    final rule = RideProvider.parcelTierRules[selectedTier];
+    final weight = rideProvider.parcelWeightKg;
+    final length = rideProvider.parcelLengthCm;
+    final width = rideProvider.parcelWidthCm;
+    final height = rideProvider.parcelHeightCm;
+    final weightValid = weight != null &&
+        weight > 0 &&
+        weight <= _parcelWeightKgMax &&
+        weight <= (rule?.maxWeightKg ?? double.infinity);
+    final dimsValid = length != null &&
+        width != null &&
+        height != null &&
+        length > 0 &&
+        width > 0 &&
+        height > 0 &&
+        length <= (rule?.maxDimensionCm ?? double.infinity) &&
+        width <= (rule?.maxDimensionCm ?? double.infinity) &&
+        height <= (rule?.maxDimensionCm ?? double.infinity);
+    final vehicleCompatible =
+        rideProvider.isVehicleCompatible(rideProvider.selectedVehicleType);
+
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.local_shipping,
+                    color: AppTheme.primaryGreen, size: 24),
+                const SizedBox(width: 8),
+                Text(
+                  'Parcel Details',
+                  style: AppTheme.lightTheme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            // Weight field
+            TextFormField(
+              controller: _weightController,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                labelText: 'Weight (kg)',
+                hintText: 'e.g. 5.0',
+                prefixIcon:
+                    Icon(Icons.fitness_center, color: AppTheme.primaryGreen),
+                errorText: weight != null && !weightValid
+                    ? 'Weight must be 0.1-${rule?.maxWeightKg ?? _parcelWeightKgMax} kg'
+                    : null,
+              ),
+              onChanged: (val) {
+                final parsed = double.tryParse(val);
+                if (parsed != null) {
+                  rideProvider.setParcelDetails(
+                    weightKg: parsed,
+                    lengthCm: rideProvider.parcelLengthCm ?? 0,
+                    widthCm: rideProvider.parcelWidthCm ?? 0,
+                    heightCm: rideProvider.parcelHeightCm ?? 0,
+                    tier: rideProvider.parcelTier ?? tierOptions.first.key,
+                  );
+                }
+              },
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: TextFormField(
+                    controller: _lengthController,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: 'Length (cm)',
+                      prefixIcon:
+                          Icon(Icons.straighten, color: AppTheme.primaryGreen),
+                      errorText: length != null &&
+                              (length <= 0 ||
+                                  length >
+                                      (rule?.maxDimensionCm ??
+                                          _parcelMaxDimensionCm))
+                          ? 'Length must be 0.1-${rule?.maxDimensionCm ?? _parcelMaxDimensionCm} cm'
+                          : null,
+                    ),
+                    onChanged: (val) {
+                      final parsed = double.tryParse(val);
+                      if (parsed != null) {
+                        rideProvider.setParcelDetails(
+                          weightKg: rideProvider.parcelWeightKg ?? 0,
+                          lengthCm: parsed,
+                          widthCm: rideProvider.parcelWidthCm ?? 0,
+                          heightCm: rideProvider.parcelHeightCm ?? 0,
+                          tier:
+                              rideProvider.parcelTier ?? tierOptions.first.key,
+                        );
+                      }
+                    },
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextFormField(
+                    controller: _widthController,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: 'Width (cm)',
+                      prefixIcon:
+                          Icon(Icons.straighten, color: AppTheme.primaryGreen),
+                      errorText: width != null &&
+                              (width <= 0 ||
+                                  width >
+                                      (rule?.maxDimensionCm ??
+                                          _parcelMaxDimensionCm))
+                          ? 'Width must be 0.1-${rule?.maxDimensionCm ?? _parcelMaxDimensionCm} cm'
+                          : null,
+                    ),
+                    onChanged: (val) {
+                      final parsed = double.tryParse(val);
+                      if (parsed != null) {
+                        rideProvider.setParcelDetails(
+                          weightKg: rideProvider.parcelWeightKg ?? 0,
+                          lengthCm: rideProvider.parcelLengthCm ?? 0,
+                          widthCm: parsed,
+                          heightCm: rideProvider.parcelHeightCm ?? 0,
+                          tier:
+                              rideProvider.parcelTier ?? tierOptions.first.key,
+                        );
+                      }
+                    },
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextFormField(
+                    controller: _heightController,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: 'Height (cm)',
+                      prefixIcon:
+                          Icon(Icons.straighten, color: AppTheme.primaryGreen),
+                      errorText: height != null &&
+                              (height <= 0 ||
+                                  height >
+                                      (rule?.maxDimensionCm ??
+                                          _parcelMaxDimensionCm))
+                          ? 'Height must be 0.1-${rule?.maxDimensionCm ?? _parcelMaxDimensionCm} cm'
+                          : null,
+                    ),
+                    onChanged: (val) {
+                      final parsed = double.tryParse(val);
+                      if (parsed != null) {
+                        rideProvider.setParcelDetails(
+                          weightKg: rideProvider.parcelWeightKg ?? 0,
+                          lengthCm: rideProvider.parcelLengthCm ?? 0,
+                          widthCm: rideProvider.parcelWidthCm ?? 0,
+                          heightCm: parsed,
+                          tier:
+                              rideProvider.parcelTier ?? tierOptions.first.key,
+                        );
+                      }
+                    },
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            // Parcel tier dropdown
+            DropdownButtonFormField<String>(
+              value: selectedTier,
+              decoration: InputDecoration(
+                labelText: 'Parcel Tier',
+                prefixIcon: Icon(Icons.category, color: AppTheme.primaryGreen),
+              ),
+              items: tierOptions.map((entry) {
+                return DropdownMenuItem<String>(
+                  value: entry.key,
+                  child: Text(
+                    '${entry.key[0].toUpperCase()}${entry.key.substring(1)} (max ${entry.value.maxWeightKg} kg, ${entry.value.maxDimensionCm} cm)',
+                  ),
+                );
+              }).toList(),
+              onChanged: (val) {
+                if (val != null) {
+                  rideProvider.setParcelDetails(
+                    weightKg: rideProvider.parcelWeightKg ?? 0,
+                    lengthCm: rideProvider.parcelLengthCm ?? 0,
+                    widthCm: rideProvider.parcelWidthCm ?? 0,
+                    heightCm: rideProvider.parcelHeightCm ?? 0,
+                    tier: val,
+                  );
+                }
+              },
+            ),
+            const SizedBox(height: 16),
+            // Vehicle eligibility feedback
+            Row(
+              children: [
+                Icon(
+                  vehicleCompatible ? Icons.check_circle : Icons.error,
+                  color: vehicleCompatible
+                      ? AppTheme.successGreen
+                      : AppTheme.errorRed,
+                  size: 20,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    vehicleCompatible
+                        ? '${rideProvider.selectedVehicleType} can carry this parcel'
+                        : '${rideProvider.selectedVehicleType} cannot carry this parcel (max weight: ${(rule?.maxWeightKg ?? _parcelWeightKgMax).toStringAsFixed(0)} kg)',
+                    style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+                      color: vehicleCompatible
+                          ? AppTheme.successGreen
+                          : AppTheme.errorRed,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (!vehicleCompatible || !weightValid || !dimsValid) ...[
+              const SizedBox(height: 8),
+              Text(
+                'Please fix parcel details to confirm ride.',
+                style: AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
+                  color: AppTheme.errorRed,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  bool _parcelValid(RideProvider rideProvider) =>
+      rideProvider.parcelWeightKg != null &&
+      rideProvider.parcelLengthCm != null &&
+      rideProvider.parcelWidthCm != null &&
+      rideProvider.parcelHeightCm != null &&
+      rideProvider.parcelTier != null &&
+      rideProvider.isVehicleCompatible(rideProvider.selectedVehicleType);
+
+  static const double _parcelWeightKgMax = 50.0;
+  static const double _parcelMaxDimensionCm = 100.0;
 }
 
 class RideTypeInfo {

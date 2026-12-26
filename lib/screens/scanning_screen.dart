@@ -43,14 +43,16 @@ class _ScanningScreenState extends State<ScanningScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final args = ModalRoute.of(context)?.settings.arguments as Map<dynamic, dynamic>?;
+    final args =
+        ModalRoute.of(context)?.settings.arguments as Map<dynamic, dynamic>?;
     final double fare = (args?['fare'] ?? 0.0) as double;
     final TripQuote? quote = args?['quote'] as TripQuote?;
 
     final distance = quote != null ? quote.distanceKm : 0.0;
     final vehicleType = quote != null ? quote.vehicleTier : 'Bike';
     final pickupLabel = quote != null ? quote.pickupLabel : 'Pickup';
-    final destinationLabel = quote != null ? quote.destinationLabel : 'Destination';
+    final destinationLabel =
+        quote != null ? quote.destinationLabel : 'Destination';
     final surge = quote != null ? quote.surgeMultiplier : 1.0;
 
     return Scaffold(
@@ -223,11 +225,11 @@ class _ScanningScreenState extends State<ScanningScreen> {
           Row(
             children: [
               Text(
-              '0',
-              style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: AppTheme.textPrimary,
-              ),
+                '0',
+                style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.textPrimary,
+                ),
               ),
               const SizedBox(width: 8),
               Text(
@@ -283,15 +285,18 @@ class _ScanningScreenState extends State<ScanningScreen> {
           const SizedBox(height: 12),
           _buildBreakdownRow('Destination', destinationLabel),
           const SizedBox(height: 12),
-          _buildBreakdownRow('Surge', surge > 1.0 ? '${surge.toStringAsFixed(1)}x' : 'None'),
+          _buildBreakdownRow(
+              'Surge', surge > 1.0 ? '${surge.toStringAsFixed(1)}x' : 'None'),
           const SizedBox(height: 12),
-          _buildBreakdownRow('Fare', 'PKR ${fare.toStringAsFixed(0)}', isHighlight: true),
+          _buildBreakdownRow('Fare', 'PKR ${fare.toStringAsFixed(0)}',
+              isHighlight: true),
         ],
       ),
     );
   }
 
-  Widget _buildBreakdownRow(String label, String value, {bool isHighlight = false}) {
+  Widget _buildBreakdownRow(String label, String value,
+      {bool isHighlight = false}) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [

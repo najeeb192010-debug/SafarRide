@@ -643,8 +643,17 @@ class _SafetyScreenState extends State<SafetyScreen> {
 
   void _smsEmergencyContacts(SafetyProvider safetyProvider) async {
     Navigator.pop(context);
-    await safetyProvider.triggerSOS(context);
-    if (mounted) {
+    try {
+      await safetyProvider.triggerSOS(context).timeout(
+        Duration(seconds: 15),
+        onTimeout: () {
+          safetyProvider.setError('SOS timed out. Please try again.');
+        },
+      );
+    } catch (e) {
+      // Error already surfaced by provider as non-blocking banner
+    }
+    if (mounted && safetyProvider.error == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: const Row(
@@ -815,7 +824,11 @@ class _SafetyScreenState extends State<SafetyScreen> {
           ],
         ),
       ),
-    );
+    ).whenComplete(() {
+      // Dispose controllers when dialog closes to prevent leaks
+      nameController.dispose();
+      phoneController.dispose();
+    });
   }
 
   void _showDeleteContactDialog(int index) {

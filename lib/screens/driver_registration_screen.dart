@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../app_theme.dart';
+import '../routes.dart';
 
 class DriverRegistrationScreen extends StatefulWidget {
   const DriverRegistrationScreen({super.key});
@@ -354,6 +355,21 @@ class _DriverRegistrationScreenState extends State<DriverRegistrationScreen> {
                     const SizedBox(height: 24),
                     _buildNoteSection(),
                     const SizedBox(height: 24),
+                    Align(
+                      alignment: Alignment.center,
+                      child: TextButton(
+                        onPressed: () =>
+                            Navigator.pushNamed(context, AppRoutes.driverLogin),
+                        child: Text(
+                          'Already have an account? Login',
+                          style: AppTheme.lightTheme.textTheme.labelLarge
+                              ?.copyWith(
+                            color: AppTheme.primaryGreen,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),

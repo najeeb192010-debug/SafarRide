@@ -14,6 +14,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
+  late final TextEditingController _promoController;
 
   final List<RideTypeInfo> _rideTypes = [
     RideTypeInfo(
@@ -79,6 +80,18 @@ class _HomeScreenState extends State<HomeScreen> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    _promoController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _promoController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppTheme.backgroundLight,
@@ -97,9 +110,8 @@ class _HomeScreenState extends State<HomeScreen> {
     return AppBar(
       title: Consumer<AuthProvider>(
         builder: (context, auth, _) {
-          final name = auth.user?.name.isNotEmpty == true
-              ? auth.user!.name
-              : 'najeeb';
+          final name =
+              auth.user?.name.isNotEmpty == true ? auth.user!.name : 'najeeb';
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -140,21 +152,8 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _safeSection(String name, Widget Function() builder) {
-    try {
-      return builder();
-    } catch (e) {
-      return Card(
-        color: Colors.red.shade50,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Text(
-            '$name error: $e',
-            style: const TextStyle(color: Colors.red, fontSize: 12),
-          ),
-        ),
-      );
-    }
+  Widget _safeSection(String name, Widget? Function() builder) {
+    return _SafeSection(name: name, builder: builder);
   }
 
   Widget _buildDrawer() {
@@ -163,9 +162,8 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (context, auth, _) {
           final user = auth.user;
           final name = user?.name.isNotEmpty == true ? user!.name : 'najeeb';
-          final phone = user?.phone.isNotEmpty == true
-              ? user!.phone
-              : '03152254565';
+          final phone =
+              user?.phone.isNotEmpty == true ? user!.phone : '03152254565';
           return ListView(
             padding: EdgeInsets.zero,
             children: [
@@ -209,31 +207,31 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               _buildDrawerItem(Icons.person, 'Profile', AppRoutes.profile),
-              _buildDrawerItem(Icons.history, 'Ride History', AppRoutes.rideHistory),
+              _buildDrawerItem(
+                  Icons.history, 'Ride History', AppRoutes.rideHistory),
               _buildDrawerItem(Icons.share, 'Invite & Earn Cash', null,
                   onTap: () {
-                    Navigator.pop(context);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Invite Friends & Earn Cash coming soon')),
-                    );
-                  }),
-              _buildDrawerItem(Icons.lock, 'Change Password', null,
-                  onTap: () {
-                    Navigator.pop(context);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Change Password coming soon')),
-                    );
-                  }),
+                Navigator.pop(context);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                      content: Text('Invite Friends & Earn Cash coming soon')),
+                );
+              }),
+              _buildDrawerItem(Icons.lock, 'Change Password', null, onTap: () {
+                Navigator.pop(context);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Change Password coming soon')),
+                );
+              }),
               const Divider(),
               _buildDrawerItem(Icons.logout, 'Sign Out', null,
                   iconColor: AppTheme.errorRed,
-                  titleColor: AppTheme.errorRed,
-                  onTap: () {
-                    Navigator.pop(context);
-                    if (!auth.isLoading) {
-                      auth.logout(context);
-                    }
-                  }),
+                  titleColor: AppTheme.errorRed, onTap: () {
+                Navigator.pop(context);
+                if (!auth.isLoading) {
+                  auth.logout(context);
+                }
+              }),
             ],
           );
         },
@@ -289,7 +287,13 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 24),
               _safeSection('PromoBox', () => _buildPromoBox(rideProvider)),
               const SizedBox(height: 24),
-              _safeSection('RequestRide', () => _buildRequestRideButton(rideProvider)),
+              _safeSection(
+                'QuoteSummary',
+                () => _buildQuoteSummary(rideProvider),
+              ),
+              const SizedBox(height: 24),
+              _safeSection(
+                  'RequestRide', () => _buildRequestRideButton(rideProvider)),
               const SizedBox(height: 24),
             ],
           ),
@@ -301,12 +305,12 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildWhereToGoSearch() {
     return Consumer<AuthProvider>(
       builder: (context, auth, _) {
-        final name = auth.user?.name.isNotEmpty == true
-            ? auth.user!.name
-            : 'najeeb';
+        final name =
+            auth.user?.name.isNotEmpty == true ? auth.user!.name : 'najeeb';
         return Card(
           elevation: 2,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -366,8 +370,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: TextField(
                     decoration: InputDecoration(
                       hintText: 'Enter destination',
-                      hintStyle: AppTheme.lightTheme.textTheme.bodyMedium
-                          ?.copyWith(
+                      hintStyle:
+                          AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
                         color: AppTheme.textSecondary,
                       ),
                       prefixIcon: Icon(
@@ -686,7 +690,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildPromoBox(RideProvider rideProvider) {
-    final promoController = TextEditingController();
     return Card(
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -729,42 +732,21 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 Expanded(
                   child: TextFormField(
-                    controller: promoController,
+                    controller: _promoController,
                     decoration: InputDecoration(
                       labelText: 'Enter Promo Code',
                       hintText: 'SAFAR50, FIRST100...',
                       prefixIcon:
                           Icon(Icons.discount, color: AppTheme.primaryGreen),
                     ),
-                    onFieldSubmitted: (value) {
-                      final code = value.trim().toUpperCase();
-                      if (code.isNotEmpty) {
-                        rideProvider.applyPromoCode(code);
-                        promoController.clear();
-                      }
-                    },
+                    onFieldSubmitted: (value) =>
+                        _handleApplyPromo(rideProvider, value),
                   ),
                 ),
                 const SizedBox(width: 8),
                 ElevatedButton(
-                  onPressed: () {
-                    final code = promoController.text.trim().toUpperCase();
-                    if (code.isNotEmpty) {
-                      rideProvider.applyPromoCode(code);
-                      promoController.clear();
-                    } else {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            'Enter a promo code first',
-                            style: AppTheme.lightTheme.textTheme.bodyMedium,
-                          ),
-                          backgroundColor: AppTheme.errorRed,
-                          duration: const Duration(seconds: 2),
-                        ),
-                      );
-                    }
-                  },
+                  onPressed: () =>
+                      _handleApplyPromo(rideProvider, _promoController.text),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryGreen,
                     foregroundColor: Colors.white,
@@ -784,6 +766,25 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ],
             ),
+            if (rideProvider.appliedPromoCode != null) ...[
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => _handleRemovePromo(rideProvider),
+                  icon: const Icon(Icons.close, size: 18),
+                  label: const Text('Remove'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppTheme.errorRed,
+                    side: const BorderSide(color: AppTheme.errorRed),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                ),
+              ),
+            ],
             if (rideProvider.error != null) ...[
               const SizedBox(height: 8),
               Text(
@@ -795,6 +796,230 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ],
         ),
+      ),
+    );
+  }
+
+  void _handleApplyPromo(RideProvider rideProvider, String rawCode) {
+    final code = rawCode.trim().toUpperCase();
+    if (code.isEmpty) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Enter a promo code first',
+            style: AppTheme.lightTheme.textTheme.bodyMedium,
+          ),
+          backgroundColor: AppTheme.errorRed,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+      return;
+    }
+    rideProvider.applyPromoCode(code);
+    if (rideProvider.appliedPromoCode == code) {
+      _promoController.clear();
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Promo applied: $code'),
+          backgroundColor: AppTheme.primaryGreen,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    } else if (rideProvider.error != null) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(rideProvider.error!),
+          backgroundColor: AppTheme.errorRed,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    }
+  }
+
+  void _handleRemovePromo(RideProvider rideProvider) {
+    rideProvider.removePromoCode();
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: const Text('Promo removed'),
+        backgroundColor: AppTheme.primaryGreen,
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  Widget _buildQuoteSummary(RideProvider rideProvider) {
+    final quote = rideProvider.fareQuote;
+    final candidate = rideProvider.dispatchCandidate;
+
+    if (quote == null && candidate == null) {
+      return const SizedBox.shrink();
+    }
+
+    final baseFare = quote?.baseFare ?? 0.0;
+    final distanceFare = quote?.distanceFare ?? 0.0;
+    final timeFare = quote?.timeFare ?? 0.0;
+    final demandMultiplier = quote?.demandMultiplier ?? 1.0;
+    final subtotal = quote?.subtotal ?? 0.0;
+    final total = quote?.total ?? 0.0;
+    final currency = quote?.currency ?? 'PKR';
+    final promoDiscount = (subtotal - total).clamp(0.0, double.infinity);
+    final pickupEta = candidate?.pickupEtaMinutes ?? 0.0;
+    final isChained = candidate?.isChainedFromDropoff ?? false;
+    final handoffMinutes = candidate?.remainingDropoffMinutes ?? 0.0;
+
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.receipt_long,
+                    color: AppTheme.primaryGreen, size: 24),
+                const SizedBox(width: 8),
+                Text(
+                  'Fare Summary',
+                  style: AppTheme.lightTheme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            _buildFareRow('Base Fare', baseFare, currency),
+            _buildFareRow('Distance', distanceFare, currency),
+            _buildFareRow('Time / Traffic', timeFare, currency),
+            if (demandMultiplier > 1.0)
+              _buildFareRow(
+                'Demand (${demandMultiplier.toStringAsFixed(1)}x)',
+                (subtotal - baseFare - distanceFare - timeFare).clamp(
+                  0.0,
+                  double.infinity,
+                ),
+                currency,
+              ),
+            if (promoDiscount > 0)
+              _buildFareRow(
+                'Promo Discount',
+                -promoDiscount,
+                currency,
+                isDiscount: true,
+              ),
+            const Divider(),
+            _buildFareRow('Total', total, currency, isTotal: true),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Icon(Icons.access_time,
+                    color: AppTheme.textSecondary, size: 20),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Pickup ETA: ~${pickupEta.toInt()} min',
+                    style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+                      color: AppTheme.textSecondary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (isChained) ...[
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppTheme.primaryGreen.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: AppTheme.primaryGreen.withValues(alpha: 0.3),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.directions,
+                      color: AppTheme.primaryGreen,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Completing nearby drop',
+                            style: AppTheme.lightTheme.textTheme.bodyMedium
+                                ?.copyWith(
+                              color: AppTheme.primaryGreen,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Estimated handoff: ~${handoffMinutes.toInt()} min',
+                            style: AppTheme.lightTheme.textTheme.bodySmall
+                                ?.copyWith(
+                              color:
+                                  AppTheme.primaryGreen.withValues(alpha: 0.8),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFareRow(
+    String label,
+    double amount,
+    String currency, {
+    bool isDiscount = false,
+    bool isTotal = false,
+  }) {
+    final isNegative = amount < 0;
+    final displayAmount = isNegative ? -amount : amount;
+    final sign = isNegative ? '-' : '';
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            label,
+            style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+              color: isTotal ? AppTheme.textPrimary : AppTheme.textSecondary,
+              fontWeight:
+                  isTotal || isDiscount ? FontWeight.w600 : FontWeight.normal,
+            ),
+          ),
+          Text(
+            '$sign$currency ${displayAmount.toStringAsFixed(0)}',
+            style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+              color: isDiscount
+                  ? AppTheme.errorRed
+                  : (isTotal ? AppTheme.primaryGreen : AppTheme.textPrimary),
+              fontWeight:
+                  isTotal || isDiscount ? FontWeight.bold : FontWeight.normal,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1001,4 +1226,97 @@ class RideTypeInfo {
     required this.seats,
     required this.color,
   });
+}
+
+class _SafeSection extends StatefulWidget {
+  final String name;
+  final Widget? Function() builder;
+
+  const _SafeSection({required this.name, required this.builder});
+
+  @override
+  State<_SafeSection> createState() => _SafeSectionState();
+}
+
+class _SafeSectionState extends State<_SafeSection> {
+  bool _hasError = false;
+  Object? _error;
+
+  Widget _buildFallback() {
+    return Card(
+      color: Colors.red.shade50,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.error_outline, color: Colors.red.shade700, size: 32),
+            const SizedBox(height: 12),
+            Text(
+              '${widget.name} section unavailable',
+              style: const TextStyle(
+                color: Colors.red,
+                fontWeight: FontWeight.w600,
+                fontSize: 14,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                _error.toString(),
+                style: const TextStyle(color: Colors.red, fontSize: 12),
+                textAlign: TextAlign.center,
+              ),
+            ],
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () {
+                  setState(() {
+                    _hasError = false;
+                    _error = null;
+                  });
+                },
+                icon: const Icon(Icons.refresh, size: 18),
+                label: const Text('Retry'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppTheme.primaryGreen,
+                  side: const BorderSide(color: AppTheme.primaryGreen),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_hasError) {
+      return _buildFallback();
+    }
+    try {
+      final section = widget.builder();
+      if (section == null) {
+        setState(() {
+          _hasError = true;
+          _error = 'Section returned null';
+        });
+        return _buildFallback();
+      }
+      return section;
+    } catch (e) {
+      setState(() {
+        _hasError = true;
+        _error = e;
+      });
+      return _buildFallback();
+    }
+  }
 }

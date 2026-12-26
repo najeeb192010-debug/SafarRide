@@ -19,8 +19,7 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  final firebase_auth.FirebaseAuth? _firebaseAuth =
-      _tryInitFirebaseAuth();
+  final firebase_auth.FirebaseAuth? _firebaseAuth = _tryInitFirebaseAuth();
   final GoogleSignIn _googleSignIn = GoogleSignIn(
     scopes: <String>['email', 'profile'],
   );
@@ -70,6 +69,31 @@ class AuthProvider extends ChangeNotifier {
   void _setError(String? value) {
     _error = value;
     notifyListeners();
+  }
+
+  String _firebaseAuthErrorMessage(firebase_auth.FirebaseAuthException e) {
+    switch (e.code) {
+      case 'invalid-credential':
+        return 'Invalid email or password.';
+      case 'user-not-found':
+        return 'No account found for this email.';
+      case 'wrong-password':
+        return 'Incorrect password. Please try again.';
+      case 'email-already-in-use':
+        return 'An account already exists with this email.';
+      case 'weak-password':
+        return 'Password is too weak. Please use a stronger password.';
+      case 'operation-not-allowed':
+        return 'Email/password accounts are not enabled.';
+      case 'network-request-failed':
+        return 'Network error. Please check your internet connection.';
+      case 'too-many-requests':
+        return 'Too many attempts. Please try again later.';
+      case 'invalid-verification-code':
+        return 'Invalid verification code.';
+      default:
+        return e.message ?? 'Authentication failed.';
+    }
   }
 
   Future<void> _initialize() async {
@@ -267,8 +291,7 @@ class AuthProvider extends ChangeNotifier {
         if (firebaseUser == null) {
           throw Exception('No user returned from Google sign-in.');
         }
-        final isNewUser =
-            userCredential.additionalUserInfo?.isNewUser ?? false;
+        final isNewUser = userCredential.additionalUserInfo?.isNewUser ?? false;
         final appUser = _mapFirebaseUserToAppUser(firebaseUser);
         await _persistAppUser(appUser, firebaseUser.uid);
         if (context.mounted) {
@@ -284,7 +307,7 @@ class AuthProvider extends ChangeNotifier {
             'An account already exists with this email. Please sign in with email and password instead.',
           );
         } else {
-          _setError(e.message ?? 'Google sign-in failed.');
+          _setError(_firebaseAuthErrorMessage(e));
         }
       }
     } catch (e) {
@@ -296,7 +319,7 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> signUpWithGoogle(BuildContext context) async {
     if (_firebaseAuth == null) {
-      _setError('Auth error [' + e.code + ']: ' + (e.message ?? 'Authentication service is not available.'));
+      _setError('Authentication service is not available.');
       return;
     }
     _setLoading(true);
@@ -321,8 +344,7 @@ class AuthProvider extends ChangeNotifier {
         if (firebaseUser == null) {
           throw Exception('No user returned from Google sign-up.');
         }
-        final isNewUser =
-            userCredential.additionalUserInfo?.isNewUser ?? false;
+        final isNewUser = userCredential.additionalUserInfo?.isNewUser ?? false;
         if (!isNewUser) {
           await _googleSignIn.signOut();
           _setError(
@@ -343,7 +365,7 @@ class AuthProvider extends ChangeNotifier {
             'An account already exists with this email. Please sign in instead.',
           );
         } else {
-          _setError(e.message ?? 'Google sign-up failed.');
+          _setError(_firebaseAuthErrorMessage(e));
         }
       }
     } catch (e) {
@@ -359,7 +381,7 @@ class AuthProvider extends ChangeNotifier {
     required String password,
   }) async {
     if (_firebaseAuth == null) {
-      _setError('Auth error [' + e.code + ']: ' + (e.message ?? 'Authentication service is not available.'));
+      _setError('Authentication service is not available.');
       return;
     }
     _setLoading(true);
@@ -380,18 +402,7 @@ class AuthProvider extends ChangeNotifier {
         Navigator.pushReplacementNamed(context, getPostLoginRoute());
       }
     } on firebase_auth.FirebaseAuthException catch (e) {
-      switch (e.code) {
-        case 'user-not-found':
-          _setError('No account found for this email.');
-        case 'wrong-password':
-          _setError('Incorrect password. Please try again.');
-        case 'invalid-email':
-          _setError('Invalid email address.');
-        case 'user-disabled':
-          _setError('This account has been disabled.');
-        default:
-          _setError(e.message ?? 'Sign-in failed.');
-      }
+      _setError(_firebaseAuthErrorMessage(e));
     } catch (e) {
       _setError(e.toString());
     } finally {
@@ -407,7 +418,7 @@ class AuthProvider extends ChangeNotifier {
     required String phone,
   }) async {
     if (_firebaseAuth == null) {
-      _setError('Auth error [' + e.code + ']: ' + (e.message ?? 'Authentication service is not available.'));
+      _setError('Authentication service is not available.');
       return;
     }
     _setLoading(true);
@@ -441,18 +452,7 @@ class AuthProvider extends ChangeNotifier {
         Navigator.pushReplacementNamed(context, getPostLoginRoute());
       }
     } on firebase_auth.FirebaseAuthException catch (e) {
-      switch (e.code) {
-        case 'email-already-in-use':
-          _setError('An account already exists with this email.');
-        case 'invalid-email':
-          _setError('Invalid email address.');
-        case 'operation-not-allowed':
-          _setError('Email/password accounts are not enabled.');
-        case 'weak-password':
-          _setError('Password is too weak. Please use a stronger password.');
-        default:
-          _setError(e.message ?? 'Registration failed.');
-      }
+      _setError(_firebaseAuthErrorMessage(e));
     } catch (e) {
       _setError(e.toString());
     } finally {
@@ -462,7 +462,7 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> resetPasswordEmail(String email) async {
     if (_firebaseAuth == null) {
-      _setError('Auth error [' + e.code + ']: ' + (e.message ?? 'Authentication service is not available.'));
+      _setError('Authentication service is not available.');
       return;
     }
     _setLoading(true);
@@ -470,14 +470,7 @@ class AuthProvider extends ChangeNotifier {
     try {
       await _firebaseAuth!.sendPasswordResetEmail(email: email.trim());
     } on firebase_auth.FirebaseAuthException catch (e) {
-      switch (e.code) {
-        case 'user-not-found':
-          _setError('No account found for this email.');
-        case 'invalid-email':
-          _setError('Invalid email address.');
-        default:
-          _setError(e.message ?? 'Password reset failed.');
-      }
+      _setError(_firebaseAuthErrorMessage(e));
     } catch (e) {
       _setError(e.toString());
     } finally {
@@ -487,7 +480,7 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> sendSmsOtp(String phone) async {
     if (_firebaseAuth == null) {
-      _setError('Auth error [' + e.code + ']: ' + (e.message ?? 'Authentication service is not available.'));
+      _setError('Authentication service is not available.');
       return;
     }
     if (!_smsOtpEnabled) {
@@ -501,11 +494,12 @@ class AuthProvider extends ChangeNotifier {
     try {
       await _firebaseAuth!.verifyPhoneNumber(
         phoneNumber: phone,
-        verificationCompleted: (firebase_auth.PhoneAuthCredential credential) async {
+        verificationCompleted:
+            (firebase_auth.PhoneAuthCredential credential) async {
           await _firebaseAuth!.signInWithCredential(credential);
         },
         verificationFailed: (firebase_auth.FirebaseAuthException e) {
-          _setError(e.message ?? 'SMS verification failed.');
+          _setError(_firebaseAuthErrorMessage(e));
         },
         codeSent: (String verificationId, int? resendToken) {
           _setLoading(false);
@@ -514,6 +508,7 @@ class AuthProvider extends ChangeNotifier {
       );
     } catch (e) {
       _setError(e.toString());
+    } finally {
       _setLoading(false);
     }
   }
@@ -538,6 +533,7 @@ class AuthProvider extends ChangeNotifier {
       _setLoading(false);
     } catch (e) {
       _setError(e.toString());
+    } finally {
       _setLoading(false);
     }
   }
@@ -573,7 +569,7 @@ class AuthProvider extends ChangeNotifier {
         Navigator.pushReplacementNamed(context, getPostLoginRoute());
       }
     } on firebase_auth.FirebaseAuthException catch (e) {
-      _setError(e.message ?? 'OTP verification failed.');
+      _setError(_firebaseAuthErrorMessage(e));
     } catch (e) {
       _setError(e.toString());
     } finally {
@@ -636,7 +632,7 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> logout(BuildContext context) async {
     if (_firebaseAuth == null) {
-      _setError('Auth error [' + e.code + ']: ' + (e.message ?? 'Authentication service is not available.'));
+      _setError('Authentication service is not available.');
       return;
     }
     _setLoading(true);
@@ -723,9 +719,12 @@ class AuthProvider extends ChangeNotifier {
         await prefs.setString('user_phone', data['phone']);
       }
 
-      await _secureStorage.write(key: 'user_name', value: data['name'] ?? _appUser!.name);
-      await _secureStorage.write(key: 'user_email', value: data['email'] ?? _appUser!.email);
-      await _secureStorage.write(key: 'user_phone', value: data['phone'] ?? _appUser!.phone);
+      await _secureStorage.write(
+          key: 'user_name', value: data['name'] ?? _appUser!.name);
+      await _secureStorage.write(
+          key: 'user_email', value: data['email'] ?? _appUser!.email);
+      await _secureStorage.write(
+          key: 'user_phone', value: data['phone'] ?? _appUser!.phone);
 
       notifyListeners();
     } catch (e) {

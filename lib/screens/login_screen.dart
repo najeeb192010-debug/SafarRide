@@ -92,6 +92,8 @@ class _LoginScreenState extends State<LoginScreen> {
           backgroundColor: AppTheme.errorRed,
         ),
       );
+    } else if (mounted) {
+      Navigator.pushReplacementNamed(context, AppRoutes.home);
     }
   }
 
@@ -113,6 +115,8 @@ class _LoginScreenState extends State<LoginScreen> {
           backgroundColor: AppTheme.errorRed,
         ),
       );
+    } else if (mounted) {
+      Navigator.pushReplacementNamed(context, AppRoutes.home);
     }
   }
 
@@ -134,6 +138,8 @@ class _LoginScreenState extends State<LoginScreen> {
           backgroundColor: AppTheme.errorRed,
         ),
       );
+    } else if (mounted) {
+      Navigator.pushReplacementNamed(context, AppRoutes.home);
     }
   }
 
@@ -350,7 +356,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           onSelectionChanged: isResetting
                               ? null
                               : (Set<int> tabs) {
-                                  setDialogState(() => selectedTabIndex = tabs.first);
+                                  setDialogState(
+                                      () => selectedTabIndex = tabs.first);
                                 },
                           segments: const [
                             ButtonSegment<int>(
@@ -410,8 +417,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                     child: Text(
                                       'SMS OTP is not configured by the admin. '
                                       'Please use email reset or contact support.',
-                                      style: AppTheme.lightTheme.textTheme
-                                          .bodySmall
+                                      style: AppTheme
+                                          .lightTheme.textTheme.bodySmall
                                           ?.copyWith(
                                         color: AppTheme.errorRed,
                                       ),
@@ -462,9 +469,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                       'WhatsApp OTP is not configured by the '
                                       'admin. Please use email reset or contact '
                                       'support.',
-                                      style:
-                                          AppTheme.lightTheme.textTheme.bodySmall
-                                              ?.copyWith(
+                                      style: AppTheme
+                                          .lightTheme.textTheme.bodySmall
+                                          ?.copyWith(
                                         color: AppTheme.errorRed,
                                       ),
                                     ),
@@ -564,8 +571,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 8),
                       Text(
                         'Login to continue your ride',
-                        style: AppTheme.lightTheme.textTheme.bodyLarge
-                            ?.copyWith(
+                        style:
+                            AppTheme.lightTheme.textTheme.bodyLarge?.copyWith(
                           color: AppTheme.textSecondary,
                         ),
                         textAlign: TextAlign.center,
@@ -622,10 +629,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       Align(
                         alignment: Alignment.centerRight,
                         child: TextButton(
-                          onPressed:
-                              (auth.isLoading || _isSubmitting)
-                                  ? null
-                                  : _showForgotPasswordSheet,
+                          onPressed: (auth.isLoading || _isSubmitting)
+                              ? null
+                              : _showForgotPasswordSheet,
                           child: Text(
                             'Forgot Password?',
                             style: AppTheme.lightTheme.textTheme.bodyMedium
@@ -672,10 +678,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton.icon(
-                          onPressed:
-                              (auth.isLoading || _isSubmitting)
-                                  ? null
-                                  : _handleGoogleSignIn,
+                          onPressed: (auth.isLoading || _isSubmitting)
+                              ? null
+                              : _handleGoogleSignIn,
                           icon: const Icon(Icons.login, size: 20),
                           label: const Text('Sign In with Google'),
                           style: ElevatedButton.styleFrom(
@@ -692,10 +697,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       SizedBox(
                         width: double.infinity,
                         child: OutlinedButton.icon(
-                          onPressed:
-                              (auth.isLoading || _isSubmitting)
-                                  ? null
-                                  : _handleGoogleSignUp,
+                          onPressed: (auth.isLoading || _isSubmitting)
+                              ? null
+                              : _handleGoogleSignUp,
                           icon: const Icon(
                             Icons.person_add,
                             size: 20,
@@ -714,8 +718,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 24),
                       Text(
                         'Or sign in with email',
-                        style: AppTheme.lightTheme.textTheme.bodySmall
-                            ?.copyWith(
+                        style:
+                            AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
                           color: AppTheme.textSecondary,
                         ),
                         textAlign: TextAlign.center,
@@ -724,10 +728,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton(
-                          onPressed:
-                              (auth.isLoading || _isSubmitting)
-                                  ? null
-                                  : _handleLogin,
+                          onPressed: (auth.isLoading || _isSubmitting)
+                              ? null
+                              : _handleLogin,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppTheme.primaryGreen,
                             foregroundColor: Colors.white,
@@ -747,8 +750,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                 )
                               : Text(
                                   'Login',
-                                  style: AppTheme.lightTheme.textTheme
-                                      .labelLarge
+                                  style: AppTheme
+                                      .lightTheme.textTheme.labelLarge
                                       ?.copyWith(
                                     color: Colors.white,
                                     fontWeight: FontWeight.w600,
@@ -813,8 +816,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 8),
                       TextButton(
-                        onPressed: () =>
-                            Navigator.pushNamed(context, AppRoutes.phoneVerification),
+                        onPressed: () => Navigator.pushNamed(
+                            context, AppRoutes.phoneVerification),
                         child: Text(
                           'Login with OTP',
                           style: AppTheme.lightTheme.textTheme.labelLarge
