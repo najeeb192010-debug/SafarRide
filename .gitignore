@@ -53,3 +53,4 @@ key.properties
 # Widget Preview related
 .widget_preview/
 android/app/google-services.json
+android/build/
