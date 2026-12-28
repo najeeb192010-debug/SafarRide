@@ -221,9 +221,12 @@ class TokenProvider {
 
   /// Single-flight refresh: at most one [TokenRefresher.refresh] call is in
   /// flight at a time; every concurrent caller awaits its result.
+  ///
+  /// A forced refresh joins an in-flight refresh instead of starting a
+  /// duplicate one: the in-flight refresh already yields the newest token.
   Future<AuthToken> _refreshToken(AuthToken? current,
       {bool force = false}) async {
-    if (!force && _refreshCompleter != null) {
+    if (_refreshCompleter != null) {
       return _refreshCompleter!.future;
     }
 
@@ -233,12 +236,11 @@ class TokenProvider {
       final refreshed = await refresher.refresh(current);
       await store.writeToken(refreshed);
       completer.complete(refreshed);
-      return refreshed;
     } on Exception catch (error, stackTrace) {
       completer.completeError(error, stackTrace);
-      rethrow;
     } finally {
       _refreshCompleter = null;
     }
+    return completer.future;
   }
 }
