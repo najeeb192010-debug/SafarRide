@@ -50,18 +50,30 @@ jobs:
       # Backward-compatible: skipped when the secret is absent (PR/draft runs).
       # ---------------------------------------------------------------------
       - name: Restore google-services.json (optional)
-        if: ${{ secrets.ANDROID_GOOGLE_SERVICES_JSON_B64 != '' }}
         env:
           ANDROID_GOOGLE_SERVICES_JSON_B64: ${{ secrets.ANDROID_GOOGLE_SERVICES_JSON_B64 }}
         run: |
           set -euo pipefail
+
+          # Backward-compatible: skip cleanly when the secret is absent (PR/draft runs).
+          if [ -z "${ANDROID_GOOGLE_SERVICES_JSON_B64:-}" ]; then
+            echo "Skipping google-services.json restore: ANDROID_GOOGLE_SERVICES_JSON_B64 is empty."
+            exit 0
+          fi
+
           mkdir -p android/app
-          DECODED="$(printf '%s' "$ANDROID_GOOGLE_SERVICES_JSON_B64" | tr -d '[:space:]' | base64 -d)"
-          if [ -z "$DECODED" ]; then
+          TMP_FILE="$(mktemp)"
+          trap 'rm -f "$TMP_FILE"' EXIT
+
+          # Strip whitespace, decode to a temp file, validate non-empty, then atomically move into place.
+          printf '%s' "$ANDROID_GOOGLE_SERVICES_JSON_B64" | tr -d '[:space:]' | base64 -d > "$TMP_FILE"
+
+          if [ ! -s "$TMP_FILE" ]; then
             echo "::error::Decoded google-services.json is empty; ANDROID_GOOGLE_SERVICES_JSON_B64 is corrupt or empty."
             exit 1
           fi
-          printf '%s' "$DECODED" > android/app/google-services.json
+
+          mv "$TMP_FILE" android/app/google-services.json
           chmod 600 android/app/google-services.json
           echo "Restored runner-only android/app/google-services.json"
           ls -lh android/app/google-services.json
@@ -95,23 +107,53 @@ jobs:
       # Backward-compatible: skipped when any signing secret is absent.
       # ---------------------------------------------------------------------
       - name: Decode release keystore (optional)
-        if: |
-          and(
-            secrets.ANDROID_KEYSTORE_BASE64 != '',
-            secrets.ANDROID_KEYSTORE_PASSWORD != '',
-            secrets.ANDROID_KEY_ALIAS != '',
-            secrets.ANDROID_KEY_PASSWORD != ''
-          )
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          DECODED="$(echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode)"
-          if [ -z "$DECODED" ]; then
-            echo "::error::Decoded keystore is empty; ANDROID_KEYSTORE_BASE64 is corrupt or empty."
+
+          # Backward-compatible: skip cleanly when no signing material is configured at all.
+          if [ -z "${ANDROID_KEYSTORE_BASE64:-}" ] \
+             && [ -z "${ANDROID_KEYSTORE_PASSWORD:-}" ] \
+             && [ -z "${ANDROID_KEY_ALIAS:-}" ] \
+             && [ -z "${ANDROID_KEY_PASSWORD:-}" ]; then
+            echo "Skipping keystore decode: no signing env vars configured."
+            exit 0
+          fi
+
+          # Fail loudly on partial signing configuration (keystore without passwords/alias or vice versa).
+          missing=()
+          if [ -z "${ANDROID_KEYSTORE_BASE64:-}" ]; then missing+=("ANDROID_KEYSTORE_BASE64"); fi
+          if [ -z "${ANDROID_KEYSTORE_PASSWORD:-}" ]; then missing+=("ANDROID_KEYSTORE_PASSWORD"); fi
+          if [ -z "${ANDROID_KEY_ALIAS:-}" ]; then missing+=("ANDROID_KEY_ALIAS"); fi
+          if [ -z "${ANDROID_KEY_PASSWORD:-}" ]; then missing+=("ANDROID_KEY_PASSWORD"); fi
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::error::Incomplete signing configuration (set all four or none): ${missing[*]}"
             exit 1
           fi
-          printf '%s' "$DECODED" > android/app/release-keystore.jks
+
+          mkdir -p android/app
+
+          # Decode the binary .jks directly to disk; never hold the keystore in a shell variable.
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > android/app/release-keystore.jks
+
+          if [ ! -s android/app/release-keystore.jks ]; then
+            echo "::error::Decoded keystore is empty or zero-size; ANDROID_KEYSTORE_BASE64 is corrupt or empty."
+            exit 1
+          fi
+
           chmod 600 android/app/release-keystore.jks
-          echo "Release keystore written to android/app/release-keystore.jks"
+
+          # key.properties mirrors the cleanup target. Gradle CI env vars (STORE_PASSWORD/KEY_ALIAS/KEY_PASSWORD)
+          # take precedence over this file; it exists so the cleanup target stays symmetric.
+          printf 'storePassword="%s"\nkeyAlias="%s"\nkeyPassword="%s"\n' \
+            "$ANDROID_KEYSTORE_PASSWORD" "$ANDROID_KEY_ALIAS" "$ANDROID_KEY_PASSWORD" > android/key.properties
+          chmod 600 android/key.properties
+
+          echo "Release keystore and key.properties written (runner-only)."
 
       - name: Build release APK (split-per-abi)
         env:
