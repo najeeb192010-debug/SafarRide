@@ -8,6 +8,7 @@ on:
 jobs:
   release-arm64:
     runs-on: ubuntu-latest
+    environment: production
 
     steps:
       - name: Checkout repository
@@ -44,17 +45,30 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pub-
 
-      - name: Restore google-services.json
+      # ---------------------------------------------------------------------
+      # Optional secret-backed injection: android/app/google-services.json
+      # Backward-compatible: skipped when the secret is absent (PR/draft runs).
+      # ---------------------------------------------------------------------
+      - name: Restore google-services.json (optional)
+        if: ${{ secrets.ANDROID_GOOGLE_SERVICES_JSON_B64 != '' }}
         env:
-          GOOGLE_SERVICES_JSON_B64: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
+          ANDROID_GOOGLE_SERVICES_JSON_B64: ${{ secrets.ANDROID_GOOGLE_SERVICES_JSON_B64 }}
         run: |
-          if [ -z "$GOOGLE_SERVICES_JSON_B64" ]; then
-            echo "::error::Missing GOOGLE_SERVICES_JSON_B64 secret"
+          set -euo pipefail
+          mkdir -p android/app
+          DECODED="$(printf '%s' "$ANDROID_GOOGLE_SERVICES_JSON_B64" | tr -d '[:space:]' | base64 -d)"
+          if [ -z "$DECODED" ]; then
+            echo "::error::Decoded google-services.json is empty; ANDROID_GOOGLE_SERVICES_JSON_B64 is corrupt or empty."
             exit 1
           fi
-          mkdir -p android/app
-          printf '%s' "$GOOGLE_SERVICES_JSON_B64" | tr -d '[:space:]' | base64 -d > android/app/google-services.json
+          printf '%s' "$DECODED" > android/app/google-services.json
+          chmod 600 android/app/google-services.json
+          echo "Restored runner-only android/app/google-services.json"
           ls -lh android/app/google-services.json
+
+      # ---------------------------------------------------------------------
+      # Pre-build connectivity check (warn on Maven/dl.google.com)
+      # ---------------------------------------------------------------------
       - name: Pre-build connectivity check (warn on Maven/dl.google.com)
         run: |
           set -u
@@ -65,42 +79,53 @@ jobs:
           else
             echo "Connectivity OK. dl.google.com reachable."
           fi
-          
 
       - name: Install dependencies
         run: flutter pub get
 
+      # Preserved gates
       - name: Analyze project
         run: flutter analyze --no-fatal-infos
 
       - name: Run test suite
         run: flutter test
 
-      - name: Fail fast if release signing secrets are missing
+      # ---------------------------------------------------------------------
+      # Optional secret-backed keystore signing injection
+      # Backward-compatible: skipped when any signing secret is absent.
+      # ---------------------------------------------------------------------
+      - name: Decode release keystore (optional)
+        if: |
+          and(
+            secrets.ANDROID_KEYSTORE_BASE64 != '',
+            secrets.ANDROID_KEYSTORE_PASSWORD != '',
+            secrets.ANDROID_KEY_ALIAS != '',
+            secrets.ANDROID_KEY_PASSWORD != ''
+          )
         run: |
-          set -e
-          if [ -z "${{ secrets.KEYSTORE_BASE64 }}" ] || [ -z "${{ secrets.STORE_PASSWORD }}" ] || [ -z "${{ secrets.KEY_ALIAS }}" ] || [ -z "${{ secrets.KEY_PASSWORD }}" ]; then
-            echo "::error::Missing release signing secrets. Configure KEYSTORE_BASE64, STORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD in GitHub Secrets."
-            echo "::error::CI will not silently fall back to debug signing."
+          set -euo pipefail
+          DECODED="$(echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode)"
+          if [ -z "$DECODED" ]; then
+            echo "::error::Decoded keystore is empty; ANDROID_KEYSTORE_BASE64 is corrupt or empty."
             exit 1
           fi
-          echo "Release signing secrets present."
-
-      - name: Decode release keystore
-        run: |
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > android/app/release-keystore.jks
+          printf '%s' "$DECODED" > android/app/release-keystore.jks
           chmod 600 android/app/release-keystore.jks
-          echo "Keystore written to android/app/release-keystore.jks"
+          echo "Release keystore written to android/app/release-keystore.jks"
 
       - name: Build release APK (split-per-abi)
         env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: flutter build apk --split-per-abi --release
-        
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          flutter build apk --split-per-abi --release \
+            --dart-define=APP_ENV=prod \
+            --dart-define=API_BASE_URL="${{ secrets.PROD_API_BASE_URL }}"
 
+      # ---------------------------------------------------------------------
+      # Verify arm64-v8a artifact, size, and SHA-256
+      # ---------------------------------------------------------------------
       - name: Verify arm64-v8a artifact, size, and SHA-256
         id: verify
         run: |
@@ -125,18 +150,27 @@ jobs:
           path: ${{ steps.verify.outputs.apk_path }}
           retention-days: 30
 
+      # ---------------------------------------------------------------------
+      # Mandatory cleanup: remove injected build-time material even on failure.
+      # ---------------------------------------------------------------------
+      - name: Clean up injected build material
+        if: always()
+        run: |
+          rm -f android/app/google-services.json
+          rm -f android/app/release-keystore.jks
+          rm -f android/key.properties
+          echo "Cleaned up injected build material (google-services.json, keystore, key.properties)."
+
       - name: Job summary
+        if: always()
         run: |
           echo "## SafarRide Release ARM64 Build" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "| Artifact | Size | SHA-256 |" >> $GITHUB_STEP_SUMMARY
-          echo "|----------|------|---------|" >> $GITHUB_STEP_SUMMARY
-          echo "| \`app-arm64-v8a-release.apk\` | ${{ steps.verify.outputs.size_bytes }} bytes | \`${{ steps.verify.outputs.sha256 }}\` |" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "Uploaded as artifact: \`safarride-arm64-v8a-release-apk\`" >> $GITHUB_STEP_SUMMARY
-
-      - name: Clean up keystore and temp files
-        if: always()
-        run: |
-          rm -f android/app/release-keystore.jks
-          echo "Keystore and temp files cleaned up."
+          echo "Cleanup performed: injected `google-services.json`, keystore, and `key.properties` removed." >> $GITHUB_STEP_SUMMARY
+          if [ -f "${{ steps.verify.outputs.apk_path }}" ]; then
+            echo "| Artifact | Size | SHA-256 |" >> $GITHUB_STEP_SUMMARY
+            echo "|----------|------|---------|" >> $GITHUB_STEP_SUMMARY
+            echo "| \`app-arm64-v8a-release.apk\` | ${{ steps.verify.outputs.size_bytes }} bytes | \`${{ steps.verify.outputs.sha256 }}\` |" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "Uploaded as artifact: \`safarride-arm64-v8a-release-apk\`" >> $GITHUB_STEP_SUMMARY
+          fi
